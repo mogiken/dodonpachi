@@ -125,7 +125,7 @@ function bindBtn(id,down,up){ const el=$(id); el.addEventListener('pointerdown',
 bindBtn('btnBomb',()=>{ if(state==='playing') doBomb(); });
 let paused=false;
 function togglePause(){ if(state!=='playing')return; paused=!paused; banner(paused?'PAUSE':'GO!'); }
-function startGame(){ try{audio();}catch(e){} $('overlay').style.display='none'; document.body.classList.add('playing'); state='playing'; stageT=0; window._warned=false; window._wave10=false; banner('侵攻','INVASION'); if(!musicTimer) musicTimer=setInterval(musicTick,220); for(let i=0;i<5;i++) spawnEnemy('fighter',60+i*90,600-i*40,30,100); }
+function startGame(){ try{audio();}catch(e){} $('overlay').style.display='none'; document.body.classList.add('playing'); state='playing'; stageT=0; window._warned=false; window._wave10=false; window._wave20=false; window._wave10=false; banner('侵攻','INVASION'); if(!musicTimer) musicTimer=setInterval(musicTick,220); for(let i=0;i<5;i++) spawnEnemy('fighter',60+i*90,600-i*40,30,100); }
 $('startBtn').addEventListener('click',startGame);
 if(new URLSearchParams(location.search).has('auto')){ const tryStart=()=>{ if(state!=='playing') startGame(); }; setTimeout(tryStart,300); setTimeout(tryStart,1500); }
 // shooting
@@ -165,7 +165,7 @@ function stageScript(dt){
   if(t>28 && !bossSpawned){ bossSpawned=true; spawnBoss(); }
   if(t>28 && boss && boss.dead && !ended){ ended=true; saveHi(); burst(W/2,H/2,'#ffdf00',40,300,.9); burst(W/2,H/2,'#ff44ff',30,240,.8); burst(W/2,H/2,'#33ccff',30,240,.8); setTimeout(()=>{ state='clear'; $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='STAGE CLEAR!<br><span>🎉</span>'; $('startBtn').textContent='▶ もう一度プレイ'; resetGame(); },1200); }
 }
-function resetGame(){ score=0;chain=0;chainVals=[];gp=0;lives=3;power=1;bombs=3;maxBombs=3;graze=0;kills=0;deaths=0;bossHits=0;beeCount=0;beeBase=100;stageT=0;bossSpawned=false;ended=false;window._midboss=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
+function resetGame(){ score=0;chain=0;chainVals=[];gp=0;lives=3;power=1;bombs=3;maxBombs=3;graze=0;kills=0;deaths=0;bossHits=0;beeCount=0;beeBase=100;stageT=0;bossSpawned=false;ended=false;window._midboss=false;window._wave10=false;window._wave20=false;window._warned=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
 function saveHi(){ try{ const hi=+localStorage.getItem('ddp_hi')||0; if(score>hi){ localStorage.setItem('ddp_hi',score); banner(`🏆 NEW RECORD! ${score.toLocaleString()}`); } }catch(e){} }
 try{ const hi=+localStorage.getItem('ddp_hi')||0; if(hi>0) $('hiScore').textContent=`🏆 ハイスコア ${hi.toLocaleString()}`; }catch(e){}
 // enemy AI
