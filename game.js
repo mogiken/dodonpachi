@@ -245,7 +245,7 @@ function loop(now){
     }
     for(let i=beeSpots.length-1;i>=0;i--){ beeSpots[i].y-=70*dt; beeSpots[i].mesh.position.copy(V(beeSpots[i].x,beeSpots[i].y)); if(beeSpots[i].y<-20){ scene.remove(beeSpots[i].mesh); beeSpots.splice(i,1); } }
     // enemy bullets
-    for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; if(Math.random()<.4) burst(b.x,b.y,'#ff3355',1,8,.15); b.x+=b.dx*dt; b.y+=b.dy*dt; b.life-=dt; b.mesh.position.copy(V(b.x,b.y)); b.mesh.material.rotation+=dt*3;
+    for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; if(Math.random()<.7) burst(b.x,b.y,'#ff3355',1,8,.15); b.x+=b.dx*dt; b.y+=b.dy*dt; b.life-=dt; b.mesh.position.copy(V(b.x,b.y)); b.mesh.material.rotation+=dt*3;
       if(b.y<-20||b.y>H+20||b.x<-20||b.x>W+20||b.life<=0){ scene.remove(b.mesh); ebullets.splice(i,1); continue; }
       if(player.alive && player.inv<=0){
         const d=Math.hypot(b.x-player.x,b.y-player.y);
