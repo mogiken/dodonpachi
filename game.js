@@ -76,7 +76,7 @@ function makePlayer(){ const g=new THREE.Group();
   g.add(blenderSprite('player',drawPlayer,64));
   g.position.copy(V(player.x,player.y)); scene.add(g); player.mesh=g;
   // visible hitbox: pulsing white ring + core dot (hitR=5, shown larger for readability)
-  const ring=charSprite((gg,S)=>{ gg.translate(S/2,S/2); gg.strokeStyle='#ffffff'; gg.lineWidth=3; gg.beginPath(); gg.arc(0,0,18,0,7); gg.stroke(); gg.fillStyle='#ffffff'; gg.beginPath(); gg.arc(0,0,4,0,7); gg.fill(); },28);
+  const ring=charSprite((gg,S)=>{ gg.translate(S/2,S/2); gg.strokeStyle='#ffffff'; gg.lineWidth=4; gg.beginPath(); gg.arc(0,0,18,0,7); gg.stroke(); gg.fillStyle='#ffffff'; gg.beginPath(); gg.arc(0,0,4,0,7); gg.fill(); },100);
   ring.position.copy(V(player.x,player.y)); ring.position.z=5; scene.add(ring); player.hitRing=ring;
   const core=new THREE.Sprite(mat('#ffffff')); core.scale.set(10,10,1); core.position.copy(V(player.x,player.y)); core.position.z=6; scene.add(core); player.hitCore=core; }
 makePlayer();
@@ -189,7 +189,7 @@ function enemyUpdate(e,dt){
   }
   if(e.y<-40) e.dead=true;
 }
-function killEnemy(e){ e.dead=true; kills++; addHit(e.score); burst(e.x,e.y, e.kind==='tank'?'#ff8800':'#ff4466', e.boss?60:16, e.boss?260:170, .6); burst(e.x,e.y,'#ffffff', e.boss?20:6, 90, .22); sfx.enemyDie(); shake=Math.max(shake, e.boss?22:5);
+function killEnemy(e){ e.dead=true; kills++; addHit(e.score); burst(e.x,e.y, e.kind==='tank'?'#ff8800':'#ff4466', e.boss?60:16, e.boss?260:170, .6); burst(e.x,e.y,'#ffffff', e.boss?20:6, 90, .22); const ring=new THREE.Sprite(mat('#ffffff')); ring.scale.set(10,10,1); ring.position.copy(V(e.x,e.y)); ring.position.z=4; scene.add(ring); particles.push({mesh:ring,x:e.x,y:e.y,dx:0,dy:0,life:.45,max:.45,ring:true,ringScale:e.boss?320:130}); sfx.enemyDie(); shake=Math.max(shake, e.boss?22:5);
   const r=Math.random();
   if(r<.12){ const p=new THREE.Sprite(mat('#ffdf00')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'power'}); }
   else if(r<.18){ const p=new THREE.Sprite(mat('#ff8800')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'bomb'}); }
@@ -210,7 +210,7 @@ function loop(now){
   streaks.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
   nebulae.forEach((n,i)=>{ n.position.y-=12*dt; n.material.opacity=.38+.14*Math.sin(time*2+i); if(n.position.y<-H/2) n.position.y=H/2; });
   gridTex.offset.y+=dt*.6;
-  if(player.hitRing){ const pulse=1+.18*Math.sin(time*8); player.hitRing.visible=player.alive; player.hitRing.position.copy(V(player.x,player.y)); player.hitRing.position.z=5; player.hitRing.scale.set(28*pulse,28*pulse,1); player.hitRing.material.opacity=player.inv>0?.55:1;
+  if(player.hitRing){ const pulse=1+.18*Math.sin(time*8); player.hitRing.visible=player.alive; player.hitRing.position.copy(V(player.x,player.y)); player.hitRing.position.z=5; player.hitRing.scale.set(100*pulse,100*pulse,1); player.hitRing.material.opacity=player.inv>0?.55:1;
     if(player.hitCore){ player.hitCore.visible=player.alive; player.hitCore.position.copy(V(player.x,player.y)); player.hitCore.position.z=6; const cp=1+.25*Math.sin(time*8+1); player.hitCore.scale.set(10*cp,10*cp,1); } }
   if(state==='playing' && !paused){
     // player move
@@ -262,7 +262,7 @@ function loop(now){
         else { power=Math.min(4,power+1); score+=500; banner('POWER UP! Lv.'+power); }
         sfx.power(); scene.remove(p.mesh); pickups.splice(i,1); } }
     // particles
-    for(let i=particles.length-1;i>=0;i--){ const p=particles[i]; p.life-=dt; if(p.life<=0){ scene.remove(p.mesh); particles.splice(i,1); continue; } p.x+=p.dx*dt; p.y+=p.dy*dt; if(p.ring){ const k=1-p.life/p.max; p.mesh.scale.set(20+k*420,20+k*420,1); p.mesh.material.opacity=1-k; } else { p.mesh.material.opacity=Math.max(0,p.life/p.max); } p.mesh.position.copy(V(p.x,p.y)); }
+    for(let i=particles.length-1;i>=0;i--){ const p=particles[i]; p.life-=dt; if(p.life<=0){ scene.remove(p.mesh); particles.splice(i,1); continue; } p.x+=p.dx*dt; p.y+=p.dy*dt; if(p.ring){ const k=1-p.life/p.max; const ms=p.ringScale||420; p.mesh.scale.set(20+k*ms,20+k*ms,1); p.mesh.material.opacity=1-k; } else { p.mesh.material.opacity=Math.max(0,p.life/p.max); } p.mesh.position.copy(V(p.x,p.y)); }
     if(chainT>0){ chainT-=dt; if(chainT<=0) chain=0; }
     if(shake>0){ shake=Math.max(0,shake-dt*30); camera.position.x=(Math.random()-.5)*shake; camera.position.y=(Math.random()-.5)*shake; } else { camera.position.x=0; camera.position.y=0; }
     updateHUD();
