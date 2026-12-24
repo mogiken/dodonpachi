@@ -229,7 +229,7 @@ function loop(now){
     if(touchActive){ const r=canvas.getBoundingClientRect(); player.x=clamp(touchBaseX+(touchX-touchStartX)/r.width*W, 20, W-20); player.y=clamp(touchBaseY-(touchY-touchStartY)/r.height*H, 20, H-20); }
     player.x=clamp(player.x,20,W-20); player.y=clamp(player.y,20,H-20);
     if(player.inv>0) player.inv-=dt;
-    if(!player.alive){ player.respawn-=dt; if(player.respawn<=0 && lives>=0){ player.alive=true; player.x=W/2; player.y=90; player.inv=2; } }
+    if(!player.alive){ player.respawn-=dt; if(player.respawn<=0 && lives>=0){ player.alive=true; player.x=W/2; player.y=90; player.inv=2; burst(player.x,player.y,'#33ccff',16,140,.4); } }
     if(player.alive && player.mesh) player.mesh.visible=player.inv<=0 || Math.floor(time*12)%2===0;
     if(player.mesh) player.mesh.position.copy(V(player.x,player.y));
     if(player.alive && Math.random()<.6) burst(player.x,player.y-12,'#33ccff',1,30,.3); // engine trail
@@ -243,7 +243,7 @@ function loop(now){
     // player bullets (also cancel enemy bullets = 弾消し, +HIT)
     for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; if(Math.random()<.9) burst(b.x,b.y-8,'#ffdd33',1,10,.18); b.x+=b.dx*dt; b.y+=b.dy*dt; b.mesh.position.copy(V(b.x,b.y)); if(b.y>H+20){ scene.remove(b.mesh); bullets.splice(i,1); continue; }
       let consumed=false;
-      for(let j=ebullets.length-1;j>=0;j--){ if(Math.hypot(b.x-ebullets[j].x,b.y-ebullets[j].y)<14){ burst(b.x,b.y,'#ffffff',3,70,.2); scene.remove(ebullets[j].mesh); ebullets.splice(j,1); scene.remove(b.mesh); bullets.splice(i,1); addHit(100); consumed=true; break; } }
+      for(let j=ebullets.length-1;j>=0;j--){ if(Math.hypot(b.x-ebullets[j].x,b.y-ebullets[j].y)<14){ burst(b.x,b.y,'#ffffff',4,80,.22); const cr=new THREE.Sprite(mat('#ffffff')); cr.scale.set(8,8,1); cr.position.copy(V(b.x,b.y)); cr.position.z=4; scene.add(cr); particles.push({mesh:cr,x:b.x,y:b.y,dx:0,dy:0,life:.25,max:.25,ring:true,ringScale:60}); scene.remove(ebullets[j].mesh); ebullets.splice(j,1); scene.remove(b.mesh); bullets.splice(i,1); addHit(100); consumed=true; break; } }
       if(consumed) continue;
       for(const e of enemies){ if(!e.dead && Math.hypot(b.x-e.x,b.y-e.y)<e.r+8){ e.hp-=b.dmg; burst(b.x,b.y,'#ffdd33',3,80,.2); sfx.hit(); scene.remove(b.mesh); bullets.splice(i,1); if(e.hp<=0) killEnemy(e); break; } }
     }
