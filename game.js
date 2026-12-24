@@ -128,7 +128,7 @@ function startGame(){ try{audio();}catch(e){} $('overlay').style.display='none';
 $('startBtn').addEventListener('click',startGame);
 if(new URLSearchParams(location.search).has('auto')){ const tryStart=()=>{ if(state!=='playing') startGame(); }; setTimeout(tryStart,300); setTimeout(tryStart,1500); }
 // shooting
-function fire(){ if(!player.alive) return; const y=player.y+14;
+function fire(){ if(!player.alive) return; burst(player.x,player.y+16,'#ffdd33',2,50,.15); const y=player.y+14;
   spawnBullet(player.x,y,0,560,1);
   if(power>=2){ spawnBullet(player.x-14,y-4,-50,540,1); spawnBullet(player.x+14,y-4,50,540,1); }
   if(power>=3){ spawnBullet(player.x-24,y-10,-100,520,.8); spawnBullet(player.x+24,y-10,100,520,.8); }
