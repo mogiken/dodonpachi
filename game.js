@@ -49,10 +49,10 @@ const drawBoss=(g,S)=>{ g.translate(S/2,S/2); // Hibachi: giant bee
 const stars=[];
 for(let i=0;i<220;i++){const s=new THREE.Sprite(mat(['#ffffff','#88ccff','#ffccff','#ffeeaa'][i%4]));const sc=rand(.5,2.2);s.scale.set(sc,sc,1);s.position.set(rand(-W/2,W/2),rand(-H/2,H/2),-2-(i%3));s.userData.speed=rand(20,90)*(1+(i%3)*.4);scene.add(s);stars.push(s);}
 const nebulae=[];
-for(let i=0;i<8;i++){const n=new THREE.Sprite(mat(['#2233aa','#aa2266','#226688','#6644aa'][i%4]));n.scale.set(rand(180,320),rand(180,320),1);n.position.set(rand(-W/2,W/2),rand(-H/2,H/2),-4);n.material.opacity=.35;scene.add(n);nebulae.push(n);}
+for(let i=0;i<8;i++){const n=new THREE.Sprite(glowSprite(['#3355ff','#ff3388','#33aaff','#aa55ff'][i%4]));n.scale.set(rand(150,240),rand(150,240),1);n.position.set(rand(-W/2,W/2),rand(-H/2,H/2),-4);n.material.opacity=.32;n.material.depthWrite=false;scene.add(n);nebulae.push(n);}
 // ground grid (scrolling)
 const gridTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.strokeStyle='#224488';g.lineWidth=2;g.strokeRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,6);return t;})();
-const grid=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:gridTex,transparent:true,opacity:.35}));grid.position.z=-3;scene.add(grid);
+const grid=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:gridTex,transparent:true,opacity:.16}));grid.position.z=-3;scene.add(grid);
 // ===== Audio (synthesized, no assets) =====
 let AC=null, master, musicTimer=null;
 function audio(){ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=.5; master.connect(AC.destination);} if(AC.state==='suspended') AC.resume(); return AC; }
@@ -64,8 +64,8 @@ function musicTick(){ if(!AC) return; const scale=[110,130.8,164.8,196,220,261.6
 // ===== Entities =====
 const player={mesh:null,x:W/2,y:90,alive:true,inv:0,respawn:0,hitR:5, speed:340, focus:false};
 function makePlayer(){ const g=new THREE.Group();
-  const glow=new THREE.Sprite(mat('#33ccff')); glow.scale.set(52,52,1); g.add(glow);
-  g.add(charSprite(drawPlayer,52));
+  const glow=new THREE.Sprite(mat('#33ccff')); glow.scale.set(72,72,1); g.add(glow);
+  g.add(charSprite(drawPlayer,64));
   g.position.copy(V(player.x,player.y)); scene.add(g); player.mesh=g; }
 makePlayer();
 const bullets=[], ebullets=[], enemies=[], particles=[], pickups=[];
@@ -80,10 +80,10 @@ function spawnEBullet(x,y,dx,dy,type='orb'){ burst(x,y,'#ff3355',2,60,.18); let 
 function burst(x,y,color,n=14,spd=160,life=.5){ for(let i=0;i<n;i++){ const a=rand(0,Math.PI*2),v=rand(spd*.3,spd); const s=new THREE.Sprite(mat(color)); s.scale.set(rand(8,18),rand(8,18),1); s.position.copy(V(x,y)); s.position.z=3; scene.add(s); particles.push({mesh:s,x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:rand(life*.5,life),max:life}); } }
 function spawnEnemy(kind,x,y,hp,score=100){
   let mesh, r=14;
-  if(kind==='fighter'){ mesh=new THREE.Group(); mesh.add(charSprite(drawFighter,44)); r=14; }
-  else if(kind==='tank'){ mesh=new THREE.Group(); mesh.add(charSprite(drawTank,64)); r=20; }
-  else if(kind==='orbiter'){ mesh=new THREE.Group(); mesh.add(charSprite(drawOrbiter,44)); r=13; }
-  else { mesh=new THREE.Group(); mesh.add(charSprite(drawBoss,110)); r=42; }
+  if(kind==='fighter'){ mesh=new THREE.Group(); mesh.add(charSprite(drawFighter,56)); r=14; }
+  else if(kind==='tank'){ mesh=new THREE.Group(); mesh.add(charSprite(drawTank,80)); r=20; }
+  else if(kind==='orbiter'){ mesh=new THREE.Group(); mesh.add(charSprite(drawOrbiter,56)); r=13; }
+  else { mesh=new THREE.Group(); mesh.add(charSprite(drawBoss,130)); r=42; }
   mesh.position.copy(V(x,y)); scene.add(mesh);
   enemies.push({mesh,kind,x,y,hp,maxHp:hp,r,score,fireT:rand(.4,1.2),phase:rand(0,6),boss:false,dead:false});
   return enemies[enemies.length-1];
@@ -110,7 +110,8 @@ function bindBtn(id,down,up){ const el=$(id); el.addEventListener('pointerdown',
 bindBtn('btnBomb',()=>{ if(state==='playing') doBomb(); });
 let paused=false;
 function togglePause(){ if(state!=='playing')return; paused=!paused; banner(paused?'PAUSE':'GO!'); }
-$('startBtn').addEventListener('click',()=>{ audio(); $('overlay').style.display='none'; state='playing'; banner('侵攻','INVASION'); musicTimer=setInterval(musicTick,220); });
+$('startBtn').addEventListener('click',()=>{ try{audio();}catch(e){} $('overlay').style.display='none'; state='playing'; banner('侵攻','INVASION'); if(!musicTimer) musicTimer=setInterval(musicTick,220); });
+if(new URLSearchParams(location.search).has('auto')){ const tryStart=()=>{ if(state!=='playing'){ $('overlay').style.display='none'; state='playing'; banner('侵攻','INVASION'); try{audio();}catch(e){} if(!musicTimer) musicTimer=setInterval(musicTick,220);} }; setTimeout(tryStart,300); setTimeout(tryStart,1500); }
 // shooting
 function fire(){ if(!player.alive) return; const y=player.y+14;
   spawnBullet(player.x,y,0,560,1);
@@ -186,12 +187,12 @@ let last=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.033,(now-last)/1000); last=now;
+  time+=dt;
+  // bg scroll (always, so title screen is alive)
+  stars.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
+  nebulae.forEach((n,i)=>{ n.position.y-=12*dt; n.material.opacity=.38+.14*Math.sin(time*2+i); if(n.position.y<-H/2) n.position.y=H/2; });
+  gridTex.offset.y+=dt*.6;
   if(state==='playing' && !paused){
-    time+=dt;
-    // bg scroll
-    stars.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
-    nebulae.forEach((n,i)=>{ n.position.y-=12*dt; n.material.opacity=.3+.12*Math.sin(time*2+i); if(n.position.y<-H/2) n.position.y=H/2; });
-    gridTex.offset.y+=dt*.6;
     // player move
     const spd=340;
     gp=Math.max(0,gp-.35*dt); if(gp<=0&&chainVals.length) awardChain();
