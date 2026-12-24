@@ -83,9 +83,9 @@ function spawnEBullet(x,y,dx,dy,type='orb'){ burst(x,y,'#ff3355',2,60,.18); let 
 function burst(x,y,color,n=14,spd=160,life=.5){ for(let i=0;i<n;i++){ const a=rand(0,Math.PI*2),v=rand(spd*.3,spd); const s=new THREE.Sprite(mat(color)); s.scale.set(rand(8,18),rand(8,18),1); s.position.copy(V(x,y)); s.position.z=3; scene.add(s); particles.push({mesh:s,x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:rand(life*.5,life),max:life}); } }
 function spawnEnemy(kind,x,y,hp,score=100){
   let mesh, r=14;
-  if(kind==='fighter'){ mesh=new THREE.Group(); mesh.add(charSprite(drawFighter,56)); r=14; }
-  else if(kind==='tank'){ mesh=new THREE.Group(); mesh.add(charSprite(drawTank,80)); r=20; }
-  else if(kind==='orbiter'){ mesh=new THREE.Group(); mesh.add(charSprite(drawOrbiter,56)); r=13; }
+  if(kind==='fighter'){ mesh=new THREE.Group(); mesh.add(charSprite(drawFighter,72)); r=16; }
+  else if(kind==='tank'){ mesh=new THREE.Group(); mesh.add(charSprite(drawTank,96)); r=24; }
+  else if(kind==='orbiter'){ mesh=new THREE.Group(); mesh.add(charSprite(drawOrbiter,72)); r=15; }
   else { mesh=new THREE.Group(); mesh.add(charSprite(drawBoss,130)); r=42; }
   mesh.position.copy(V(x,y)); scene.add(mesh);
   enemies.push({mesh,kind,x,y,hp,maxHp:hp,r,score,fireT:rand(.4,1.2),phase:rand(0,6),boss:false,dead:false});
