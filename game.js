@@ -112,7 +112,7 @@ function awardChain(){ if(!chainVals.length) return; let total=0; for(let i=0;i<
 function addHit(base){ chain++; chainVals.push(base); gp=Math.min(1,gp+.45); chainT=2; }
 const $=id=>document.getElementById(id);
 function banner(t,en=''){ const b=$('banner'); b.textContent=t; b.dataset.en=en; b.style.opacity=1; setTimeout(()=>b.style.opacity=0,1600); }
-function updateHUD(){ $('score').textContent=score.toLocaleString(); $('chain').textContent=chain; $('powerVal').textContent=power; $('bombs').textContent=bombs+'/'+maxBombs; $('lives').textContent='♥'.repeat(Math.max(0,lives))||'—'; $('gpFill').style.width=(gp*100)+'%'; $('bossHits').textContent=boss&&!boss.dead?`BOSS HIT ${bossHits}`:''; if(boss&&!boss.dead) $('bossFill').style.width=Math.max(0,boss.hp/boss.maxHp*100)+'%'; }
+function updateHUD(){ $('score').textContent=score.toLocaleString(); $('chain').textContent=chain; $('powerVal').textContent=power; $('bombs').textContent=bombs+'/'+maxBombs; $('lives').textContent='♥'.repeat(Math.max(0,lives))||'—'; $('gpFill').style.width=(gp*100)+'%'; $('gpFill').style.filter=gp>.8?'brightness(1.8) saturate(1.5)':'none'; $('bossHits').textContent=boss&&!boss.dead?`BOSS HIT ${bossHits}`:''; if(boss&&!boss.dead) $('bossFill').style.width=Math.max(0,boss.hp/boss.maxHp*100)+'%'; }
 // input
 const keys={}; let touchActive=false, touchX=null, touchY=null, touchStartX=0, touchStartY=0, touchBaseX=0, touchBaseY=0;
 addEventListener('keydown',e=>{ keys[e.key.toLowerCase()]=true; if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault(); if(e.key.toLowerCase()==='p') togglePause(); });
@@ -158,7 +158,7 @@ function stageScript(dt){
   if(t>24 && Math.floor(t)%4===0 && Math.floor(t)!==Math.floor(t-dt)) for(let i=0;i<4;i++) spawnEnemy('fighter', 50+i*120, H+30, 30, 100);
   if(t>25 && !window._warned){ window._warned=true; banner('⚠ 警告','WARNING'); shake=Math.max(shake,12); burst(W/2,H-40,'#ff2244',30,220,.6); burst(W/2,H-40,'#ffffff',12,120,.25); }
   if(t>28 && !bossSpawned){ bossSpawned=true; spawnBoss(); }
-  if(t>28 && boss && boss.dead && !ended){ ended=true; saveHi(); setTimeout(()=>{ state='clear'; $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='STAGE CLEAR!<br><span>🎉</span>'; $('startBtn').textContent='▶ もう一度プレイ'; resetGame(); },1200); }
+  if(t>28 && boss && boss.dead && !ended){ ended=true; saveHi(); burst(W/2,H/2,'#ffdf00',40,300,.9); burst(W/2,H/2,'#ff44ff',30,240,.8); burst(W/2,H/2,'#33ccff',30,240,.8); setTimeout(()=>{ state='clear'; $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='STAGE CLEAR!<br><span>🎉</span>'; $('startBtn').textContent='▶ もう一度プレイ'; resetGame(); },1200); }
 }
 function resetGame(){ score=0;chain=0;chainVals=[];gp=0;lives=3;power=1;bombs=3;maxBombs=3;graze=0;kills=0;deaths=0;bossHits=0;beeCount=0;beeBase=100;stageT=0;bossSpawned=false;ended=false;window._midboss=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
 function saveHi(){ try{ const hi=+localStorage.getItem('ddp_hi')||0; if(score>hi){ localStorage.setItem('ddp_hi',score); banner(`🏆 NEW RECORD! ${score.toLocaleString()}`); } }catch(e){} }
