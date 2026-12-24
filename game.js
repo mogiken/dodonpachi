@@ -244,7 +244,7 @@ function loop(now){
     // enemies
     for(let i=enemies.length-1;i>=0;i--){ const e=enemies[i]; if(e.dead){ enemies.splice(i,1); continue; } enemyUpdate(e,dt); if(e.dead){ enemies.splice(i,1); continue; } e.mesh.position.copy(V(e.x,e.y)); e.mesh.rotation.z+=dt*2; if(e.mesh.children[0]){ const gs=e.kind==='boss'?180:e.kind==='tank'?110:84; const gp2=1+.12*Math.sin(time*4+e.phase); e.mesh.children[0].scale.set(gs*gp2,gs*gp2,1); } }
     // player bullets (also cancel enemy bullets = 弾消し, +HIT)
-    for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; if(Math.random()<.9) burst(b.x,b.y-8,'#ffdd33',1,10,.18); b.x+=b.dx*dt; b.y+=b.dy*dt; b.mesh.position.copy(V(b.x,b.y)); if(b.y>H+20){ scene.remove(b.mesh); bullets.splice(i,1); continue; }
+    for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; if(Math.random()<.9) burst(b.x,b.y-8,'#ffdd33',1,10,.18); b.x+=b.dx*dt; b.y+=b.dy*dt; const bp=1+.15*Math.sin(time*12+i); b.mesh.scale.set(14*b.pow*bp,22*b.pow*bp,1); b.mesh.position.copy(V(b.x,b.y)); if(b.y>H+20){ scene.remove(b.mesh); bullets.splice(i,1); continue; }
       let consumed=false;
       for(let j=ebullets.length-1;j>=0;j--){ if(Math.hypot(b.x-ebullets[j].x,b.y-ebullets[j].y)<14){ burst(b.x,b.y,'#ffffff',4,80,.22); const cr=new THREE.Sprite(mat('#ffffff')); cr.scale.set(8,8,1); cr.position.copy(V(b.x,b.y)); cr.position.z=4; scene.add(cr); particles.push({mesh:cr,x:b.x,y:b.y,dx:0,dy:0,life:.25,max:.25,ring:true,ringScale:60}); scene.remove(ebullets[j].mesh); ebullets.splice(j,1); scene.remove(b.mesh); bullets.splice(i,1); addHit(100); consumed=true; break; } }
       if(consumed) continue;
@@ -257,7 +257,7 @@ function loop(now){
       if(player.alive && player.inv<=0){
         const d=Math.hypot(b.x-player.x,b.y-player.y);
         if(d<player.hitR+b.hitR){ playerDie(); scene.remove(b.mesh); ebullets.splice(i,1); continue; }
-        if(!b.grazed && d<player.hitR+b.hitR+14){ b.grazed=true; graze++; score+=50; sfx.graze(); burst(player.x,player.y,'#ffffff',6,110,.3); const gr=new THREE.Sprite(mat('#ffffff')); gr.scale.set(10,10,1); gr.position.copy(V(player.x,player.y)); gr.position.z=4; scene.add(gr); particles.push({mesh:gr,x:player.x,y:player.y,dx:0,dy:0,life:.35,max:.35,ring:true,ringScale:90}); }
+        if(!b.grazed && d<player.hitR+b.hitR+14){ b.grazed=true; graze++; score+=50; scorePopup(player.x,player.y,'GRAZE +50'); sfx.graze(); burst(player.x,player.y,'#ffffff',6,110,.3); const gr=new THREE.Sprite(mat('#ffffff')); gr.scale.set(10,10,1); gr.position.copy(V(player.x,player.y)); gr.position.z=4; scene.add(gr); particles.push({mesh:gr,x:player.x,y:player.y,dx:0,dy:0,life:.35,max:.35,ring:true,ringScale:90}); }
       }
     }
     // pickups
