@@ -103,7 +103,7 @@ function spawnEnemy(kind,x,y,hp,score=100){
   return enemies[enemies.length-1];
 }
 let boss=null;
-function spawnBoss(){ boss=spawnEnemy('boss',W/2,110,900,5000); boss.boss=true; boss.r=42; boss.mesh.scale.set(2.2,2.2,1); boss.phaseT=0; boss.pattern=0; banner('緋蜂','HIBACHI'); $('bossBarWrap').style.display='block'; shake=20; burst(W/2,110,'#ff2244',40,260,.8); beep(80,.8,'sawtooth',.25,-40); }
+function spawnBoss(){ boss=spawnEnemy('boss',W/2,110,900,5000); boss.boss=true; boss.r=42; boss.mesh.scale.set(2.2,2.2,1); boss.phaseT=0; boss.pattern=0; banner('緋蜂','HIBACHI'); $('bossBarWrap').style.display='block'; shake=20; burst(W/2,110,'#ff2244',40,260,.8); burst(W/2,110,'#ffffff',20,140,.4); const br=new THREE.Sprite(mat('#ff2244')); br.scale.set(10,10,1); br.position.copy(V(W/2,110)); br.position.z=4; scene.add(br); particles.push({mesh:br,x:W/2,y:110,dx:0,dy:0,life:.6,max:.6,ring:true,ringScale:380}); beep(80,.8,'sawtooth',.25,-40); }
 // state
 let state='title', score=0, chain=0, chainT=0, lives=3, power=1, bombs=3, maxBombs=3, graze=0, kills=0, shake=0, time=0, stageT=0, shotT=0, bossSpawned=false, ended=false;
 let gp=0, chainVals=[], deaths=0, bossHits=0, bossHitT=0, beeCount=0, beeBase=100, beeSpots=[];
