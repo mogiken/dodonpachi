@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>DODONPACHI-STYLE — 怒首領蜂風STG</title>
+<meta name="description" content="ブラウザで遊べる怒首領蜂風のド派手縦シューティング。PC・スマホ対応。">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div class="hud-left"><div>SCORE <span id="score">0</span></div><div>CHAIN <span id="chain">0</span></div></div>
+    <div class="hud-right"><div id="lives">♥♥♥</div><div id="power">POWER <span id="powerVal">1</span></div><div id="stageLabel">STAGE 1</div></div>
+  </div>
+  <div id="banner"></div>
+  <div id="overlay">
+    <h1>DODONPACHI<br><span>STORM</span></h1>
+    <p class="tag">怒首領蜂風・ド派手縦STG — 1ステージ・ボス戦まで</p>
+    <div class="how">
+      <p>🖱️ / ⌨️ <b>矢印・WASD</b> 移動　<b>Z / スペース</b> 射撃　<b>X</b> ボム　<b>Shift</b> 集中（低速）</p>
+      <p>📱 <b>ドラッグ</b>で移動　ボタンで射撃・ボム</p>
+      <p>敵を撃って<b>CHAIN</b>を伸ばそう。弾をかすって<b>GRAZE</b>で得点UP！</p>
+    </div>
+    <button id="startBtn">▶ ゲームスタート</button>
+    <p class="small">音が出ます。初心者向けに当たり判定は小さめ・弾速は控えめです。</p>
+  </div>
+  <div id="touch">
+    <button id="btnShot">SHOT</button>
+    <button id="btnBomb">BOMB</button>
+    <button id="btnFocus">FOCUS</button>
+  </div>
+  <div id="pauseHint">P: 一時停止</div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
