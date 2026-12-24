@@ -47,7 +47,7 @@ function makePlayer(){ const g=new THREE.Group();
 makePlayer();
 const bullets=[], ebullets=[], enemies=[], particles=[], pickups=[];
 function spawnBullet(x,y,dx,dy,pow=1){ const s=new THREE.Sprite(mat('#ffdd33')); s.scale.set(14*pow,22*pow,1); s.position.copy(V(x,y)); s.position.z=2; scene.add(s); bullets.push({mesh:s,x,y,dx,dy,pow,dmg:10*pow}); }
-function spawnEBullet(x,y,dx,dy,type='orb'){ let mesh;
+function spawnEBullet(x,y,dx,dy,type='orb'){ burst(x,y,'#ff3355',2,60,.18); let mesh;
   if(type==='orb'){ mesh=new THREE.Sprite(mat('#ff3355')); mesh.scale.set(20,20,1); }
   else if(type==='ring'){ mesh=new THREE.Sprite(mat('#ff88ff')); mesh.scale.set(16,16,1); }
   else { mesh=new THREE.Sprite(mat('#ffaa00')); mesh.scale.set(26,14,1); }
@@ -66,7 +66,7 @@ function spawnEnemy(kind,x,y,hp,score=100){
   return enemies[enemies.length-1];
 }
 let boss=null;
-function spawnBoss(){ boss=spawnEnemy('boss',W/2,110,900,5000); boss.boss=true; boss.r=42; boss.mesh.scale.set(2.2,2.2,1); boss.phaseT=0; boss.pattern=0; banner('⚠ BOSS ⚠'); beep(80,.8,'sawtooth',.25,-40); }
+function spawnBoss(){ boss=spawnEnemy('boss',W/2,110,900,5000); boss.boss=true; boss.r=42; boss.mesh.scale.set(2.2,2.2,1); boss.phaseT=0; boss.pattern=0; banner('⚠ BOSS ⚠'); shake=20; burst(W/2,110,'#ff2244',40,260,.8); beep(80,.8,'sawtooth',.25,-40); }
 // state
 let state='title', score=0, chain=0, chainT=0, lives=3, power=1, bombs=3, maxBombs=3, graze=0, kills=0, shake=0, time=0, stageT=0, shotT=0, bossSpawned=false, ended=false;
 let ship='A', laserActive=false, laserHold=0, gp=0, chainVals=[], deaths=0, bossHits=0, bossHitT=0, beeCount=0, beeBase=100, laserHitT=0, beeSpots=[];
@@ -207,6 +207,7 @@ function loop(now){
     if(!player.alive){ player.respawn-=dt; if(player.respawn<=0 && lives>=0){ player.alive=true; player.x=W/2; player.y=90; player.inv=2; } }
     if(player.alive && player.mesh) player.mesh.visible=player.inv<=0 || Math.floor(time*12)%2===0;
     if(player.mesh) player.mesh.position.copy(V(player.x,player.y));
+    if(player.alive && Math.random()<.6) burst(player.x,player.y-12,'#33ccff',1,30,.3); // engine trail
     // shooting (shot only when not lasering)
     shotT-=dt;
     if(!laserActive && (keys['z']||keys[' ']||touchShot) && shotT<=0){ shotT=player.focus?.09:.13; fire(); }

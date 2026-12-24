@@ -3,7 +3,15 @@
 canvas{display:block;max-width:100vw;max-height:100vh;box-shadow:0 0 60px #4af}
 #hud{position:fixed;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:800;text-shadow:0 0 8px #0ff,0 2px 2px #000;z-index:5;font-size:clamp(12px,2.4vw,18px)}
 #hud .hud-right{text-align:right}
-#banner{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);font-size:clamp(28px,7vw,64px);font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 0 18px #f0f,0 0 40px #0ff;opacity:0;pointer-events:none;z-index:6;white-space:nowrap}
+#banner{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);font-size:clamp(28px,7vw,64px);font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 0 18px #f0f,0 0 40px #0ff;opacity:0;pointer-events:none;z-index:6;white-space:nowrap;animation:bannerPop .35s ease-out}
+@keyframes bannerPop{from{transform:translate(-50%,-50%) scale(.4);filter:brightness(3)}to{transform:translate(-50%,-50%) scale(1)}}
+#overlay h1{background:linear-gradient(90deg,#ffdf00,#f0f,#0ff,#ffdf00);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hueSlide 3s linear infinite}
+@keyframes hueSlide{to{background-position:200% 0}}
+#wrap::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+#startBtn{animation:pulseBtn 1.2s ease-in-out infinite}
+@keyframes pulseBtn{50%{box-shadow:0 0 40px #f0f,0 0 60px #0ff;transform:scale(1.04)}}
+#hud{animation:hudGlow 2s ease-in-out infinite}
+@keyframes hudGlow{50%{text-shadow:0 0 14px #0ff,0 0 28px #f0f}}
 #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(2,2,12,.72);backdrop-filter:blur(3px);z-index:10;text-align:center;padding:20px}
 #overlay h1{margin:0;font-size:clamp(42px,10vw,84px);line-height:.95;font-weight:900;letter-spacing:.04em;text-shadow:0 0 20px #f0f,0 0 50px #0ff}
 #overlay h1 span{color:#ffdf00;text-shadow:0 0 20px #ff0}
