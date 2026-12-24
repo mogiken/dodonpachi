@@ -21,7 +21,7 @@ def cube(name, loc, scale, material):
     return o
 
 def cone(name, loc, radius, depth, material, rot=(0,0,0)):
-    bpy.ops.mesh.primitive_cone_add(vertices=12, radius=radius, depth=depth, location=loc, rotation=rot)
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=radius, radius2=0.0, depth=depth, location=loc, rotation=rot)
     o = bpy.context.active_object; o.name = name
     if material: o.data.materials.append(material)
     return o
@@ -33,19 +33,20 @@ def sphere(name, loc, radius, material):
     return o
 
 def setup_scene():
-    bpy.ops.object.light_add(type='SUN', location=(3, -4, 6))
-    bpy.context.active_object.data.energy = 4
-    bpy.ops.object.light_add(type='POINT', location=(-3, -3, 3))
-    bpy.context.active_object.data.energy = 60
-    bpy.ops.object.camera_add(location=(0, -6, 0.5), rotation=(math.radians(90), 0, 0))
+    bpy.ops.object.light_add(type='SUN', location=(0, 0, 6))
+    bpy.context.active_object.data.energy = 5
+    bpy.ops.object.light_add(type='POINT', location=(-3, -3, 4))
+    bpy.context.active_object.data.energy = 80
+    bpy.ops.object.light_add(type='POINT', location=(3, 3, 4))
+    bpy.context.active_object.data.energy = 80
+    bpy.ops.object.camera_add(location=(0, 0, 6), rotation=(0, 0, 0))
     cam = bpy.context.active_object
     cam.data.type = 'ORTHO'; cam.data.ortho_scale = 3.2
     bpy.context.scene.camera = cam
     sc = bpy.context.scene
-    sc.render.engine = 'BLENDER_WORKBENCH'
+    sc.render.engine = 'BLENDER_EEVEE'
     sc.render.resolution_x = 256; sc.render.resolution_y = 256
     sc.render.film_transparent = True
-    sc.display.shading_type = 'MATERIAL'
 
 def render(name):
     bpy.context.scene.render.filepath = os.path.join(OUT, name + ".png")
@@ -55,7 +56,7 @@ def player():
     reset(); setup_scene()
     cyan = mat("cyan", (0.1, 0.7, 1.0)); white = mat("white", (0.95, 0.98, 1.0))
     gold = mat("gold", (1.0, 0.85, 0.1), 0.8, 0.25)
-    cone("body", (0, 0, 0), 0.35, 1.6, cyan, rot=(math.radians(90), 0, 0))
+    cone("body", (0, 0, 0), 0.35, 1.6, cyan, rot=(math.radians(-90), 0, 0))
     cube("wingL", (-0.7, -0.1, 0), (0.55, 0.12, 0.18), white)
     cube("wingR", (0.7, -0.1, 0), (0.55, 0.12, 0.18), white)
     sphere("cockpit", (0, 0.35, 0.15), 0.22, gold)
@@ -65,7 +66,7 @@ def player():
 def fighter():
     reset(); setup_scene()
     red = mat("red", (1.0, 0.15, 0.3)); white = mat("white", (0.95, 0.95, 0.95))
-    cone("body", (0, 0, 0), 0.32, 1.3, red, rot=(math.radians(-90), 0, 0))
+    cone("body", (0, 0, 0), 0.32, 1.3, red, rot=(math.radians(90), 0, 0))
     cube("wingL", (-0.6, 0.1, 0), (0.5, 0.12, 0.16), white)
     cube("wingR", (0.6, 0.1, 0), (0.5, 0.12, 0.16), white)
     sphere("eye", (0, -0.3, 0.1), 0.18, white)

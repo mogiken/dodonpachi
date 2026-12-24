@@ -24,6 +24,11 @@ function mat(color){ if(!mats[color]) mats[color]=glowSprite(color); return mats
 // Detailed character sprites drawn on canvas (player / enemies / boss)
 function charTex(draw){ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); draw(g,128); const t=new THREE.CanvasTexture(c); return new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}); }
 function charSprite(draw,scale){ const m=new THREE.Sprite(charTex(draw)); m.scale.set(scale,scale,1); return m; }
+const blenderCache={};
+function blenderSprite(name,fallbackDraw,scale){ if(blenderCache[name]){ const m=new THREE.Sprite(blenderCache[name]); m.scale.set(scale,scale,1); return m; }
+  const m=new THREE.Sprite(charTex(fallbackDraw)); m.scale.set(scale,scale,1);
+  new THREE.TextureLoader().load('assets/'+name+'.png', t=>{ const mat=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}); blenderCache[name]=mat; m.material=mat; }, undefined, ()=>{});
+  return m; }
 const drawPlayer=(g,S)=>{ g.translate(S/2,S/2); // wings
   g.fillStyle='rgba(120,220,255,.85)'; g.beginPath(); g.ellipse(-22,-6,20,10,-.5,0,7); g.ellipse(22,-6,20,10,.5,0,7); g.fill();
   // body: sleek arrow ship, cyan/white
@@ -68,7 +73,7 @@ function musicTick(){ if(!AC) return; const scale=[110,130.8,164.8,196,220,261.6
 const player={mesh:null,x:W/2,y:90,alive:true,inv:0,respawn:0,hitR:5, speed:340, focus:false};
 function makePlayer(){ const g=new THREE.Group();
   const glow=new THREE.Sprite(mat('#33ccff')); glow.scale.set(72,72,1); g.add(glow);
-  g.add(charSprite(drawPlayer,64));
+  g.add(blenderSprite('player',drawPlayer,64));
   g.position.copy(V(player.x,player.y)); scene.add(g); player.mesh=g; }
 makePlayer();
 const bullets=[], ebullets=[], enemies=[], particles=[], pickups=[];
@@ -85,10 +90,10 @@ function spawnEnemy(kind,x,y,hp,score=100){
   let mesh, r=14;
   const glowCol=kind==='tank'?'#ff8800':kind==='orbiter'?'#aa44ff':kind==='boss'?'#ff2244':'#ff4466';
   const glow=new THREE.Sprite(mat(glowCol)); const gs=kind==='tank'?110:kind==='boss'?180:84; glow.scale.set(gs,gs,1);
-  if(kind==='fighter'){ mesh=new THREE.Group(); mesh.add(glow); mesh.add(charSprite(drawFighter,72)); r=16; }
-  else if(kind==='tank'){ mesh=new THREE.Group(); mesh.add(glow); mesh.add(charSprite(drawTank,96)); r=24; }
+  if(kind==='fighter'){ mesh=new THREE.Group(); mesh.add(glow); mesh.add(blenderSprite('fighter',drawFighter,72)); r=16; }
+  else if(kind==='tank'){ mesh=new THREE.Group(); mesh.add(glow); mesh.add(blenderSprite('tank',drawTank,96)); r=24; }
   else if(kind==='orbiter'){ mesh=new THREE.Group(); mesh.add(glow); mesh.add(charSprite(drawOrbiter,72)); r=15; }
-  else { mesh=new THREE.Group(); mesh.add(glow); mesh.add(charSprite(drawBoss,130)); r=42; }
+  else { mesh=new THREE.Group(); mesh.add(glow); mesh.add(blenderSprite('boss',drawBoss,130)); r=42; }
   mesh.position.copy(V(x,y)); scene.add(mesh);
   enemies.push({mesh,kind,x,y,hp,maxHp:hp,r,score,fireT:rand(.4,1.2),phase:rand(0,6),boss:false,dead:false});
   return enemies[enemies.length-1];
