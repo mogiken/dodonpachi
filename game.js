@@ -196,7 +196,7 @@ function loop(now){
     const spd=340;
     gp=Math.max(0,gp-.35*dt); if(gp<=0&&chainVals.length) awardChain();
     if(bossHitT>0){ bossHitT-=dt; if(bossHitT<=0) bossHits=Math.max(0,bossHits-2); }
-    if(Math.floor(stageT*2)!==Math.floor((stageT-dt)*2) && stageT<28 && Math.random()<.5){ const s=new THREE.Sprite(mat('#224488')); s.scale.set(26,26,1); s.position.copy(V(rand(60,W-60),H+20)); scene.add(s); beeSpots.push({mesh:s,x:rand(60,W-60),y:H+20}); }
+    if(Math.floor(stageT*2)!==Math.floor((stageT-dt)*2) && stageT<28 && Math.random()<.5){ const s=new THREE.Sprite(mat('#ffcc00')); s.scale.set(22,22,1); const bx=rand(60,W-60); s.position.copy(V(bx,H+20)); scene.add(s); pickups.push({mesh:s,x:bx,y:H+20,type:'bee'}); }
     if(keys['arrowleft']||keys['a']) player.x-=spd*dt;
     if(keys['arrowright']||keys['d']) player.x+=spd*dt;
     if(keys['arrowup']||keys['w']) player.y+=spd*dt;
