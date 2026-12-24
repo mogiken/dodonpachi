@@ -31,9 +31,9 @@ const drawPlayer=(g,S)=>{ g.translate(S/2,S/2); // wings
   g.fillStyle='#19b6ff'; g.beginPath(); g.moveTo(0,-34); g.lineTo(6,-6); g.lineTo(0,22); g.lineTo(-6,-6); g.closePath(); g.fill();
   g.fillStyle='#ffdf00'; g.beginPath(); g.arc(0,-2,5,0,7); g.fill(); // cockpit
   g.fillStyle='#ff8800'; g.fillRect(-4,24,8,6); }; // engine
-const drawFighter=(g,S)=>{ g.translate(S/2,S/2); g.fillStyle='rgba(255,120,160,.8)'; g.beginPath(); g.ellipse(-18,0,18,9,.4,0,7); g.ellipse(18,0,18,9,-.4,0,7); g.fill();
-  g.fillStyle='#ff3355'; g.beginPath(); g.moveTo(0,30); g.lineTo(10,0); g.lineTo(22,-14); g.lineTo(6,-8); g.lineTo(-6,-8); g.lineTo(-22,-14); g.lineTo(-10,0); g.closePath(); g.fill();
-  g.fillStyle='#fff'; g.beginPath(); g.arc(0,2,6,0,7); g.fill(); };
+const drawFighter=(g,S)=>{ g.translate(S/2,S/2); g.fillStyle='rgba(255,80,140,.95)'; g.beginPath(); g.ellipse(-24,-2,22,11,.4,0,7); g.ellipse(24,-2,22,11,-.4,0,7); g.fill();
+  g.fillStyle='#ff2244'; g.beginPath(); g.moveTo(0,34); g.lineTo(12,4); g.lineTo(26,-18); g.lineTo(8,-10); g.lineTo(-8,-10); g.lineTo(-26,-18); g.lineTo(-12,4); g.closePath(); g.fill();
+  g.fillStyle='#ffdf00'; g.beginPath(); g.arc(0,-4,8,0,7); g.fill(); g.fillStyle='#111'; g.beginPath(); g.arc(0,-4,4,0,7); g.fill(); };
 const drawTank=(g,S)=>{ g.translate(S/2,S/2); g.fillStyle='#ff8800'; g.fillRect(-30,-16,60,32); g.fillStyle='#cc5500'; g.fillRect(-30,8,60,8);
   g.fillStyle='#ffe9aa'; g.fillRect(-24,-10,48,10); g.fillStyle='#333'; g.fillRect(-6,-26,12,12); g.fillStyle='#ffdf00'; g.beginPath(); g.arc(0,-2,7,0,7); g.fill();
   g.fillStyle='#222'; for(let x=-24;x<=24;x+=12) g.fillRect(x,14,6,6); };
