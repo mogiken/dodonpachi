@@ -263,9 +263,9 @@ function loop(now){
     // pickups
     for(let i=pickups.length-1;i>=0;i--){ const p=pickups[i]; p.y-=60*dt; const ps=1+.25*Math.sin(time*6+i); p.mesh.scale.set(18*ps,18*ps,1); p.mesh.position.copy(V(p.x,p.y)); if(p.y<-20){ scene.remove(p.mesh); pickups.splice(i,1); continue; }
       if(player.alive && Math.hypot(p.x-player.x,p.y-player.y)<24){
-        if(p.type==='bee'){ beeCount++; const val=beeBase*Math.pow(2,Math.min(beeCount-1,12)); score+=val; gp=1; addHit(100); banner(`🐝 BEE ${beeCount} +${val.toLocaleString()}`); }
+        if(p.type==='bee'){ beeCount++; const val=beeBase*Math.pow(2,Math.min(beeCount-1,12)); score+=val; gp=1; addHit(100); scorePopup(p.x,p.y,'+'+val.toLocaleString()); banner(`🐝 BEE ${beeCount} +${val.toLocaleString()}`); }
         else if(p.type==='bomb'){ if(bombs>=maxBombs){ score+=220*2; banner('MAXIMUM! +440/frame'); } else bombs++; }
-        else if(p.type==='star'){ score+=100; }
+        else if(p.type==='star'){ score+=100; scorePopup(p.x,p.y,'+100'); }
         else { power=Math.min(4,power+1); score+=500; banner('POWER UP! Lv.'+power); }
         burst(p.x,p.y, p.type==='bee'?'#ffcc00':p.type==='bomb'?'#ff8800':p.type==='star'?'#ffffff':'#ffdf00', 10,130,.35); sfx.power(); scene.remove(p.mesh); pickups.splice(i,1); } }
     // particles
