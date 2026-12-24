@@ -198,7 +198,7 @@ function killEnemy(e){ e.dead=true; kills++; addHit(e.score); burst(e.x,e.y, e.k
   if(e.boss){ $('bossBarWrap').style.display='none'; const bonus=200000+bossHits*3000; score+=bonus; banner(`BOSS DOWN! +${bonus.toLocaleString()} (HIT ${bossHits})`); if(deaths===0){ score+=200000; banner('NO MISS BONUS +200,000!'); } }
   scene.remove(e.mesh);
 }
-function playerDie(){ if(player.inv>0) return; player.alive=false; player.respawn=1.6; lives--; deaths++; power=Math.max(1,power-1); maxBombs=Math.min(6,maxBombs+1); bombs=maxBombs; awardChain(); updateHUD(); burst(player.x,player.y,'#33ccff',30,220,.7); sfx.playerDie(); shake=16;
+function playerDie(){ if(player.inv>0) return; player.alive=false; player.respawn=1.6; lives--; deaths++; power=Math.max(1,power-1); maxBombs=Math.min(6,maxBombs+1); bombs=maxBombs; awardChain(); updateHUD(); burst(player.x,player.y,'#33ccff',30,220,.7); const pr=new THREE.Sprite(mat('#33ccff')); pr.scale.set(10,10,1); pr.position.copy(V(player.x,player.y)); pr.position.z=4; scene.add(pr); particles.push({mesh:pr,x:player.x,y:player.y,dx:0,dy:0,life:.5,max:.5,ring:true,ringScale:220}); sfx.playerDie(); shake=16;
   if(lives<0){ state='gameover'; saveHi(); banner('GAME OVER'); setTimeout(()=>{ $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='GAME OVER<br><span>💀</span>'; $('startBtn').textContent='▶ リトライ'; resetGame(); },1000); }
 }
 let last=performance.now();
