@@ -99,6 +99,7 @@ function spawnEnemy(kind,x,y,hp,score=100){
   else if(kind==='orbiter'){ mesh=new THREE.Group(); mesh.add(glow); mesh.add(charSprite(drawOrbiter,72)); r=15; }
   else { mesh=new THREE.Group(); mesh.add(glow); mesh.add(blenderSprite('boss',drawBoss,130)); r=42; }
   mesh.position.copy(V(x,y)); scene.add(mesh);
+  if(y>H-60) burst(x,y, glowCol, 6, 90, .3);
   enemies.push({mesh,kind,x,y,hp,maxHp:hp,r,score,fireT:rand(.4,1.2),phase:rand(0,6),boss:false,dead:false});
   return enemies[enemies.length-1];
 }
