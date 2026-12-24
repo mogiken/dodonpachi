@@ -149,7 +149,7 @@ function enemyUpdate(e,dt){
   if(e.boss){
     e.phaseT=(e.phaseT||0)+dt;
     e.x=W/2+Math.sin(e.phaseT*.5)*110; e.y=110+Math.sin(e.phaseT*.9)*22;
-    if(e.phaseT>4){ e.pattern=(e.pattern+1)%3; e.phaseT=0; banner(['BOSS: SPIRAL','BOSS: RING','BOSS: AIM'][e.pattern]); }
+    if(e.phaseT>4){ e.pattern=(e.pattern+1)%3; e.phaseT=0; shake=Math.max(shake,10); burst(e.x,e.y,'#ff2244',24,200,.5); banner(['螺旋','リング','狙撃'][e.pattern],['SPIRAL','RING','AIM'][e.pattern]); }
     const interval=e.pattern===0?.16:e.pattern===1?.9:.35;
     e.fireT-=dt;
     if(e.fireT<=0){ e.fireT=interval;
@@ -190,7 +190,7 @@ function loop(now){
     time+=dt;
     // bg scroll
     stars.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
-    nebulae.forEach(n=>{ n.position.y-=12*dt; if(n.position.y<-H/2) n.position.y=H/2; });
+    nebulae.forEach((n,i)=>{ n.position.y-=12*dt; n.material.opacity=.3+.12*Math.sin(time*2+i); if(n.position.y<-H/2) n.position.y=H/2; });
     gridTex.offset.y+=dt*.6;
     // player move
     const spd=340;
@@ -216,7 +216,7 @@ function loop(now){
     // enemies
     for(let i=enemies.length-1;i>=0;i--){ const e=enemies[i]; if(e.dead){ enemies.splice(i,1); continue; } enemyUpdate(e,dt); if(e.dead){ enemies.splice(i,1); continue; } e.mesh.position.copy(V(e.x,e.y)); e.mesh.rotation.z+=dt*2; }
     // player bullets (also cancel enemy bullets = 弾消し, +HIT)
-    for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x+=b.dx*dt; b.y+=b.dy*dt; b.mesh.position.copy(V(b.x,b.y)); if(b.y>H+20){ scene.remove(b.mesh); bullets.splice(i,1); continue; }
+    for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; if(Math.random()<.5) burst(b.x,b.y-8,'#ffdd33',1,10,.18); b.x+=b.dx*dt; b.y+=b.dy*dt; b.mesh.position.copy(V(b.x,b.y)); if(b.y>H+20){ scene.remove(b.mesh); bullets.splice(i,1); continue; }
       let consumed=false;
       for(let j=ebullets.length-1;j>=0;j--){ if(Math.hypot(b.x-ebullets[j].x,b.y-ebullets[j].y)<14){ burst(b.x,b.y,'#ffffff',3,70,.2); scene.remove(ebullets[j].mesh); ebullets.splice(j,1); scene.remove(b.mesh); bullets.splice(i,1); addHit(100); consumed=true; break; } }
       if(consumed) continue;
@@ -224,7 +224,7 @@ function loop(now){
     }
     for(let i=beeSpots.length-1;i>=0;i--){ beeSpots[i].y-=70*dt; beeSpots[i].mesh.position.copy(V(beeSpots[i].x,beeSpots[i].y)); if(beeSpots[i].y<-20){ scene.remove(beeSpots[i].mesh); beeSpots.splice(i,1); } }
     // enemy bullets
-    for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; b.x+=b.dx*dt; b.y+=b.dy*dt; b.life-=dt; b.mesh.position.copy(V(b.x,b.y)); b.mesh.material.rotation+=dt*3;
+    for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; if(Math.random()<.4) burst(b.x,b.y,'#ff3355',1,8,.15); b.x+=b.dx*dt; b.y+=b.dy*dt; b.life-=dt; b.mesh.position.copy(V(b.x,b.y)); b.mesh.material.rotation+=dt*3;
       if(b.y<-20||b.y>H+20||b.x<-20||b.x>W+20||b.life<=0){ scene.remove(b.mesh); ebullets.splice(i,1); continue; }
       if(player.alive && player.inv<=0){
         const d=Math.hypot(b.x-player.x,b.y-player.y);
