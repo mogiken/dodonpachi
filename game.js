@@ -192,7 +192,9 @@ function enemyUpdate(e,dt){
   }
   if(e.y<-40) e.dead=true;
 }
-function killEnemy(e){ e.dead=true; kills++; addHit(e.score); burst(e.x,e.y, e.kind==='tank'?'#ff8800':'#ff4466', e.boss?60:16, e.boss?260:170, .6); burst(e.x,e.y,'#ffffff', e.boss?20:6, 90, .22); const ring=new THREE.Sprite(mat('#ffffff')); ring.scale.set(10,10,1); ring.position.copy(V(e.x,e.y)); ring.position.z=4; scene.add(ring); particles.push({mesh:ring,x:e.x,y:e.y,dx:0,dy:0,life:.45,max:.45,ring:true,ringScale:e.boss?320:130}); sfx.enemyDie(); shake=Math.max(shake, e.boss?22:5);
+function scorePopup(x,y,txt){ const c=document.createElement('canvas'); c.width=160; c.height=40; const g=c.getContext('2d'); g.font='bold 28px sans-serif'; g.textAlign='center'; g.fillStyle='#fff'; g.strokeStyle='#ff8800'; g.lineWidth=4; g.strokeText(txt,80,30); g.fillText(txt,80,30); const tex=new THREE.CanvasTexture(c); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false})); sp.scale.set(70,18,1); sp.position.copy(V(x,y)); sp.position.z=5; scene.add(sp); particles.push({mesh:sp,x,y,dx:0,dy:55,life:.8,max:.8}); }
+function scorePopup(x,y,txt){ const c=document.createElement('canvas'); c.width=128; c.height=32; const g=c.getContext('2d'); g.font='bold 22px sans-serif'; g.textAlign='center'; g.fillStyle='#fff'; g.shadowColor='#ffdd33'; g.shadowBlur=8; g.fillText(txt,64,24); const tex=new THREE.CanvasTexture(c); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false})); sp.scale.set(56,14,1); sp.position.copy(V(x,y)); sp.position.z=5; scene.add(sp); particles.push({mesh:sp,x,y,dx:0,dy:-55,life:.8,max:.8}); }
+function killEnemy(e){ e.dead=true; kills++; addHit(e.score); scorePopup(e.x,e.y,'+'+e.score.toLocaleString()); scorePopup(e.x,e.y,'+'+e.score.toLocaleString()); burst(e.x,e.y, e.kind==='tank'?'#ff8800':'#ff4466', e.boss?60:16, e.boss?260:170, .6); burst(e.x,e.y,'#ffffff', e.boss?20:6, 90, .22); const ring=new THREE.Sprite(mat('#ffffff')); ring.scale.set(10,10,1); ring.position.copy(V(e.x,e.y)); ring.position.z=4; scene.add(ring); particles.push({mesh:ring,x:e.x,y:e.y,dx:0,dy:0,life:.45,max:.45,ring:true,ringScale:e.boss?320:130}); sfx.enemyDie(); shake=Math.max(shake, e.boss?22:5);
   const r=Math.random();
   if(r<.12){ const p=new THREE.Sprite(mat('#ffdf00')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'power'}); }
   else if(r<.18){ const p=new THREE.Sprite(mat('#ff8800')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'bomb'}); }
@@ -234,7 +236,7 @@ function loop(now){
     if(!player.alive){ player.respawn-=dt; if(player.respawn<=0 && lives>=0){ player.alive=true; player.x=W/2; player.y=90; player.inv=2; burst(player.x,player.y,'#33ccff',16,140,.4); } }
     if(player.alive && player.mesh) player.mesh.visible=player.inv<=0 || Math.floor(time*12)%2===0;
     if(player.mesh) player.mesh.position.copy(V(player.x,player.y));
-    if(player.alive && Math.random()<.6) burst(player.x,player.y-12,'#33ccff',1,30,.3); // engine trail
+    if(player.alive && Math.random()<.6) burst(player.x,player.y-12, Math.sin(time*10)>0?'#33ccff':'#ff8800',1,30,.3); // engine trail pulse
     // auto-fire: move only, no shot button needed
     shotT-=dt;
     if(player.alive && shotT<=0){ shotT=.13; fire(); }
