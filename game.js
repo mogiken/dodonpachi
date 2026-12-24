@@ -151,6 +151,8 @@ function stageScript(dt){
 }
 function resetGame(){ score=0;chain=0;chainVals=[];gp=0;lives=3;power=1;bombs=3;maxBombs=3;graze=0;kills=0;deaths=0;bossHits=0;beeCount=0;beeBase=100;stageT=0;bossSpawned=false;ended=false;window._midboss=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
 function saveHi(){ try{ const hi=+localStorage.getItem('ddp_hi')||0; if(score>hi){ localStorage.setItem('ddp_hi',score); banner(`🏆 NEW RECORD! ${score.toLocaleString()}`); } }catch(e){} }
+try{ const hi=+localStorage.getItem('ddp_hi')||0; if(hi>0) $('hiScore').textContent=`🏆 ハイスコア ${hi.toLocaleString()}`; }catch(e){}
+try{ const hi=+localStorage.getItem('ddp_hi')||0; if(hi>0) $('hiScore').textContent=`🏆 ハイスコア ${hi.toLocaleString()}`; }catch(e){}
 // enemy AI
 function enemyUpdate(e,dt){
   if(e.boss){

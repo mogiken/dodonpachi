@@ -15,11 +15,12 @@ canvas{display:block;max-width:100vw;max-height:100vh;box-shadow:0 0 60px #4af}
 #overlay h1{background:linear-gradient(90deg,#ffdf00,#f0f,#0ff,#ffdf00);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hueSlide 3s linear infinite}
 @keyframes hueSlide{to{background-position:200% 0}}
 #wrap::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+#hiScore{color:#ffdf00;font-weight:800;text-shadow:0 0 10px #f90;margin:0}
 #startBtn{animation:pulseBtn 1.2s ease-in-out infinite}
 @keyframes pulseBtn{50%{box-shadow:0 0 40px #f0f,0 0 60px #0ff;transform:scale(1.04)}}
 #hud{animation:hudGlow 2s ease-in-out infinite}
 @keyframes hudGlow{50%{text-shadow:0 0 14px #0ff,0 0 28px #f0f}}
-#overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(2,2,12,.72);backdrop-filter:blur(3px);z-index:10;text-align:center;padding:20px}
+#overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(2,2,12,.55);backdrop-filter:blur(2px);z-index:10;text-align:center;padding:20px}
 #overlay h1{margin:0;font-size:clamp(42px,10vw,84px);line-height:.95;font-weight:900;letter-spacing:.04em;text-shadow:0 0 20px #f0f,0 0 50px #0ff}
 #overlay h1 span{color:#ffdf00;text-shadow:0 0 20px #ff0}
 .tag{color:#9df;margin:0}
