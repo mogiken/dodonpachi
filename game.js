@@ -125,7 +125,7 @@ function bindBtn(id,down,up){ const el=$(id); el.addEventListener('pointerdown',
 bindBtn('btnBomb',()=>{ if(state==='playing') doBomb(); });
 let paused=false;
 function togglePause(){ if(state!=='playing')return; paused=!paused; banner(paused?'PAUSE':'GO!'); }
-function startGame(){ try{audio();}catch(e){} $('overlay').style.display='none'; document.body.classList.add('playing'); state='playing'; stageT=0; window._warned=false; banner('侵攻','INVASION'); if(!musicTimer) musicTimer=setInterval(musicTick,220); for(let i=0;i<5;i++) spawnEnemy('fighter',60+i*90,600-i*40,30,100); }
+function startGame(){ try{audio();}catch(e){} $('overlay').style.display='none'; document.body.classList.add('playing'); state='playing'; stageT=0; window._warned=false; window._wave10=false; banner('侵攻','INVASION'); if(!musicTimer) musicTimer=setInterval(musicTick,220); for(let i=0;i<5;i++) spawnEnemy('fighter',60+i*90,600-i*40,30,100); }
 $('startBtn').addEventListener('click',startGame);
 if(new URLSearchParams(location.search).has('auto')){ const tryStart=()=>{ if(state!=='playing') startGame(); }; setTimeout(tryStart,300); setTimeout(tryStart,1500); }
 // shooting
@@ -154,8 +154,11 @@ function stageScript(dt){
   if(Math.floor(t*2)!==Math.floor((t-dt)*2)){
     const row=5; for(let i=0;i<row;i++) spawnEnemy('fighter', 60+i*90, H+30, 30, 100);
   }
+  if(t>=10 && !window._wave10){ window._wave10=true; banner('第2波','WAVE 2'); burst(W/2,H-40,'#ffdf00',20,180,.5); }
+  if(t>=20 && !window._wave20){ window._wave20=true; banner('第3波','WAVE 3'); burst(W/2,H-40,'#ff44ff',20,180,.5); }
   if(t>8 && Math.floor(t)%3===0 && Math.floor(t)!==Math.floor(t-dt)) for(let i=0;i<3;i++) spawnEnemy('orbiter', rand(60,W-60), H+30, 45, 200);
   if(t>14 && Math.floor(t/6)!==Math.floor((t-dt)/6)) spawnEnemy('tank', rand(80,W-80), H+30, 140, 400);
+  if(t>=10 && !window._wave10){ window._wave10=true; banner('第2波','WAVE 2'); }
   if(t>20 && !window._midboss){ window._midboss=true; const m=spawnEnemy('tank',W/2,H+30,320,2000); m.boss=false; m.r=30; m.mesh.scale.set(1.6,1.6,1); banner('雷光','RAIKOU'); }
   if(t>24 && Math.floor(t)%4===0 && Math.floor(t)!==Math.floor(t-dt)) for(let i=0;i<4;i++) spawnEnemy('fighter', 50+i*120, H+30, 30, 100);
   if(t>25 && !window._warned){ window._warned=true; banner('⚠ 警告','WARNING'); shake=Math.max(shake,12); burst(W/2,H-40,'#ff2244',30,220,.6); burst(W/2,H-40,'#ffffff',12,120,.25); }
