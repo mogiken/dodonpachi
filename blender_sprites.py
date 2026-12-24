@@ -34,11 +34,11 @@ def sphere(name, loc, radius, material):
 
 def setup_scene():
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 6))
-    bpy.context.active_object.data.energy = 2.5
+    bpy.context.active_object.data.energy = 1.2
     bpy.ops.object.light_add(type='POINT', location=(-3, -3, 4))
-    bpy.context.active_object.data.energy = 35
+    bpy.context.active_object.data.energy = 12
     bpy.ops.object.light_add(type='POINT', location=(3, 3, 4))
-    bpy.context.active_object.data.energy = 35
+    bpy.context.active_object.data.energy = 12
     bpy.ops.object.camera_add(location=(0, 0, 6), rotation=(0, 0, 0))
     cam = bpy.context.active_object
     cam.data.type = 'ORTHO'; cam.data.ortho_scale = 3.2
@@ -74,7 +74,7 @@ def fighter():
 
 def tank():
     reset(); setup_scene()
-    orange = mat("orange", (1.0, 0.45, 0.05), 0.4, 0.4); dark = mat("dark", (0.2, 0.12, 0.08), 0.6, 0.35)
+    orange = mat("orange", (0.85, 0.3, 0.0), 0.4, 0.4); dark = mat("dark", (0.04, 0.02, 0.02), 0.6, 0.35)
     gold = mat("gold", (1.0, 0.8, 0.1), 0.8, 0.3)
     cone("hull", (0, 0, 0), 0.55, 1.4, orange, rot=(math.radians(90), 0, 0))
     cube("wingL", (-0.75, 0.15, 0), (0.45, 0.14, 0.22), dark)
@@ -87,8 +87,8 @@ def tank():
 
 def boss():
     reset(); setup_scene()
-    red = mat("red", (0.85, 0.08, 0.18), 0.35, 0.35); gold = mat("gold", (1.0, 0.75, 0.1), 0.8, 0.3)
-    dark = mat("dark", (0.1, 0.08, 0.12), 0.5, 0.4); purple = mat("purple", (0.45, 0.1, 0.6), 0.4, 0.35)
+    red = mat("red", (0.65, 0.02, 0.1), 0.35, 0.35); gold = mat("gold", (0.9, 0.6, 0.05), 0.8, 0.3)
+    dark = mat("dark", (0.03, 0.02, 0.05), 0.5, 0.4); purple = mat("purple", (0.35, 0.05, 0.5), 0.4, 0.35)
     cone("body", (0, 0, 0), 0.75, 1.9, red, rot=(math.radians(90), 0, 0))
     sphere("core", (0, -0.55, 0.25), 0.35, gold)
     sphere("eye", (0, -0.85, 0.2), 0.22, purple)
