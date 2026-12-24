@@ -12,7 +12,8 @@ body.playing #hud,body.playing #gpWrap{opacity:1}
 #bossBarWrap{position:fixed;top:86px;left:50%;transform:translateX(-50%);width:min(420px,80vw);z-index:5;display:none;text-align:center}
 #bossName{font-family:"Hiragino Mincho ProN",serif;font-weight:900;color:#ffdf00;text-shadow:0 0 10px #f00;letter-spacing:.2em}
 #bossBar{height:10px;border:1px solid #ffdf00;background:rgba(255,0,0,.25);border-radius:6px;overflow:hidden}
-#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ffdf00,#ff8800,#f00)}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ffdf00,#ff8800,#f00);animation:bossPulse .8s ease-in-out infinite}
+@keyframes bossPulse{50%{filter:brightness(1.6) saturate(1.4)}}
 @keyframes bannerPop{from{transform:translate(-50%,-50%) scale(.4);filter:brightness(3)}to{transform:translate(-50%,-50%) scale(1)}}
 #overlay h1{background:linear-gradient(90deg,#ffdf00,#f0f,#0ff,#ffdf00);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hueSlide 3s linear infinite}
 @keyframes hueSlide{to{background-position:200% 0}}
