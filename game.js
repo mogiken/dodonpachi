@@ -133,10 +133,13 @@ function stageScript(dt){
   }
   if(t>8 && Math.floor(t)%3===0 && Math.floor(t)!==Math.floor(t-dt)) for(let i=0;i<3;i++) spawnEnemy('orbiter', rand(60,W-60), H+30, 45, 200);
   if(t>14 && Math.floor(t/6)!==Math.floor((t-dt)/6)) spawnEnemy('tank', rand(80,W-80), H+30, 140, 400);
+  if(t>20 && !window._midboss){ window._midboss=true; const m=spawnEnemy('tank',W/2,H+30,320,2000); m.boss=false; m.r=30; m.mesh.scale.set(1.6,1.6,1); banner('⚠ MID BOSS ⚠'); }
+  if(t>24 && Math.floor(t)%4===0 && Math.floor(t)!==Math.floor(t-dt)) for(let i=0;i<4;i++) spawnEnemy('fighter', 50+i*120, H+30, 30, 100);
   if(t>28 && !bossSpawned){ bossSpawned=true; spawnBoss(); }
-  if(t>28 && boss && boss.dead && !ended){ ended=true; setTimeout(()=>{ state='clear'; $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='STAGE CLEAR!<br><span>🎉</span>'; $('startBtn').textContent='▶ もう一度プレイ'; resetGame(); },1200); }
+  if(t>28 && boss && boss.dead && !ended){ ended=true; saveHi(); setTimeout(()=>{ state='clear'; $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='STAGE CLEAR!<br><span>🎉</span>'; $('startBtn').textContent='▶ もう一度プレイ'; resetGame(); },1200); }
 }
-function resetGame(){ score=0;chain=0;chainVals=[];gp=0;lives=3;power=1;bombs=3;maxBombs=3;graze=0;kills=0;deaths=0;bossHits=0;beeCount=0;beeBase=100;stageT=0;bossSpawned=false;ended=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
+function resetGame(){ score=0;chain=0;chainVals=[];gp=0;lives=3;power=1;bombs=3;maxBombs=3;graze=0;kills=0;deaths=0;bossHits=0;beeCount=0;beeBase=100;stageT=0;bossSpawned=false;ended=false;window._midboss=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
+function saveHi(){ try{ const hi=+localStorage.getItem('ddp_hi')||0; if(score>hi){ localStorage.setItem('ddp_hi',score); banner(`🏆 NEW RECORD! ${score.toLocaleString()}`); } }catch(e){} }
 // enemy AI
 function enemyUpdate(e,dt){
   if(e.boss){
@@ -156,9 +159,9 @@ function enemyUpdate(e,dt){
   if(e.kind==='fighter') e.x+=Math.sin(time*2+e.phase)*40*dt;
   if(e.kind==='orbiter'){ e.x+=Math.cos(time*3+e.phase)*70*dt; e.y+=Math.sin(time*2+e.phase)*20*dt; }
   e.fireT-=dt;
-  if(e.fireT<=0 && e.y<H-40 && e.y>40){ e.fireT=rand(1.2,2.2);
+  if(e.fireT<=0 && e.y<H-40 && e.y>40){ e.fireT=rand(1.2,2.2)*(stageT>20?.75:1);
     const dx=player.x-e.x, dy=player.y-e.y, d=Math.hypot(dx,dy)||1;
-    const spd=e.kind==='tank'?95:75;
+    const spd=(e.kind==='tank'?95:75)*(stageT>20?1.15:1);
     spawnEBullet(e.x,e.y-10,dx/d*spd,dy/d*spd, e.kind==='tank'?'wide':'orb');
     if(e.kind==='tank') spawnEBullet(e.x,e.y-10,-dx/d*spd*.6,Math.abs(dy/d)*spd*.8,'orb');
   }
@@ -173,7 +176,7 @@ function killEnemy(e){ e.dead=true; kills++; addHit(e.score); burst(e.x,e.y, e.k
   scene.remove(e.mesh);
 }
 function playerDie(){ if(player.inv>0) return; player.alive=false; player.respawn=1.6; lives--; deaths++; power=Math.max(1,power-1); maxBombs=Math.min(6,maxBombs+1); bombs=maxBombs; awardChain(); updateHUD(); burst(player.x,player.y,'#33ccff',30,220,.7); sfx.playerDie(); shake=16;
-  if(lives<0){ state='gameover'; banner('GAME OVER'); setTimeout(()=>{ $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='GAME OVER<br><span>💀</span>'; $('startBtn').textContent='▶ リトライ'; resetGame(); },1000); }
+  if(lives<0){ state='gameover'; saveHi(); banner('GAME OVER'); setTimeout(()=>{ $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='GAME OVER<br><span>💀</span>'; $('startBtn').textContent='▶ リトライ'; resetGame(); },1000); }
 }
 let last=performance.now();
 function loop(now){
