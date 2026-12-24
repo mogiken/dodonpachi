@@ -74,7 +74,11 @@ const player={mesh:null,x:W/2,y:90,alive:true,inv:0,respawn:0,hitR:5, speed:340,
 function makePlayer(){ const g=new THREE.Group();
   const glow=new THREE.Sprite(mat('#33ccff')); glow.scale.set(72,72,1); g.add(glow);
   g.add(blenderSprite('player',drawPlayer,64));
-  g.position.copy(V(player.x,player.y)); scene.add(g); player.mesh=g; }
+  g.position.copy(V(player.x,player.y)); scene.add(g); player.mesh=g;
+  // visible hitbox: pulsing white ring + core dot (hitR=5, shown larger for readability)
+  const ring=charSprite((gg,S)=>{ gg.translate(S/2,S/2); gg.strokeStyle='#ffffff'; gg.lineWidth=3; gg.beginPath(); gg.arc(0,0,18,0,7); gg.stroke(); gg.fillStyle='#ffffff'; gg.beginPath(); gg.arc(0,0,4,0,7); gg.fill(); },28);
+  ring.position.copy(V(player.x,player.y)); ring.position.z=5; scene.add(ring); player.hitRing=ring;
+  const core=new THREE.Sprite(mat('#ffffff')); core.scale.set(10,10,1); core.position.copy(V(player.x,player.y)); core.position.z=6; scene.add(core); player.hitCore=core; }
 makePlayer();
 const bullets=[], ebullets=[], enemies=[], particles=[], pickups=[];
 function spawnBullet(x,y,dx,dy,pow=1){ const s=new THREE.Sprite(mat('#ffdd33')); s.scale.set(14*pow,22*pow,1); s.position.copy(V(x,y)); s.position.z=2; scene.add(s); bullets.push({mesh:s,x,y,dx,dy,pow,dmg:10*pow}); }
@@ -158,7 +162,6 @@ function stageScript(dt){
 function resetGame(){ score=0;chain=0;chainVals=[];gp=0;lives=3;power=1;bombs=3;maxBombs=3;graze=0;kills=0;deaths=0;bossHits=0;beeCount=0;beeBase=100;stageT=0;bossSpawned=false;ended=false;window._midboss=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
 function saveHi(){ try{ const hi=+localStorage.getItem('ddp_hi')||0; if(score>hi){ localStorage.setItem('ddp_hi',score); banner(`🏆 NEW RECORD! ${score.toLocaleString()}`); } }catch(e){} }
 try{ const hi=+localStorage.getItem('ddp_hi')||0; if(hi>0) $('hiScore').textContent=`🏆 ハイスコア ${hi.toLocaleString()}`; }catch(e){}
-try{ const hi=+localStorage.getItem('ddp_hi')||0; if(hi>0) $('hiScore').textContent=`🏆 ハイスコア ${hi.toLocaleString()}`; }catch(e){}
 // enemy AI
 function enemyUpdate(e,dt){
   if(e.boss){
@@ -205,9 +208,10 @@ function loop(now){
   // bg scroll (always, so title screen is alive)
   stars.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
   streaks.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
-  streaks.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
   nebulae.forEach((n,i)=>{ n.position.y-=12*dt; n.material.opacity=.38+.14*Math.sin(time*2+i); if(n.position.y<-H/2) n.position.y=H/2; });
   gridTex.offset.y+=dt*.6;
+  if(player.hitRing){ const pulse=1+.18*Math.sin(time*8); player.hitRing.visible=player.alive; player.hitRing.position.copy(V(player.x,player.y)); player.hitRing.position.z=5; player.hitRing.scale.set(28*pulse,28*pulse,1); player.hitRing.material.opacity=player.inv>0?.55:1;
+    if(player.hitCore){ player.hitCore.visible=player.alive; player.hitCore.position.copy(V(player.x,player.y)); player.hitCore.position.z=6; const cp=1+.25*Math.sin(time*8+1); player.hitCore.scale.set(10*cp,10*cp,1); } }
   if(state==='playing' && !paused){
     // player move
     const spd=340;
