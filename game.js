@@ -210,7 +210,7 @@ function loop(now){
   stars.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
   streaks.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
   nebulae.forEach((n,i)=>{ n.position.y-=12*dt; n.material.opacity=.38+.14*Math.sin(time*2+i); if(n.position.y<-H/2) n.position.y=H/2; });
-  gridTex.offset.y+=dt*.6;
+  gridTex.offset.y+=dt*.6; grid.material.opacity=.13+.05*Math.sin(time*1.5);
   const dispY=state==='playing'?player.y:90+Math.sin(time*2)*8;
   if(player.mesh && state!=='playing') player.mesh.position.copy(V(player.x,dispY));
   if(player.hitRing){ const pulse=1+.18*Math.sin(time*8); player.hitRing.visible=player.alive; player.hitRing.position.copy(V(player.x,dispY)); player.hitRing.position.z=5; player.hitRing.scale.set(100*pulse,100*pulse,1); player.hitRing.material.opacity=player.inv>0?.55:1;
