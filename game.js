@@ -151,10 +151,7 @@ function stageScript(dt){
   if(t>14 && Math.floor(t/6)!==Math.floor((t-dt)/6)) spawnEnemy('tank', rand(80,W-80), H+30, 140, 400);
   if(t>20 && !window._midboss){ window._midboss=true; const m=spawnEnemy('tank',W/2,H+30,320,2000); m.boss=false; m.r=30; m.mesh.scale.set(1.6,1.6,1); banner('雷光','RAIKOU'); }
   if(t>24 && Math.floor(t)%4===0 && Math.floor(t)!==Math.floor(t-dt)) for(let i=0;i<4;i++) spawnEnemy('fighter', 50+i*120, H+30, 30, 100);
-  if(t>25 && !window._warned){ window._warned=true; banner('⚠ 警告','WARNING'); shake=Math.max(shake,12); burst(W/2,H-40,'#ff2244',30,220,.6); }
-  if(t>25 && !window._warned){ window._warned=true; banner('⚠ 警告','WARNING'); shake=Math.max(shake,12); burst(W/2,H-40,'#ff2244',30,220,.6); }
-  if(t>25 && !window._warned){ window._warned=true; banner('⚠ 警告','WARNING'); shake=Math.max(shake,12); burst(W/2,H-40,'#ff2244',30,220,.6); }
-  if(t>25 && !window._warned){ window._warned=true; banner('⚠ 警告','WARNING'); shake=Math.max(shake,12); burst(W/2,H-40,'#ff2244',30,220,.6); }
+  if(t>25 && !window._warned){ window._warned=true; banner('⚠ 警告','WARNING'); shake=Math.max(shake,12); burst(W/2,H-40,'#ff2244',30,220,.6); burst(W/2,H-40,'#ffffff',12,120,.25); }
   if(t>28 && !bossSpawned){ bossSpawned=true; spawnBoss(); }
   if(t>28 && boss && boss.dead && !ended){ ended=true; saveHi(); setTimeout(()=>{ state='clear'; $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='STAGE CLEAR!<br><span>🎉</span>'; $('startBtn').textContent='▶ もう一度プレイ'; resetGame(); },1200); }
 }
@@ -189,7 +186,7 @@ function enemyUpdate(e,dt){
   }
   if(e.y<-40) e.dead=true;
 }
-function killEnemy(e){ e.dead=true; kills++; addHit(e.score); burst(e.x,e.y, e.kind==='tank'?'#ff8800':'#ff4466', e.boss?60:16, e.boss?260:170, .6); sfx.enemyDie(); shake=Math.max(shake, e.boss?22:5);
+function killEnemy(e){ e.dead=true; kills++; addHit(e.score); burst(e.x,e.y, e.kind==='tank'?'#ff8800':'#ff4466', e.boss?60:16, e.boss?260:170, .6); burst(e.x,e.y,'#ffffff', e.boss?20:6, 90, .22); sfx.enemyDie(); shake=Math.max(shake, e.boss?22:5);
   const r=Math.random();
   if(r<.12){ const p=new THREE.Sprite(mat('#ffdf00')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'power'}); }
   else if(r<.18){ const p=new THREE.Sprite(mat('#ff8800')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'bomb'}); }
