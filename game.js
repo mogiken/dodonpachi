@@ -68,10 +68,16 @@ function spawnEnemy(kind,x,y,hp,score=100){
 let boss=null;
 function spawnBoss(){ boss=spawnEnemy('boss',W/2,110,900,5000); boss.boss=true; boss.r=42; boss.mesh.scale.set(2.2,2.2,1); boss.phaseT=0; boss.pattern=0; banner('⚠ BOSS ⚠'); beep(80,.8,'sawtooth',.25,-40); }
 // state
-let state='title', score=0, chain=0, chainT=0, lives=3, power=1, bombs=3, graze=0, kills=0, shake=0, time=0, stageT=0, shotT=0, bossSpawned=false, ended=false;
+let state='title', score=0, chain=0, chainT=0, lives=3, power=1, bombs=3, maxBombs=3, graze=0, kills=0, shake=0, time=0, stageT=0, shotT=0, bossSpawned=false, ended=false;
+let ship='A', laserActive=false, laserHold=0, gp=0, chainVals=[], deaths=0, bossHits=0, bossHitT=0, beeCount=0, beeBase=100, laserHitT=0, beeSpots=[];
+const SHIPS={A:{speed:360,spread:0,dmg:1},B:{speed:300,spread:1,dmg:1},C:{speed:230,spread:2,dmg:.9}};
+const laserBeam=new THREE.Mesh(new THREE.PlaneGeometry(14,H),new THREE.MeshBasicMaterial({color:0x66ffff,transparent:true,opacity:.85})); laserBeam.visible=false; laserBeam.position.z=3; scene.add(laserBeam);
+function awardChain(){ if(!chainVals.length) return; let total=0; for(let i=0;i<chainVals.length;i++) total+=(chainVals.length-i)*chainVals[i]; score+=total; if(chain>=10) banner(`CHAIN ${chain} HIT! +${total.toLocaleString()}`); chainVals=[]; chain=0; gp=0; }
+function addHit(base){ chain++; chainVals.push(base); gp=Math.min(1,gp+.45); chainT=2; }
+document.querySelectorAll('.shipBtn').forEach(b=>b.addEventListener('click',()=>{ ship=b.dataset.ship; document.querySelectorAll('.shipBtn').forEach(x=>x.classList.toggle('sel',x===b)); }));
 const $=id=>document.getElementById(id);
 function banner(t){ const b=$('banner'); b.textContent=t; b.style.opacity=1; setTimeout(()=>b.style.opacity=0,1400); }
-function updateHUD(){ $('score').textContent=score.toLocaleString(); $('chain').textContent=chain; $('powerVal').textContent=power; $('lives').textContent='♥'.repeat(Math.max(0,lives))||'—'; }
+function updateHUD(){ $('score').textContent=score.toLocaleString(); $('chain').textContent=chain; $('powerVal').textContent=power; $('bombs').textContent=bombs+'/'+maxBombs; $('lives').textContent='♥'.repeat(Math.max(0,lives))||'—'; $('gpFill').style.width=(gp*100)+'%'; $('bossHits').textContent=boss&&!boss.dead?`BOSS HIT ${bossHits}`:''; }
 // input
 const keys={}; let touchActive=false, touchX=null, touchY=null, touchShot=false, touchBomb=false, touchFocus=false;
 addEventListener('keydown',e=>{ keys[e.key.toLowerCase()]=true; if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault(); if(e.key.toLowerCase()==='p') togglePause(); });
@@ -88,21 +94,34 @@ let paused=false;
 function togglePause(){ if(state!=='playing')return; paused=!paused; banner(paused?'PAUSE':'GO!'); }
 $('startBtn').addEventListener('click',()=>{ audio(); $('overlay').style.display='none'; state='playing'; banner('STAGE 1 — START!'); musicTimer=setInterval(musicTick,220); });
 // shooting
-function fire(){ if(!player.alive) return; const sp=player.focus?1.35:1; const y=player.y+14;
+function fire(){ if(!player.alive) return; const sp=player.focus?1.35:1, y=player.y+14, sh=SHIPS[ship];
   spawnBullet(player.x,y,0,520*sp,1);
-  if(power>=2){ spawnBullet(player.x-14,y-4,-40,500*sp,1); spawnBullet(player.x+14,y-4,40,500*sp,1); }
-  if(power>=3){ spawnBullet(player.x-24,y-10,-90,470*sp,.8); spawnBullet(player.x+24,y-10,90,470*sp,.8); }
+  if(sh.spread>=1){ spawnBullet(player.x-14,y-4,-40,500*sp,1); spawnBullet(player.x+14,y-4,40,500*sp,1); }
+  if(sh.spread>=2||power>=3){ spawnBullet(player.x-24,y-10,-90,470*sp,.8); spawnBullet(player.x+24,y-10,90,470*sp,.8); }
+  if(power>=2){ spawnBullet(player.x-10,y,0,560*sp,.9); spawnBullet(player.x+10,y,0,560*sp,.9); }
   if(power>=4){ spawnBullet(player.x,y+6,0,620*sp,1.3); }
   sfx.shot();
 }
-function doBomb(){ if(!player.alive||bombs<=0||state!=='playing')return; bombs--; sfx.bomb(); shake=18;
+function laserTick(dt){ // hold Z: beam + aura, stalls GP on big enemies, builds BOSS HIT
+  laserBeam.visible=laserActive; if(!laserActive) return;
+  laserBeam.position.set(player.x-W/2,(player.y+H/2)/2,3); laserBeam.scale.y=(H-player.y)/H;
+  laserHitT-=dt;
+  for(const e of enemies){ if(e.dead) continue;
+    const inBeam=Math.abs(e.x-player.x)<16 && e.y>player.y;
+    const inAura=Math.hypot(e.x-player.x,e.y-player.y)<26;
+    if(inBeam||inAura){ e.hp-= (inBeam?55:22)*dt*10; if(inBeam&&laserHitT<=0){ laserHitT=.8; if(e.kind==='tank'||e.boss){ addHit(50); gp=1; } if(e.boss){ bossHits++; bossHitT=1; } } if(e.hp<=0) killEnemy(e); }
+  }
+  // reveal hidden bees by laser
+  for(let i=beeSpots.length-1;i>=0;i--){ const s=beeSpots[i]; if(Math.abs(s.x-player.x)<16 && s.y>player.y){ scene.remove(s.mesh); beeSpots.splice(i,1); const p=new THREE.Sprite(mat('#ffcc00')); p.scale.set(22,22,1); p.position.copy(V(s.x,s.y)); scene.add(p); pickups.push({mesh:p,x:s.x,y:s.y,type:'bee'}); banner('🐝 BEE!'); } }
+}
+function doBomb(){ if(!player.alive||bombs<=0||state!=='playing')return; bombs--; sfx.bomb(); shake=18; awardChain();
   const ring=new THREE.Sprite(mat('#ffffff')); ring.scale.set(20,20,1); ring.position.copy(V(player.x,player.y)); ring.position.z=4; scene.add(ring);
   particles.push({mesh:ring,x:player.x,y:player.y,dx:0,dy:0,life:.7,max:.7,ring:true});
-  ebullets.forEach(b=>{ b.mesh.material.opacity=.3; }); // visual only; clear below
   for(let i=ebullets.length-1;i>=0;i--){ scene.remove(ebullets[i].mesh); ebullets.splice(i,1); }
-  enemies.forEach(e=>{ if(!e.dead){ e.hp-=120; burst(e.x,e.y,'#ffaa00',10,140,.4); } });
-  player.inv=Math.max(player.inv,1.2);
-  banner('💥 BOMB!');
+  const dmg=laserActive?320:120; // Laser Bomb: strong, front-focused; Spread Bomb: all-screen
+  enemies.forEach(e=>{ if(!e.dead && (laserActive?Math.abs(e.x-player.x)<60&&e.y>player.y:true)){ e.hp-=dmg; burst(e.x,e.y,'#ffaa00',10,140,.4); if(e.hp<=0) killEnemy(e); } });
+  player.inv=Math.max(player.inv,laserActive?1.6:1.2);
+  banner(laserActive?'🔆 LASER BOMB!':'💥 SPREAD BOMB!');
 }
 // stage script: waves by time
 function stageScript(dt){
@@ -117,7 +136,7 @@ function stageScript(dt){
   if(t>28 && !bossSpawned){ bossSpawned=true; spawnBoss(); }
   if(t>28 && boss && boss.dead && !ended){ ended=true; setTimeout(()=>{ state='clear'; $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='STAGE CLEAR!<br><span>🎉</span>'; $('startBtn').textContent='▶ もう一度プレイ'; resetGame(); },1200); }
 }
-function resetGame(){ score=0;chain=0;lives=3;power=1;bombs=3;graze=0;kills=0;stageT=0;bossSpawned=false;ended=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
+function resetGame(){ score=0;chain=0;chainVals=[];gp=0;lives=3;power=1;bombs=3;maxBombs=3;graze=0;kills=0;deaths=0;bossHits=0;beeCount=0;beeBase=100;stageT=0;bossSpawned=false;ended=false;boss=null; player.alive=true; player.x=W/2; player.y=90; player.inv=1; updateHUD(); }
 // enemy AI
 function enemyUpdate(e,dt){
   if(e.boss){
@@ -145,12 +164,15 @@ function enemyUpdate(e,dt){
   }
   if(e.y<-40) e.dead=true;
 }
-function killEnemy(e){ e.dead=true; kills++; chain++; chainT=2; score+=e.score*(1+Math.min(chain,20)*.05); burst(e.x,e.y, e.kind==='tank'?'#ff8800':'#ff4466', e.boss?60:16, e.boss?260:170, .6); sfx.enemyDie(); shake=Math.max(shake, e.boss?22:5);
-  if(Math.random()<.18){ const p=new THREE.Sprite(mat('#ffdf00')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y}); }
-  if(e.boss){ score+=10000; banner('BOSS DOWN! +10000'); }
+function killEnemy(e){ e.dead=true; kills++; addHit(e.score); burst(e.x,e.y, e.kind==='tank'?'#ff8800':'#ff4466', e.boss?60:16, e.boss?260:170, .6); sfx.enemyDie(); shake=Math.max(shake, e.boss?22:5);
+  const r=Math.random();
+  if(r<.12){ const p=new THREE.Sprite(mat('#ffdf00')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'power'}); }
+  else if(r<.18){ const p=new THREE.Sprite(mat('#ff8800')); p.scale.set(18,18,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'bomb'}); }
+  else if(r<.30){ const p=new THREE.Sprite(mat('#ffffff')); p.scale.set(14,14,1); p.position.copy(V(e.x,e.y)); scene.add(p); pickups.push({mesh:p,x:e.x,y:e.y,type:'star'}); }
+  if(e.boss){ const bonus=200000+bossHits*3000; score+=bonus; banner(`BOSS DOWN! +${bonus.toLocaleString()} (HIT ${bossHits})`); if(deaths===0){ score+=200000; banner('NO MISS BONUS +200,000!'); } }
   scene.remove(e.mesh);
 }
-function playerDie(){ if(player.inv>0) return; player.alive=false; player.respawn=1.6; lives--; updateHUD(); burst(player.x,player.y,'#33ccff',30,220,.7); sfx.playerDie(); shake=16; chain=0;
+function playerDie(){ if(player.inv>0) return; player.alive=false; player.respawn=1.6; lives--; deaths++; power=Math.max(1,power-1); maxBombs=Math.min(6,maxBombs+1); bombs=maxBombs; awardChain(); updateHUD(); burst(player.x,player.y,'#33ccff',30,220,.7); sfx.playerDie(); shake=16;
   if(lives<0){ state='gameover'; banner('GAME OVER'); setTimeout(()=>{ $('overlay').style.display='flex'; $('overlay').querySelector('h1').innerHTML='GAME OVER<br><span>💀</span>'; $('startBtn').textContent='▶ リトライ'; resetGame(); },1000); }
 }
 let last=performance.now();
@@ -165,7 +187,13 @@ function loop(now){
     gridTex.offset.y+=dt*.6;
     // player move
     player.focus=!!keys['shift']||touchFocus;
-    const spd=player.focus?170:340;
+    const spd=laserActive?170:(player.focus?170:SHIPS[ship].speed);
+    // Z hold = Laser (0.25s), tap = Shot. Shift also focuses.
+    if(keys['z']||keys[' ']||touchShot){ laserHold+=dt; laserActive=laserHold>.25; } else { laserHold=0; laserActive=false; }
+    if(laserActive) laserTick(dt);
+    gp=Math.max(0,gp-.35*dt); if(gp<=0&&chainVals.length) awardChain();
+    if(bossHitT>0){ bossHitT-=dt; if(bossHitT<=0) bossHits=Math.max(0,bossHits-2); }
+    if(Math.floor(stageT*2)!==Math.floor((stageT-dt)*2) && stageT<28 && Math.random()<.5){ const s=new THREE.Sprite(mat('#224488')); s.scale.set(26,26,1); s.position.copy(V(rand(60,W-60),H+20)); scene.add(s); beeSpots.push({mesh:s,x:rand(60,W-60),y:H+20}); }
     if(keys['arrowleft']||keys['a']) player.x-=spd*dt;
     if(keys['arrowright']||keys['d']) player.x+=spd*dt;
     if(keys['arrowup']||keys['w']) player.y+=spd*dt;
@@ -176,17 +204,21 @@ function loop(now){
     if(!player.alive){ player.respawn-=dt; if(player.respawn<=0 && lives>=0){ player.alive=true; player.x=W/2; player.y=90; player.inv=2; } }
     if(player.alive && player.mesh) player.mesh.visible=player.inv<=0 || Math.floor(time*12)%2===0;
     if(player.mesh) player.mesh.position.copy(V(player.x,player.y));
-    // shooting
+    // shooting (shot only when not lasering)
     shotT-=dt;
-    if((keys['z']||keys[' ']||touchShot) && shotT<=0){ shotT=player.focus?.09:.13; fire(); }
+    if(!laserActive && (keys['z']||keys[' ']||touchShot) && shotT<=0){ shotT=player.focus?.09:.13; fire(); }
     if(keys['x'] && !keys._bombHeld){ keys._bombHeld=true; doBomb(); } if(!keys['x']) keys._bombHeld=false;
     stageScript(dt);
     // enemies
     for(let i=enemies.length-1;i>=0;i--){ const e=enemies[i]; if(e.dead){ enemies.splice(i,1); continue; } enemyUpdate(e,dt); if(e.dead){ enemies.splice(i,1); continue; } e.mesh.position.copy(V(e.x,e.y)); e.mesh.rotation.z+=dt*2; }
-    // player bullets
+    // player bullets (also cancel enemy bullets = 弾消し, +HIT)
     for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x+=b.dx*dt; b.y+=b.dy*dt; b.mesh.position.copy(V(b.x,b.y)); if(b.y>H+20){ scene.remove(b.mesh); bullets.splice(i,1); continue; }
+      let consumed=false;
+      for(let j=ebullets.length-1;j>=0;j--){ if(Math.hypot(b.x-ebullets[j].x,b.y-ebullets[j].y)<14){ burst(b.x,b.y,'#ffffff',3,70,.2); scene.remove(ebullets[j].mesh); ebullets.splice(j,1); scene.remove(b.mesh); bullets.splice(i,1); addHit(100); consumed=true; break; } }
+      if(consumed) continue;
       for(const e of enemies){ if(!e.dead && Math.hypot(b.x-e.x,b.y-e.y)<e.r+8){ e.hp-=b.dmg; burst(b.x,b.y,'#ffdd33',3,80,.2); sfx.hit(); scene.remove(b.mesh); bullets.splice(i,1); if(e.hp<=0) killEnemy(e); break; } }
     }
+    for(let i=beeSpots.length-1;i>=0;i--){ beeSpots[i].y-=70*dt; beeSpots[i].mesh.position.copy(V(beeSpots[i].x,beeSpots[i].y)); if(beeSpots[i].y<-20){ scene.remove(beeSpots[i].mesh); beeSpots.splice(i,1); } }
     // enemy bullets
     for(let i=ebullets.length-1;i>=0;i--){ const b=ebullets[i]; b.x+=b.dx*dt; b.y+=b.dy*dt; b.life-=dt; b.mesh.position.copy(V(b.x,b.y)); b.mesh.material.rotation+=dt*3;
       if(b.y<-20||b.y>H+20||b.x<-20||b.x>W+20||b.life<=0){ scene.remove(b.mesh); ebullets.splice(i,1); continue; }
@@ -198,7 +230,12 @@ function loop(now){
     }
     // pickups
     for(let i=pickups.length-1;i>=0;i--){ const p=pickups[i]; p.y-=60*dt; p.mesh.position.copy(V(p.x,p.y)); if(p.y<-20){ scene.remove(p.mesh); pickups.splice(i,1); continue; }
-      if(player.alive && Math.hypot(p.x-player.x,p.y-player.y)<24){ power=Math.min(4,power+1); score+=500; sfx.power(); banner('POWER UP! Lv.'+power); scene.remove(p.mesh); pickups.splice(i,1); } }
+      if(player.alive && Math.hypot(p.x-player.x,p.y-player.y)<24){
+        if(p.type==='bee'){ beeCount++; const val=beeBase*Math.pow(2,Math.min(beeCount-1,12)); score+=val; gp=1; addHit(100); banner(`🐝 BEE ${beeCount} +${val.toLocaleString()}`); }
+        else if(p.type==='bomb'){ if(bombs>=maxBombs){ score+=220*2; banner('MAXIMUM! +440/frame'); } else bombs++; }
+        else if(p.type==='star'){ score+=100; }
+        else { power=Math.min(4,power+1); score+=500; banner('POWER UP! Lv.'+power); }
+        sfx.power(); scene.remove(p.mesh); pickups.splice(i,1); } }
     // particles
     for(let i=particles.length-1;i>=0;i--){ const p=particles[i]; p.life-=dt; if(p.life<=0){ scene.remove(p.mesh); particles.splice(i,1); continue; } p.x+=p.dx*dt; p.y+=p.dy*dt; if(p.ring){ const k=1-p.life/p.max; p.mesh.scale.set(20+k*420,20+k*420,1); p.mesh.material.opacity=1-k; } else { p.mesh.material.opacity=Math.max(0,p.life/p.max); } p.mesh.position.copy(V(p.x,p.y)); }
     if(chainT>0){ chainT-=dt; if(chainT<=0) chain=0; }

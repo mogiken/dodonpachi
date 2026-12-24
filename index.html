@@ -13,8 +13,9 @@
   <canvas id="game"></canvas>
   <div id="hud">
     <div class="hud-left"><div>SCORE <span id="score">0</span></div><div>CHAIN <span id="chain">0</span></div></div>
-    <div class="hud-right"><div id="lives">♥♥♥</div><div id="power">POWER <span id="powerVal">1</span></div><div id="stageLabel">STAGE 1</div></div>
+    <div class="hud-right"><div id="lives">♥♥♥</div><div id="power">POWER <span id="powerVal">1</span>　BOMB <span id="bombs">3</span></div><div id="stageLabel">STAGE 1</div><div id="bossHits"></div></div>
   </div>
+  <div id="gpWrap"><div id="gpLabel">GP</div><div id="gpBar"><div id="gpFill"></div></div></div>
   <div id="banner"></div>
   <div id="overlay">
     <h1>DODONPACHI<br><span>STORM</span></h1>
@@ -24,6 +25,8 @@
       <p>📱 <b>ドラッグ</b>で移動　ボタンで射撃・ボム</p>
       <p>敵を撃って<b>CHAIN</b>を伸ばそう。弾をかすって<b>GRAZE</b>で得点UP！</p>
     </div>
+    <div class="shipSel"><span>機体：</span><button data-ship="A" class="shipBtn sel">A 高速・集中</button><button data-ship="B" class="shipBtn">B 中速・中広</button><button data-ship="C" class="shipBtn">C 低速・広範囲</button></div>
+    <p class="small">Z長押し＝レーザー（低速＋オーラ）／Z短押し＝ショット。レーザーで大型敵・ボスを当てるとチェーンが止まらずHITが増える。ショットで敵弾を消せる（弾消し）。</p>
     <button id="startBtn">▶ ゲームスタート</button>
     <p class="small">音が出ます。初心者向けに当たり判定は小さめ・弾速は控えめです。</p>
   </div>
