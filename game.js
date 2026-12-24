@@ -210,8 +210,11 @@ function loop(now){
   streaks.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
   nebulae.forEach((n,i)=>{ n.position.y-=12*dt; n.material.opacity=.38+.14*Math.sin(time*2+i); if(n.position.y<-H/2) n.position.y=H/2; });
   gridTex.offset.y+=dt*.6;
-  if(player.hitRing){ const pulse=1+.18*Math.sin(time*8); player.hitRing.visible=player.alive; player.hitRing.position.copy(V(player.x,player.y)); player.hitRing.position.z=5; player.hitRing.scale.set(100*pulse,100*pulse,1); player.hitRing.material.opacity=player.inv>0?.55:1;
-    if(player.hitCore){ player.hitCore.visible=player.alive; player.hitCore.position.copy(V(player.x,player.y)); player.hitCore.position.z=6; const cp=1+.25*Math.sin(time*8+1); player.hitCore.scale.set(10*cp,10*cp,1); } }
+  const dispY=state==='playing'?player.y:90+Math.sin(time*2)*8;
+  if(player.mesh && state!=='playing') player.mesh.position.copy(V(player.x,dispY));
+  if(player.hitRing){ const pulse=1+.18*Math.sin(time*8); player.hitRing.visible=player.alive; player.hitRing.position.copy(V(player.x,dispY)); player.hitRing.position.z=5; player.hitRing.scale.set(100*pulse,100*pulse,1); player.hitRing.material.opacity=player.inv>0?.55:1;
+    if(player.hitCore){ player.hitCore.visible=player.alive; player.hitCore.position.copy(V(player.x,dispY)); player.hitCore.position.z=6; const cp=1+.25*Math.sin(time*8+1); player.hitCore.scale.set(10*cp,10*cp,1); } }
+  if(state!=='playing' && player.mesh){ player.mesh.position.copy(V(player.x, player.y+Math.sin(time*2)*6)); }
   if(state==='playing' && !paused){
     // player move
     const spd=340;
