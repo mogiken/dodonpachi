@@ -50,6 +50,9 @@ const stars=[];
 for(let i=0;i<220;i++){const s=new THREE.Sprite(mat(['#ffffff','#88ccff','#ffccff','#ffeeaa'][i%4]));const sc=rand(.5,2.2);s.scale.set(sc,sc,1);s.position.set(rand(-W/2,W/2),rand(-H/2,H/2),-2-(i%3));s.userData.speed=rand(20,90)*(1+(i%3)*.4);scene.add(s);stars.push(s);}
 const nebulae=[];
 for(let i=0;i<8;i++){const n=new THREE.Sprite(glowSprite(['#3355ff','#ff3388','#33aaff','#aa55ff'][i%4]));n.scale.set(rand(150,240),rand(150,240),1);n.position.set(rand(-W/2,W/2),rand(-H/2,H/2),-4);n.material.opacity=.32;n.material.depthWrite=false;scene.add(n);nebulae.push(n);}
+// speed streaks: elongated star trails for warp feel
+const streaks=[];
+for(let i=0;i<28;i++){const s=new THREE.Sprite(mat(['#ffffff','#88ccff','#ffccff'][i%3]));s.scale.set(2,rand(14,30),1);s.position.set(rand(-W/2,W/2),rand(-H/2,H/2),-1);s.userData.speed=rand(260,520);scene.add(s);streaks.push(s);}
 // ground grid (scrolling)
 const gridTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.strokeStyle='#224488';g.lineWidth=2;g.strokeRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,6);return t;})();
 const grid=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:gridTex,transparent:true,opacity:.16}));grid.position.z=-3;scene.add(grid);
@@ -190,6 +193,8 @@ function loop(now){
   time+=dt;
   // bg scroll (always, so title screen is alive)
   stars.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
+  streaks.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
+  streaks.forEach(s=>{ s.position.y-=s.userData.speed*dt; if(s.position.y<-H/2){ s.position.y=H/2; s.position.x=rand(-W/2,W/2);} });
   nebulae.forEach((n,i)=>{ n.position.y-=12*dt; n.material.opacity=.38+.14*Math.sin(time*2+i); if(n.position.y<-H/2) n.position.y=H/2; });
   gridTex.offset.y+=dt*.6;
   if(state==='playing' && !paused){
