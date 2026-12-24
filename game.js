@@ -113,8 +113,9 @@ function bindBtn(id,down,up){ const el=$(id); el.addEventListener('pointerdown',
 bindBtn('btnBomb',()=>{ if(state==='playing') doBomb(); });
 let paused=false;
 function togglePause(){ if(state!=='playing')return; paused=!paused; banner(paused?'PAUSE':'GO!'); }
-$('startBtn').addEventListener('click',()=>{ try{audio();}catch(e){} $('overlay').style.display='none'; state='playing'; banner('侵攻','INVASION'); if(!musicTimer) musicTimer=setInterval(musicTick,220); });
-if(new URLSearchParams(location.search).has('auto')){ const tryStart=()=>{ if(state!=='playing'){ $('overlay').style.display='none'; state='playing'; banner('侵攻','INVASION'); try{audio();}catch(e){} if(!musicTimer) musicTimer=setInterval(musicTick,220);} }; setTimeout(tryStart,300); setTimeout(tryStart,1500); }
+function startGame(){ try{audio();}catch(e){} $('overlay').style.display='none'; state='playing'; stageT=0; banner('侵攻','INVASION'); if(!musicTimer) musicTimer=setInterval(musicTick,220); for(let i=0;i<5;i++) spawnEnemy('fighter',60+i*90,600-i*40,30,100); }
+$('startBtn').addEventListener('click',startGame);
+if(new URLSearchParams(location.search).has('auto')){ const tryStart=()=>{ if(state!=='playing') startGame(); }; setTimeout(tryStart,300); setTimeout(tryStart,1500); }
 // shooting
 function fire(){ if(!player.alive) return; const y=player.y+14;
   spawnBullet(player.x,y,0,560,1);
