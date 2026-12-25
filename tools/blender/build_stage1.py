@@ -155,17 +155,25 @@ def build_turret():
     box("panelR",(0.25,0.15,0.2),(0.08,0.2,0.03),rust)
     box("rivetL",(-0.35,0.2,0.18),(0.04,0.04,0.03),dark)
     box("rivetR",(0.35,0.2,0.18),(0.04,0.04,0.03),dark)
+    # articulated barrel: segmented rings + side pipes + base collar
+    for i,dy in enumerate((-0.28,-0.42,-0.56)):
+        cyl(f"barrelSeg{i}",(0,dy,0.15),0.11,0.07,steel,rot=(math.radians(90),0,0))
+    cyl("baseCollar",(0,0,0.05),0.42,0.08,steel)
+    cyl("pipeL",(-0.55,-0.1,0.1),0.05,0.35,dark,rot=(math.radians(90),0,0))
+    cyl("pipeR",(0.55,-0.1,0.1),0.05,0.35,dark,rot=(math.radians(90),0,0))
+    box("shieldStripeL",(-0.45,0.1,0.18),(0.04,0.2,0.02),dark)
+    box("shieldStripeR",(0.45,0.1,0.18),(0.04,0.2,0.02),dark)
     manifest["turret"]=render("turret",90,4); manifest["turret"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
     # barrel states: rotate barrel/muzzle/ring around Z (aim left/right)
     for a,tag in ((-30,'aimL'),(30,'aimR')):
         from mathutils import Matrix
         m=Matrix.Rotation(math.radians(a),4,'Z')
         for o in bpy.context.scene.objects:
-            if o.name in ('barrel','muzzle','barrelRing'): o.matrix_world=m @ o.matrix_world
+            if o.name in ('barrel','muzzle','barrelRing') or o.name.startswith('barrelSeg'): o.matrix_world=m @ o.matrix_world
         render(f"turret_{tag}",90,4); manifest[f"turret_{tag}"]={"file":f"turret_{tag}.png","display_w":90,"display_h":90,"render_scale":4,"barrel":tag,"muzzle":[0.5,0.05],"hit":[0.5,0.5]}
         m2=Matrix.Rotation(math.radians(-a),4,'Z')
         for o in bpy.context.scene.objects:
-            if o.name in ('barrel','muzzle','barrelRing'): o.matrix_world=m2 @ o.matrix_world
+            if o.name in ('barrel','muzzle','barrelRing') or o.name.startswith('barrelSeg'): o.matrix_world=m2 @ o.matrix_world
 def build_interceptor():
     setup_scene(ortho=2.4)
     rust=mat("rust3",(0.42,0.19,0.11),0.4,0.3); dark=mat("dark4",(0.1,0.1,0.1),0.3,0.4)
@@ -182,11 +190,20 @@ def build_interceptor():
     box("tipR",(0.78,0,0.02),(0.08,0.12,0.04),dark)
     box("tailL",(-0.2,-0.45,0.05),(0.06,0.2,0.04),dark,rot=(0,0,math.radians(-12)))
     box("tailR",(0.2,-0.45,0.05),(0.06,0.2,0.04),dark,rot=(0,0,math.radians(12)))
+    # twin gun barrels + wing panel lines + tail fins
+    cyl("gunL",(-0.12,-0.75,0.05),0.04,0.3,dark,rot=(math.radians(90),0,0))
+    cyl("gunR",(0.12,-0.75,0.05),0.04,0.3,dark,rot=(math.radians(90),0,0))
+    box("panelL",(-0.45,0,0.06),(0.04,0.3,0.02),dark)
+    box("panelR",(0.45,0,0.06),(0.04,0.3,0.02),dark)
+    box("finL",(-0.3,0.35,0),(0.08,0.14,0.04),dark,rot=(0,0,math.radians(18)))
+    box("finR",(0.3,0.35,0),(0.08,0.14,0.04),dark,rot=(0,0,math.radians(-18)))
+    cyl("engineRing",(0,0.5,0),0.11,0.05,dark,rot=(math.radians(90),0,0))
     manifest["interceptor"]=render("interceptor",90,4); manifest["interceptor"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_midboss():
     setup_scene(ortho=3.4)
     steel=mat("steel2",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust4",(0.42,0.19,0.11),0.4,0.3)
     yellow=mat("yellowM",(0.85,0.65,0.1),0.35,0.2,emissive=(0.85,0.65,0.1),e_strength=0.7)
+    dark=mat("darkM",(0.1,0.1,0.1),0.35,0.4)
     hull("beam",(0,0,0),1.3,0.18,0.2,steel)
     hull("left",(-1.1,0,0.1),0.25,0.3,0.25,rust)
     hull("right",(1.1,0,0.1),0.25,0.3,0.25,rust)
@@ -197,6 +214,13 @@ def build_midboss():
     cyl("barrelR",(1.1,-0.45,0.15),0.07,0.45,steel,rot=(math.radians(75),0,0))
     prism("finL",(-0.6,0.25,0.05),0.24,0.08,0.6,0.05,rust,side=-1,sweep=0.1)
     prism("finR",(0.6,0.25,0.05),0.24,0.08,0.6,0.05,rust,side=1,sweep=0.1)
+    # pipe segmentation along beam + muzzle rings + rivets
+    for i,x in enumerate((-0.9,-0.45,0.45,0.9)):
+        cyl(f"pipeSeg{i}",(x,0,0.22),0.09,0.28,steel,rot=(math.radians(90),0,0))
+        box(f"pipeRivet{i}",(x,0.12,0.24),(0.05,0.05,0.03),dark)
+    cyl("muzzleL",(-1.1,-0.68,0.15),0.09,0.12,steel,rot=(math.radians(75),0,0))
+    cyl("muzzleR",(1.1,-0.68,0.15),0.09,0.12,steel,rot=(math.radians(75),0,0))
+    hull("coreRing",(0,0,0.28),0.42,0.42,0.06,yellow)
     manifest["midboss"]=render("midboss",300,3); manifest["midboss"].update({"hit":[0.5,0.5]})
 def build_boss():
     setup_scene(ortho=4.2)
