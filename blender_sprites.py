@@ -1,5 +1,6 @@
 import bpy, math, os
-OUT = "/home/mogi/code-projects/dodonpachi/assets"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+OUT = os.path.join(BASE_DIR, "assets")
 os.makedirs(OUT, exist_ok=True)
 
 def reset():

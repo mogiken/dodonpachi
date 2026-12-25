@@ -3,41 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>DODONPACHI-STYLE — 怒首領蜂風STG</title>
-<meta name="description" content="ブラウザで遊べる怒首領蜂風のド派手縦シューティング。PC・スマホ対応。">
+<title>TIDEBREAK / 潮断線 — Stage 1</title>
+<meta name="description" content="ブラウザ縦シューティング TIDEBREAK / 潮断線 Stage 1。">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
 <body>
 <div id="wrap">
   <canvas id="game"></canvas>
   <div id="hud">
     <div class="hud-left"><div>SCORE <span id="score">0</span></div><div>CHAIN <span id="chain">0</span></div></div>
-    <div class="hud-right"><div id="lives">♥♥♥</div><div>POWER <span id="powerVal">1</span></div><div>BOMB <span id="bombs">3</span></div><div id="stageLabel">STAGE 1</div><div id="bossHits"></div></div>
+    <div class="hud-right"><div id="lives">●●●</div><div>POWER <span id="powerVal">1</span></div><div>BOMB <span id="bombs">2/3</span></div><div id="stageLabel">STAGE 1</div><div id="bossHits"></div></div>
   </div>
-  <div id="gpWrap"><div id="gpLabel">GP</div><div id="gpBar"><div id="gpFill"></div></div></div>
+  <div id="gpWrap"><div id="gpLabel">CHAIN</div><div id="gpBar"><div id="gpFill"></div></div></div>
   <div id="stageProgWrap"><div id="stageProgLabel">STAGE</div><div id="stageProgBar"><div id="stageProg"></div></div></div>
-  <div id="stageProgWrap"><div id="stageProgLabel">STAGE</div><div id="stageProgBar"><div id="stageProgFill"></div></div></div>
   <div id="banner"></div>
-  <div id="bossBarWrap"><div id="bossName">緋蜂 HIBACHI</div><div id="bossBar"><div id="bossFill"></div></div></div>
+  <div id="bossBarWrap"><div id="bossName">潮壁 TIDEWALL</div><div id="bossBar"><div id="bossFill"></div></div></div>
   <div id="overlay">
-    <h1>DODONPACHI<br><span>STORM</span></h1>
-    <p class="tag">怒首領蜂風・ド派手縦STG — 1ステージ・ボス戦まで</p>
+    <h1>TIDEBREAK<br><span>潮断線</span></h1>
+    <p class="tag">Stage 1 — 防潮区 / 潮壁</p>
     <div class="how">
-      <p>⌨️ <b>矢印 / WASD</b> 移動　<b>X / スペース</b> ボム　<b>P</b> 一時停止</p>
-      <p>📱 <b>ドラッグ</b>で移動　<b>BOMB</b>ボタンでボム</p>
-      <p>敵を撃って<b>CHAIN</b>を伸ばそう。弾をかすって<b>GRAZE</b>で得点UP！</p>
+      <p><b>矢印 / WASD</b> 移動　<b>Shift</b> フォーカス（精密射撃・低速）　<b>X / スペース</b> ボム　<b>P</b> 一時停止</p>
+      <p><b>ドラッグ</b>で移動　<b>FOCUS</b> / <b>BOMB</b>ボタンで操作</p>
+      <p>射撃は自動。敵を撃って<b>CHAIN</b>を伸ばし、弾をかすって<b>GRAZE</b>で得点UP。</p>
     </div>
-    <p class="small">射撃は自動です。移動だけして、弾をかすって得点を稼ぎましょう。</p>
+    <p class="small">残機3・ボム初期2（最大3）。ハイスコアはブラウザに保存されます。</p>
     <p id="hiScore"></p>
-    <button id="startBtn">▶ ゲームスタート</button>
-    <p class="small">音が出ます。初心者向けに当たり判定は小さめ・弾速は控えめです。ハイスコアはブラウザに保存されます。</p>
+    <button id="startBtn">ゲームスタート</button>
+    <p class="small">音が出ます。M: ミュート切替（保存されます）。</p>
   </div>
   <div id="touch">
-    <button id="btnBomb">💥 BOMB</button>
+    <button id="btnFocus">FOCUS</button>
+    <button id="btnBomb">BOMB</button>
   </div>
   <div id="pauseHint">P: 一時停止</div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var b=document.getElementById('startBtn');
+  if(!b)return;
+  b.addEventListener('click',function(){
+    if(!window.__tbModuleLoaded){
+      b.textContent='読み込み失敗: three.module.js を確認してください';
+      b.style.background='#a33'; b.style.color='#fff';
+    }
+  });
+});
+</script>
 <script type="module" src="game.js"></script>
 </body>
 </html>

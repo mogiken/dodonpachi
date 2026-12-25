@@ -1,0 +1,9 @@
+{
+  "name": "dodonpachi-storm",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dodonpachi-style vertical shooter (Three.js + WebAudio)",
+  "scripts": {
+    "start": "node serve.mjs"
+  }
+}

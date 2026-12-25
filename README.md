@@ -8,6 +8,18 @@
 
 敵を撃って **CHAIN / GP** を伸ばし、弾をかすって **GRAZE** で得点UP。弾を撃って敵弾を消す（弾消し）や、蜂（BEE）アイテム、ボス「緋蜂 HIBACHI」の3パターン攻撃まで、1ステージ＋ボス戦です。
 
+## ローカルで遊ぶ（Windows）
+- `start.bat` をダブルクリック（Node.js が必要）。ブラウザが自動で開きます。
+- またはターミナルで `npm start` / `node serve.mjs`（`node serve.mjs 3000` でポート指定、`--no-open` でブラウザ自動起動なし）。
+- `index.html` を直接ダブルクリックすると ES Module の読み込みがブラウザにブロックされるため、必ずローカルサーバー経由で開いてください。Three.js は CDN から読み込むためネット接続が必要です。
+
+## スプライト再生成（Blender）
+`blender_sprites.py` はスクリプトと同じフォルダーの `assets/` に PNG を出力します（OS 非依存）。
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python blender_sprites.py
+```
+
 ## 公開URL
 GitHub Pages: https://mogiken.github.io/dodonpachi/
 
