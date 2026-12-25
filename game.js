@@ -144,7 +144,7 @@ function enemyUpdate(e,dt){
   else if(e.kind==='boss'){bossPhaseT+=dt;const core=enemies.find(x=>x.part==='core');
     if(bossPhase===0){e.y=495;if(e.part==='left'||e.part==='right'){if(bossPhaseT>1.4&&bossPhaseT-e.lastFire>=4){e.lastFire=bossPhaseT;fan(e,100,7,14);}}else if(e.part==='core'){if(bossPhaseT>3&&bossPhaseT-e.lastFire>=3){e.lastFire=bossPhaseT;aimed(e,105);}}}
     else if(bossPhase===1){if(e.part==='core'&&bossPhaseT-e.lastFire>=1.5){e.y=495;e.lastFire=bossPhaseT;const centers=[150,210,270,330,270,210];const c=centers[Math.floor(bossPhaseT/1.5)%centers.length];for(let x=30;x<=450;x+=30){if(Math.abs(x-c)<36)continue;spawnEBullet(x,495,0,-115,'needle',e);}}}
-    else if(bossPhase===2){if(e.part==='core'){e.y=495;e.x=240+Math.sin(bossPhaseT*Math.PI*2/6)*72;if(bossPhaseT>5&&bossPhaseT-e.lastFire>=5){e.lastFire=bossPhaseT;const off=[-6,0,6][Math.floor(bossPhaseT/5)%3];fan(e,100,9,13,Math.PI/2+off*Math.PI/180);}if(bossPhaseT>2.4&&bossPhaseT-(e.lastAim||0)>=2.4){e.lastAim=bossPhaseT;aimed(e,105);}}}}
+    else if(bossPhase===2){if(e.part==='core'){e.y=495;e.x=240+Math.sin(bossPhaseT*Math.PI*2/6)*72;if(bossPhaseT>5&&bossPhaseT-e.lastFire>=5){e.lastFire=bossPhaseT;const off=[-6,0,6][Math.floor(bossPhaseT/5)%3];fan(e,100,9,13,Math.PI/2+off*Math.PI/180);}if(bossPhaseT>2.4&&bossPhaseT-(e.lastAim||0)>=2.4){e.lastAim=bossPhaseT;aimed(e,105);}}}
     // phase timeout 30s
     if(bossPhaseT>30){bossPhase++;bossPhaseT=0;ebullets.forEach(b=>scene.remove(b.mesh));ebullets.length=0;if(bossPhase>2){bossActive=false;finishSequence();}else banner('段階'+(bossPhase+1));}
   }

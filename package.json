@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Dodonpachi-style vertical shooter (Three.js + WebAudio)",
   "scripts": {
-    "start": "node serve.mjs"
+    "start": "node serve.mjs",
+    "check": "node -e \"require('fs').copyFileSync('game.js', require('os').tmpdir()+'/game_check.mjs'); require('child_process').execFileSync(process.execPath, ['--check', require('os').tmpdir()+'/game_check.mjs'], {stdio:'inherit'})\""
   }
 }
