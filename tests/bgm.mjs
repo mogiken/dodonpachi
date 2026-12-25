@@ -7,7 +7,7 @@ const browser=await puppeteer.launch({executablePath:'C:\\Program Files\\Google\
 const page=await browser.newPage(); await page.setViewport({width:480,height:640});
 await page.goto(`http://localhost:${port}/?auto=1&god=1`,{waitUntil:'networkidle0',timeout:30000});
 const seen=new Map();
-for(let i=0;i<70;i++){ await new Promise(r=>setTimeout(r,500)); const g=await page.evaluate(()=>window.__tb.get()); if(!seen.has(g.bgmDensity)) seen.set(g.bgmDensity,{stageT:g.stageT,bgmStep:g.bgmStep}); }
+for(let i=0;i<150;i++){ await new Promise(r=>setTimeout(r,500)); const g=await page.evaluate(()=>window.__tb.get()); if(!seen.has(g.bgmDensity)) seen.set(g.bgmDensity,{stageT:g.stageT,bgmStep:g.bgmStep}); if(seen.has('thick')) break; }
 console.log('densities seen:',[...seen.entries()]);
 await page.evaluate(()=>window.__tb.duck());
 const before=await page.evaluate(()=>window.__tb.get().bgmGain);
@@ -16,6 +16,6 @@ const ducked=await page.evaluate(()=>window.__tb.get().bgmGain);
 await new Promise(r=>setTimeout(r,900));
 const restored=await page.evaluate(()=>window.__tb.get().bgmGain);
 console.log({before,ducked,restored});
-const ok=seen.has('full')&&seen.has('thin')&&ducked<before*0.8&&restored>ducked*1.2;
+const ok=seen.has('full')&&seen.has('thin')&&seen.has('thick')&&ducked<before*0.8&&restored>ducked*1.2;
 console.log(ok?'BGM PASS':'BGM FAIL');
 await browser.close(); srv.kill();
