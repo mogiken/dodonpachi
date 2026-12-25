@@ -35,7 +35,7 @@ function blenderSprite(name,draw,scale){
   return m;
 }
 function preloadSprite(name){if(!cache[name])new THREE.TextureLoader().load('assets/stage1/'+name+'.png',t=>{cache[name]=spriteMat(t);},undefined,()=>{});}
-['player_-24','player_-12','player_12','player_24','small_-12','small_12','turret_aimL','turret_aimR'].forEach(preloadSprite);
+['player_-24','player_-12','player_12','player_24','small_-12','small_12','turret_aimL','turret_aimR','turret_recoil','interceptor_open'].forEach(preloadSprite);
 let playerBank=0;
 function setPlayerBank(mx){const target=mx>0?24:(mx<0?-24:0);if(target===playerBank)return;playerBank=target;const child=player.mesh&&player.mesh.children[0];if(child&&cache['player'+(target?'_'+target:'')])child.material=cache['player'+(target?'_'+target:'')];}
 function setEnemyVariant(e,name){if(e.variant===name||!cache[name])return;e.variant=name;if(e.mesh)e.mesh.material=cache[name];}
@@ -162,7 +162,7 @@ function fan(e,spd,count,spreadDeg,baseAngle=null){const base=baseAngle??Math.at
 function enemyUpdate(e,dt){
   const px=e.x;
   if(e.path){e.pathT+=dt/e.path.dur;const t=clamp(e.pathT,0,1);const p=bezier(e.path.p0,e.path.p1,e.path.p2,t);e.x=p.x;e.y=p.y;if(t>=1)e.dead=true;}
-  else if(e.kind==='turret'){if(e.y>640)e.y-=120*dt;else if(!e.entered){e.entered=true;e.attackT=0;}else{e.attackT+=dt;if(e.attackT>1.3&&!e.warned){e.warned=true;e.warnT=e.attackT;se('warn');}else if(e.warned&&e.attackT-e.warnT>=0.55&&e.attackT-e.lastFire>=e.fireInterval){e.lastFire=e.attackT;e.warned=false;fan(e,90,3,18);}}}
+  else if(e.kind==='turret'){if(e.y>640)e.y-=120*dt;else if(!e.entered){e.entered=true;e.attackT=0;}else{e.attackT+=dt;if(e.attackT>1.3&&!e.warned){e.warned=true;e.warnT=e.attackT;se('warn');}else if(e.warned&&e.attackT-e.warnT>=0.55&&e.attackT-e.lastFire>=e.fireInterval){e.lastFire=e.attackT;e.warned=false;e.recoilT=0.12;fan(e,90,3,18);}}}
   else if(e.kind==='interceptor'){e.y-=60*dt;e.x+=Math.sin(time*2+e.phase)*30*dt;e.fireT-=dt;if(e.fireT<=0&&e.y<H-40&&e.y>40){e.fireT=1.5;aimed(e,105);}}
   else if(e.kind==='small'){e.y-=95*dt;e.x+=Math.sin(time*2+e.phase)*40*dt;if(e.shootAt!==null&&stageT>=e.shootAt&&e.y<H-40&&e.y>player.y&&Math.hypot(e.x-player.x,e.y-player.y)>=80){e.shootAt=null;aimed(e,105);}if(e.y<-40)e.dead=true;}
   else if(e.kind==='midboss'){if(stageT>=48){e.dead=true;return;}if(!e.entered){e.y-=120*dt;if(e.y<=520){e.y=520;e.entered=true;}e.mesh.position.copy(V(e.x,e.y));return;}if(stageT>=46)return;e.attackT+=dt;if(e.part==='left'||e.part==='right'){if(e.attackT>2&&e.attackT-e.lastFire>=2){e.lastFire=e.attackT;fan(e,90,5,18);}}else if(e.part==='core'){if(e.attackT>3&&e.attackT-e.lastFire>=3){e.lastFire=e.attackT;aimed(e,105);aimed(e,105);aimed(e,105);}}}
@@ -182,7 +182,8 @@ function enemyUpdate(e,dt){
   }
   if(e.kind==='boss'&&e.part==='core'&&bossPhase===0&&bossPhaseT>0){/* entry handled by y */ }
   if(e.kind==='small'){const dx=(e.x-px)/Math.max(dt,0.001);setEnemyVariant(e,dx<-25?'small_-12':dx>25?'small_12':'small');}
-  else if(e.kind==='turret'&&e.entered){setEnemyVariant(e,player.x<e.x?'turret_aimL':'turret_aimR');}
+  else if(e.kind==='turret'&&e.entered){if(e.recoilT>0){e.recoilT-=dt;setEnemyVariant(e,'turret_recoil');}else setEnemyVariant(e,player.x<e.x?'turret_aimL':'turret_aimR');}
+  else if(e.kind==='interceptor'){setEnemyVariant(e,e.y<180?'interceptor_open':'interceptor');}
 }
 function fire(){if(!player.alive)return;const y=player.y+14;
   if(player.focus){const targets=enemies.filter(e=>!e.dead&&e.y>player.y).sort((a,b)=>a.y-b.y);const t=targets[0];const dx=t?t.x-player.x:0,dy=t?t.y-y:850;const d=Math.hypot(dx,dy)||1;spawnBullet(player.x,y,dx/d*850,dy/d*850,21);}

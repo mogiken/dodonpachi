@@ -1,9 +1,83 @@
 {
+  "turret": {
+    "file": "turret.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "muzzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "turret_aimL": {
+    "file": "turret_aimL.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "barrel": "aimL",
+    "muzzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "turret_aimR": {
+    "file": "turret_aimR.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "barrel": "aimR",
+    "muzzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "turret_recoil": {
+    "file": "turret_recoil.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "barrel": "recoil",
+    "muzzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
   "interceptor": {
     "file": "interceptor.png",
     "display_w": 90,
     "display_h": 90,
     "render_scale": 4,
+    "muzzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "interceptor_open": {
+    "file": "interceptor_open.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "wings": "open",
     "muzzle": [
       0.5,
       0.05

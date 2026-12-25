@@ -191,6 +191,13 @@ def build_turret():
         m2=Matrix.Rotation(math.radians(-a),4,'Z')
         for o in bpy.context.scene.objects:
             if o.name in ('barrel','muzzle','barrelRing') or o.name.startswith('barrelSeg'): o.matrix_world=m2 @ o.matrix_world
+    # recoil: barrel parts shift back (+Y, ~3px at display 90) for 0.12s
+    from mathutils import Vector
+    for o in bpy.context.scene.objects:
+        if o.name in ('barrel','muzzle','barrelRing') or o.name.startswith('barrelSeg'): o.location+=Vector((0,0.08,0))
+    render("turret_recoil",90,4); manifest["turret_recoil"]={"file":"turret_recoil.png","display_w":90,"display_h":90,"render_scale":4,"barrel":"recoil","muzzle":[0.5,0.05],"hit":[0.5,0.5]}
+    for o in bpy.context.scene.objects:
+        if o.name in ('barrel','muzzle','barrelRing') or o.name.startswith('barrelSeg'): o.location-=Vector((0,0.08,0))
 def build_interceptor():
     setup_scene(ortho=2.4)
     rust=mat("rust3",(0.42,0.19,0.11),0.4,0.3); dark=mat("dark4",(0.1,0.1,0.1),0.3,0.4)
@@ -224,6 +231,12 @@ def build_interceptor():
     box("frameL",(-0.2,0,0.02),(0.04,0.35,0.03),dark,rot=(0,0,math.radians(12)))
     box("frameR",(0.2,0,0.02),(0.04,0.35,0.03),dark,rot=(0,0,math.radians(-12)))
     manifest["interceptor"]=render("interceptor",90,4); manifest["interceptor"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
+    # open wings: left/right wing assemblies swing outward ~12deg
+    from mathutils import Matrix
+    for o in bpy.context.scene.objects:
+        if o.name in ('wingL','wingTopL','wingStripeL','panelL','tipL','finL'): o.matrix_world=Matrix.Rotation(math.radians(12),4,'Z') @ o.matrix_world
+        if o.name in ('wingR','wingTopR','wingStripeR','panelR','tipR','finR'): o.matrix_world=Matrix.Rotation(math.radians(-12),4,'Z') @ o.matrix_world
+    render("interceptor_open",90,4); manifest["interceptor_open"]={"file":"interceptor_open.png","display_w":90,"display_h":90,"render_scale":4,"wings":"open","muzzle":[0.5,0.05],"hit":[0.5,0.5]}
 def build_midboss():
     setup_scene(ortho=3.4)
     steel=mat("steel2",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust4",(0.42,0.19,0.11),0.4,0.3)
