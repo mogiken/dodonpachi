@@ -10,8 +10,8 @@ os.makedirs(OUT, exist_ok=True)
 MANIFEST_PATH = os.path.join(OUT, "manifest.json")
 
 # --- palette (sRGB hex from STAGE1_PLAN.md section 7) ---
-IVORY = "#E7F0ED"   # player / light paint
-RUST = "#A34E35"    # oxidised red copper enemies
+IVORY = "#FFFFFF"   # player / light paint (pure white for readability)
+RUST = "#D95B2B"    # bright orange-red enemies (high contrast vs dark sea)
 QUAY = "#384956"    # blue-grey concrete / steel
 SEA = "#102532"     # deep navy sea
 DARK = "#111A21"    # inner frames, gaps
@@ -120,7 +120,7 @@ def cyl(name, loc, radius, depth, material, rot=(0, 0, 0), verts=32):
     return _finish(o, material, 0.015)
 
 
-def setup_scene(ortho=2.4, ambient=0.45):
+def setup_scene(ortho=2.4, ambient=0.45, light_scale=1.0):
     reset()
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
@@ -173,9 +173,9 @@ def setup_scene(ortho=2.4, ambient=0.45):
         return l
 
     # warm key from upper-left, cool rim from lower-right, soft front fill
-    light("key", (-3, 3, 6), 900, (1.0, 0.86, 0.68), 5.0)
-    light("rim", (3, -3, 5), 420, (0.62, 0.82, 1.0), 4.0)
-    light("fill", (0, 0, 8), 260, (1, 1, 1), 7.0)
+    light("key", (-3, 3, 6), 900 * light_scale, (1.0, 0.86, 0.68), 5.0)
+    light("rim", (3, -3, 5), 420 * light_scale, (0.62, 0.82, 1.0), 4.0)
+    light("fill", (0, 0, 8), 260 * light_scale, (1, 1, 1), 7.0)
     return sc
 
 
@@ -275,11 +275,12 @@ def render_variant(name, display, deg, scale=4, anchors=None, extra=None, tile=F
 # ---------------------------------------------------------------------------
 def build_player():
     setup_scene(ortho=2.4)
-    ivory = mat("ivory", IVORY, 0.4, 0.05)
-    steel = mat("psteel", QUAY, 0.25, 0.6)
-    dark = mat("pdark", DARK, 0.35, 0.4)
-    glass = mat("pglass", "#1E4E63", 0.12, 0.2, emissive="#2F89B0", e_strength=0.7)
-    orange = mat("pglow", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.5)
+    ivory = mat("ivory", IVORY, 0.35, 0.05)
+    steel = mat("psteel", "#6E8A9A", 0.25, 0.6)
+    dark = mat("pdark", "#050A0E", 0.35, 0.4)
+    glass = mat("pglass", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=2.2)
+    orange = mat("pglow", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=2.0)
+    neon = mat("pneon", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
     yellow = mat("pmark", YELLOW, 0.4, 0.1)
     # fuselage
     cone("nose", (0, 0.55, 0), 0.16, 0.7, ivory, rot=(math.radians(90), 0, 0))
@@ -303,6 +304,9 @@ def build_player():
     box("wingStripeR", (0.45, -0.15, 0.062), (0.28, 0.035, 0.015), yellow, rot=(0, 0, math.radians(-18)), bevel=0.008)
     box("wingLineL", (-0.45, -0.15, 0.075), (0.24, 0.018, 0.01), dark, rot=(0, 0, math.radians(18)), bevel=0.006)
     box("wingLineR", (0.45, -0.15, 0.075), (0.24, 0.018, 0.01), dark, rot=(0, 0, math.radians(-18)), bevel=0.006)
+    box("wingNeonL", (-0.45, -0.15, 0.09), (0.3, 0.02, 0.012), neon, rot=(0, 0, math.radians(18)), bevel=0.006)
+    box("wingNeonR", (0.45, -0.15, 0.09), (0.3, 0.02, 0.012), neon, rot=(0, 0, math.radians(-18)), bevel=0.006)
+    box("spineNeon", (0, 0.08, 0.19), (0.03, 0.42, 0.012), neon, bevel=0.006)
     box("tipL", (-0.78, -0.14, 0.02), (0.055, 0.11, 0.04), steel, bevel=0.012)
     box("tipR", (0.78, -0.14, 0.02), (0.055, 0.11, 0.04), steel, bevel=0.012)
     box("tipLightL", (-0.78, -0.09, 0.06), (0.035, 0.045, 0.02), orange, bevel=0.008)
@@ -355,11 +359,13 @@ def build_player():
 # ---------------------------------------------------------------------------
 def build_small():
     setup_scene(ortho=2.4)
-    rust = mat("rust", RUST, 0.45, 0.25)
-    steel = mat("ssteel", QUAY, 0.3, 0.55)
-    dark = mat("dark2", DARK, 0.35, 0.4)
-    glass = mat("glassS", "#1E4E63", 0.12, 0.2, emissive="#2F89B0", e_strength=0.5)
+    rust = mat("rust", RUST, 0.4, 0.25, emissive=RUST, e_strength=0.35)
+    steel = mat("ssteel", "#6E8A9A", 0.3, 0.55)
+    dark = mat("dark2", "#050A0E", 0.35, 0.4)
+    glass = mat("glassS", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=1.2)
     glow = mat("glowS", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.4)
+    neon = mat("neonS", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
+    neonPink = mat("neonPinkS", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
     cone("nose", (0, -0.45, 0), 0.13, 0.6, steel, rot=(math.radians(-90), 0, 0), radius2=0.06)
     hull("body", (0, 0, 0), 0.18, 0.4, 0.1, rust)
     prism("wingL", (-0.32, 0.08, 0), 0.26, 0.08, 0.68, 0.04, rust, side=-1, sweep=0.12)
@@ -379,6 +385,9 @@ def build_small():
     cyl("engine", (0, 0.44, 0), 0.08, 0.12, glow, rot=(math.radians(90), 0, 0))
     cyl("engineRing", (0, 0.42, 0), 0.1, 0.05, steel, rot=(math.radians(90), 0, 0))
     cyl("glow", (0, 0.52, 0), 0.04, 0.06, glow, rot=(math.radians(90), 0, 0))
+    box("wingNeonL", (-0.34, 0.08, 0.06), (0.22, 0.018, 0.012), neonPink, rot=(0, 0, math.radians(10)))
+    box("wingNeonR", (0.34, 0.08, 0.06), (0.22, 0.018, 0.012), neon, rot=(0, 0, math.radians(-10)))
+    box("spineNeon", (0, 0.08, 0.11), (0.018, 0.3, 0.012), neon)
 
     hit = [0.5, 0.5]
     muzzle_w = (0.0, -0.84)
@@ -394,12 +403,14 @@ def build_small():
 # ---------------------------------------------------------------------------
 def build_supply():
     setup_scene(ortho=2.4)
-    rust = mat("rustS", RUST, 0.45, 0.25)
+    rust = mat("rustS", RUST, 0.45, 0.25, emissive=RUST, e_strength=0.35)
     ivory = mat("ivoryS", IVORY, 0.4, 0.05)
-    steel = mat("steelS", QUAY, 0.3, 0.55)
-    dark = mat("darkS", DARK, 0.35, 0.4)
-    yellow = mat("yellowS", YELLOW, 0.4, 0.15, emissive=YELLOW, e_strength=0.35)
+    steel = mat("steelS", "#7E97A8", 0.3, 0.55)
+    dark = mat("darkS", "#050A0E", 0.35, 0.4)
+    yellow = mat("yellowS", "#8A6A1F", 0.4, 0.15, emissive="#8A6A1F", e_strength=0.15)
     glow = mat("glowSup", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.3)
+    neon = mat("neonSup", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
+    neonPink = mat("neonPinkSup", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
     cone("nose", (0, -0.42, 0), 0.16, 0.55, steel, rot=(math.radians(-90), 0, 0), radius2=0.07)
     hull("body", (0, 0, 0), 0.23, 0.45, 0.13, rust)
     box("cargoBand", (0, 0.02, 0.08), (0.24, 0.13, 0.06), yellow, bevel=0.02)
@@ -409,6 +420,8 @@ def build_supply():
     prism("wingR", (0.42, 0.05, 0), 0.32, 0.12, 0.8, 0.05, rust, side=1, sweep=0.12)
     box("wingTopL", (-0.45, 0.05, 0.05), (0.26, 0.12, 0.018), ivory, rot=(0, 0, math.radians(8)))
     box("wingTopR", (0.45, 0.05, 0.05), (0.26, 0.12, 0.018), ivory, rot=(0, 0, math.radians(-8)))
+    box("wingNeonL", (-0.45, 0.05, 0.065), (0.24, 0.018, 0.012), neonPink, rot=(0, 0, math.radians(8)))
+    box("wingNeonR", (0.45, 0.05, 0.065), (0.24, 0.018, 0.012), neon, rot=(0, 0, math.radians(-8)))
     cyl("podL", (-0.48, 0.1, 0.02), 0.1, 0.5, steel, rot=(math.radians(90), 0, 0))
     cyl("podR", (0.48, 0.1, 0.02), 0.1, 0.5, steel, rot=(math.radians(90), 0, 0))
     box("podStripeL", (-0.48, 0.1, 0.11), (0.06, 0.2, 0.015), yellow, bevel=0.006)
@@ -429,10 +442,12 @@ def build_supply():
 def build_debris():
     for side, tag in ((-1, "l"), (1, "r")):
         setup_scene(ortho=1.2)
-        rust = mat(f"rustD{tag}", RUST, 0.45, 0.25)
-        steel = mat(f"steelD{tag}", QUAY, 0.3, 0.55)
-        dark = mat(f"darkD{tag}", DARK, 0.35, 0.4)
+        rust = mat(f"rustD{tag}", RUST, 0.45, 0.25, emissive=RUST, e_strength=0.35)
+        steel = mat(f"steelD{tag}", "#7E97A8", 0.3, 0.55)
+        dark = mat(f"darkD{tag}", "#050A0E", 0.35, 0.4)
+        neonD = mat(f"neonD{tag}", "#000000", 0.3, 0.1, emissive="#FF4FA8" if side < 0 else "#22D8FF", e_strength=2.2)
         prism("wing", (side * 0.18, 0.0, 0), 0.34, 0.1, 0.6, 0.06, rust, side=side, sweep=0.1)
+        box("wingNeon", (side * 0.18, 0.0, 0.045), (0.22, 0.018, 0.012), neonD, rot=(0, 0, math.radians(side * -15)))
         box("spar", (side * 0.18, 0.06, 0.04), (0.22, 0.025, 0.02), dark, rot=(0, 0, math.radians(side * -15)), bevel=0.008)
         box("stub", (side * 0.04, -0.06, 0.02), (0.09, 0.09, 0.05), steel, bevel=0.015)
         cyl("tip", (side * 0.42, 0.02, 0.03), 0.04, 0.12, rust, rot=(math.radians(90), 0, 0), verts=8)
@@ -444,11 +459,13 @@ def build_debris():
 # ---------------------------------------------------------------------------
 def build_turret():
     setup_scene(ortho=2.6)
-    steel = mat("steel", QUAY, 0.3, 0.6)
-    rust = mat("rust2", RUST, 0.4, 0.3)
-    dark = mat("dark3", DARK, 0.35, 0.4)
+    steel = mat("steel", "#7E97A8", 0.3, 0.6)
+    rust = mat("rust2", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
+    dark = mat("dark3", "#050A0E", 0.35, 0.4)
     warn = mat("warn", "#FF2E3A", 0.3, 0.1, emissive="#FF2E3A", e_strength=1.4)
     warnOff = mat("warnOff", "#5A1E22", 0.4, 0.1)
+    neon = mat("neonT", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
+    neonPink = mat("neonPinkT", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
     # fixed octagonal emplacement
     cyl("base", (0, 0, 0), 0.5, 0.25, steel, verts=8)
     cyl("quayShadow", (0, 0, -0.18), 0.64, 0.04, dark, verts=24)
@@ -461,6 +478,8 @@ def build_turret():
     box("shieldR", (0.45, 0, 0.1), (0.12, 0.35, 0.12), steel)
     box("shieldStripeL", (-0.45, 0.1, 0.2), (0.04, 0.2, 0.02), dark, bevel=0.008)
     box("shieldStripeR", (0.45, 0.1, 0.2), (0.04, 0.2, 0.02), dark, bevel=0.008)
+    box("shieldNeonL", (-0.45, 0.1, 0.215), (0.018, 0.22, 0.012), neonPink)
+    box("shieldNeonR", (0.45, 0.1, 0.215), (0.018, 0.22, 0.012), neon)
     box("panelL", (-0.25, 0.15, 0.2), (0.08, 0.2, 0.03), rust)
     box("panelR", (0.25, 0.15, 0.2), (0.08, 0.2, 0.03), rust)
     box("rivetL", (-0.35, 0.2, 0.18), (0.04, 0.04, 0.03), dark, bevel=0.01)
@@ -474,6 +493,7 @@ def build_turret():
     box("warnLight", (0, 0.25, 0.25), (0.07, 0.07, 0.035), warnOff, bevel=0.012)
     box("barrel", (0, -0.45, 0.15), (0.1, 0.5, 0.1), dark)
     box("barrelRing", (0, -0.35, 0.15), (0.13, 0.06, 0.13), steel)
+    box("barrelNeon", (0, -0.35, 0.22), (0.02, 0.06, 0.012), neonPink)
     for i, dy in enumerate((-0.28, -0.42, -0.56)):
         cyl(f"barrelSeg{i}", (0, dy, 0.15), 0.11, 0.07, steel, rot=(math.radians(90), 0, 0))
     cyl("muzzle", (0, -0.72, 0.15), 0.09, 0.12, dark, rot=(math.radians(90), 0, 0))
@@ -531,11 +551,13 @@ def build_turret():
 # ---------------------------------------------------------------------------
 def build_interceptor():
     setup_scene(ortho=2.5)
-    rust = mat("rust3", RUST, 0.4, 0.3)
-    steel = mat("steelI", QUAY, 0.3, 0.55)
-    dark = mat("dark4", DARK, 0.35, 0.4)
+    rust = mat("rust3", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
+    steel = mat("steelI", "#7E97A8", 0.3, 0.55)
+    dark = mat("dark4", "#050A0E", 0.35, 0.4)
     glow = mat("glowI", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.4)
-    glass = mat("glassI", "#1E4E63", 0.12, 0.2, emissive="#2F89B0", e_strength=0.5)
+    glass = mat("glassI", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=1.2)
+    neon = mat("neonI", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
+    neonPink = mat("neonPinkI", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
     cone("nose", (0, -0.5, 0), 0.15, 0.6, steel, rot=(math.radians(-90), 0, 0), radius2=0.05)
     hull("body", (0, 0, 0), 0.2, 0.5, 0.12, rust)
     box("cockpit", (0, -0.12, 0.12), (0.08, 0.2, 0.04), glass, bevel=0.015)
@@ -548,6 +570,8 @@ def build_interceptor():
             rot=(0, 0, math.radians(-side * 18)))
         box(f"wingStripe{tag}", (side * 0.42, 0.04, 0.06), (0.24, 0.032, 0.015), dark,
             rot=(0, 0, math.radians(-side * 18)), bevel=0.008)
+        box(f"wingNeon{tag}", (side * 0.42, 0.04, 0.075), (0.24, 0.018, 0.012), neonPink if side < 0 else neon,
+            rot=(0, 0, math.radians(-side * 18)))
         box(f"panel{tag}", (side * 0.45, 0.04, 0.065), (0.035, 0.28, 0.018), dark, bevel=0.008)
         box(f"tip{tag}", (side * 0.8, 0.02, 0.02), (0.05, 0.11, 0.035), steel, bevel=0.012)
         box(f"fin{tag}", (side * 0.3, 0.34, 0.03), (0.07, 0.13, 0.04), steel,
@@ -597,15 +621,18 @@ def build_interceptor():
 # ---------------------------------------------------------------------------
 def _build_midboss_scene(broken=None, core_open=False):
     setup_scene(ortho=3.5)
-    steel = mat("steel2", QUAY, 0.3, 0.6)
-    rust = mat("rust4", RUST, 0.4, 0.3)
-    yellow = mat("yellowM", YELLOW, 0.45, 0.1, emissive=YELLOW, e_strength=0.3)
-    dark = mat("darkM", DARK, 0.35, 0.4)
+    steel = mat("steel2", "#7E97A8", 0.3, 0.6)
+    rust = mat("rust4", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
+    yellow = mat("yellowM", "#8A6A1F", 0.45, 0.1, emissive="#8A6A1F", e_strength=0.15)
+    dark = mat("darkM", "#050A0E", 0.35, 0.4)
     coreGlow = mat("coreGlow", GLOW, 0.3, 0.2, emissive=GLOW, e_strength=1.6)
     spark = mat("sparkM", "#FFD27A", 0.3, 0.1, emissive="#FFB04A", e_strength=2.2)
     ivory = mat("ivoryM", IVORY, 0.4, 0.1)
+    neon = mat("neonM", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
+    neonPink = mat("neonPinkM", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
     # main girder + truss
     box("girder", (0, 0, 0), (1.3, 0.2, 0.2), steel)
+    box("girderNeon", (0, 0, 0.11), (1.28, 0.03, 0.012), neonPink)
     box("girderTop", (0, 0.16, 0.06), (1.3, 0.05, 0.1), steel, bevel=0.015)
     for i, x in enumerate((-0.95, -0.6, -0.3, 0.3, 0.6, 0.95)):
         box(f"rib{i}", (x, 0, 0.22), (0.06, 0.22, 0.05), dark, bevel=0.01)
@@ -618,9 +645,10 @@ def _build_midboss_scene(broken=None, core_open=False):
     box("centerFrame", (0, -0.18, 0.34), (0.34, 0.08, 0.06), dark)
     # shutter slats (yellow industrial shutters, slightly open when core_open)
     for i, dy in enumerate((-0.08, 0.0, 0.08)):
-        box(f"shutter{i}", (0, dy - 0.42, 0.13), (0.3, 0.055, 0.045), yellow,
+        box(f"shutter{i}", (0, dy - 0.42, 0.13), (0.3, 0.055, 0.045), rust,
             rot=(0, 0, math.radians(4 if i % 2 else -4)), bevel=0.012)
     hull("coreRing", (0, 0, 0.3), 0.27, 0.27, 0.06, dark)
+    hull("coreNeonRing", (0, 0, 0.38), 0.22, 0.22, 0.03, neon)
     hull("core", (0, 0, 0.34), 0.17, 0.17, 0.07, coreGlow)
 
     def carriage(tag, x, ruined=False):
@@ -637,6 +665,7 @@ def _build_midboss_scene(broken=None, core_open=False):
         hull(f"{tag}Hull", (x, 0, 0.05), 0.3, 0.3, 0.13, rust)
         box(f"{tag}Deck", (x, 0.02, 0.16), (0.24, 0.2, 0.04), steel)
         box(f"{tag}Stripe", (x, 0.02, 0.2), (0.2, 0.04, 0.02), yellow, bevel=0.008)
+        box(f"{tag}Neon", (x, 0.02, 0.215), (0.22, 0.018, 0.012), neonPink if x < 0 else neon)
         cyl(f"{tag}Turret", (x, -0.06, 0.2), 0.14, 0.14, steel)
         cyl(f"{tag}Barrel", (x, -0.45, 0.2), 0.07, 0.46, steel, rot=(math.radians(75), 0, 0))
         cyl(f"{tag}Muzzle", (x, -0.68, 0.2), 0.09, 0.12, dark, rot=(math.radians(75), 0, 0))
@@ -676,14 +705,16 @@ def build_midboss():
 def _boss_scene(mode="base"):
     # ortho 4.8 keeps every phase inside the 8% margin even with plates retracted.
     setup_scene(ortho=4.8)
-    steel = mat("steel3", QUAY, 0.5, 0.45)
-    steelLt = mat("steelLt", "#4C5F6E", 0.4, 0.45)
-    rust = mat("rust5", RUST, 0.4, 0.3)
-    dark = mat("dark5", DARK, 0.35, 0.4)
-    yellow = mat("yellowB", YELLOW, 0.45, 0.2, emissive=YELLOW, e_strength=0.3)
+    steel = mat("steel3", "#8FA8B8", 0.5, 0.45)
+    steelLt = mat("steelLt", "#A8C2D0", 0.4, 0.45)
+    rust = mat("rust5", "#7A3418", 0.4, 0.3, emissive=RUST, e_strength=0.35)
+    neon = mat("neonB", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
+    neonPink = mat("neonPinkB", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
+    dark = mat("dark5", "#050A0E", 0.35, 0.4)
+    yellow = mat("yellowB", "#8A6A1F", 0.45, 0.2, emissive="#8A6A1F", e_strength=0.15)
     ivory = mat("ivoryB", IVORY, 0.4, 0.1)
-    coreGlow = mat("coreGlowB", GLOW, 0.3, 0.15, emissive=GLOW, e_strength=1.8)
-    spark = mat("spark", "#FFD27A", 0.3, 0.1, emissive="#FFB04A", e_strength=2.2)
+    coreGlow = mat("coreGlowB", "#C85A1A", 0.3, 0.15, emissive="#FF8A2A", e_strength=0.9)
+    spark = mat("spark", "#FFD27A", 0.3, 0.1, emissive="#FFB04A", e_strength=1.2)
 
     plate_dx = 0.0
     damaged = mode in ("damaged",)
@@ -716,6 +747,8 @@ def _boss_scene(mode="base"):
         px = side * (1.32 + plate_dx)
         hull(f"plate{tag}", (px, 0, 0.14), 0.33, 0.48, 0.28, steelLt)
         box(f"plateStripe{tag}", (px, 0, 0.37), (0.26, 0.07, 0.025), dark, bevel=0.008)
+        box(f"plateNeon{tag}", (px, 0.14, 0.385), (0.28, 0.025, 0.012), neonPink if tag == "L" else neon, bevel=0.006)
+        box(f"plateNeon2{tag}", (px, -0.14, 0.385), (0.28, 0.025, 0.012), neon if tag == "L" else neonPink, bevel=0.006)
         box(f"plateStripe2{tag}", (px, 0.26, 0.36), (0.24, 0.04, 0.02), yellow, bevel=0.008)
         box(f"plateRust{tag}", (px, -0.24, 0.36), (0.27, 0.13, 0.035), rust,
             rot=(0, 0, math.radians(side * 6)), bevel=0.015)
@@ -735,10 +768,12 @@ def _boss_scene(mode="base"):
             tx = side * 0.86
             cyl(f"turretBase{tag}", (tx, 0, 0.16), 0.3, 0.24, rust)
             cyl(f"turret{tag}", (tx, 0, 0.3), 0.21, 0.2, steelLt)
+            cyl(f"turretCap{tag}", (tx, 0, 0.42), 0.09, 0.04, dark, rot=(math.radians(90), 0, 0), verts=16)
             box(f"turretTop{tag}", (tx, 0.08, 0.4), (0.15, 0.1, 0.02), dark, bevel=0.008)
             cyl(f"barrel{tag}", (tx, -0.42, 0.3), 0.07, 0.48, dark, rot=(math.radians(78), 0, 0))
             cyl(f"muzzle{tag}", (tx, -0.66, 0.3), 0.09, 0.12, steelLt, rot=(math.radians(78), 0, 0))
             cyl(f"muzzleRing{tag}", (tx, -0.5, 0.3), 0.105, 0.05, steelLt, rot=(math.radians(78), 0, 0))
+            box(f"turretNeon{tag}", (tx, 0.22, 0.42), (0.22, 0.018, 0.012), neonPink if tag == "L" else neon, bevel=0.006)
     else:
         # exposed turret sockets
         for side, tag in ((-1, "L"), (1, "R")):
@@ -746,30 +781,33 @@ def _boss_scene(mode="base"):
             cyl(f"socket{tag}", (tx, 0, 0.2), 0.26, 0.12, dark)
             cyl(f"socketRing{tag}", (tx, 0, 0.25), 0.3, 0.05, steelLt)
             cyl(f"socketSpark{tag}", (tx, 0, 0.28), 0.1, 0.05, coreGlow if mode == "phase3" else spark, verts=12)
+            box(f"socketNeon{tag}", (tx, 0.22, 0.28), (0.22, 0.018, 0.012), neonPink if tag == "L" else neon, bevel=0.006)
 
     # core assembly (shutters + ring + glowing core)
     cx = 0.0
     cy = core_dy
-    hull("coreRing", (cx, cy, 0.3), 0.56, 0.56, 0.07, yellow)
+    hull("coreRing", (cx, cy, 0.3), 0.56, 0.56, 0.07, steelLt)
+    hull("coreNeonRing", (cx, cy, 0.38), 0.62, 0.62, 0.03, neonPink)
     hull("coreHousing", (cx, cy, 0.36), 0.46, 0.46, 0.12, dark)
     if mode == "phase3":
         # shutters slid fully open, exposed glowing core pushed forward
         for i, dx in enumerate((-0.5, 0.5)):
-            box(f"shutterOpen{i}", (cx + dx, cy, 0.44), (0.12, 0.44, 0.05), yellow,
+            box(f"shutterOpen{i}", (cx + dx, cy, 0.44), (0.12, 0.44, 0.05), rust,
                 rot=(0, 0, math.radians(8 if dx > 0 else -8)), bevel=0.015)
-        hull("coreGlow", (cx, cy, 0.46), 0.28, 0.28, 0.09, coreGlow)
-        hull("coreHot", (cx, cy, 0.53), 0.14, 0.14, 0.04, mat("coreHotB", "#FFE4B0", 0.2, 0.1,
-                                                               emissive="#FFD27A", e_strength=3.0))
+        hull("coreGlow", (cx, cy, 0.46), 0.18, 0.18, 0.09, coreGlow)
+        hull("coreHot", (cx, cy, 0.53), 0.09, 0.09, 0.04, mat("coreHotB", "#FFE4B0", 0.2, 0.1,
+                                                               emissive="#FFD27A", e_strength=1.6))
     else:
         for i, dy in enumerate((-0.18, 0.0, 0.18)):
-            box(f"shutter{i}", (cx, cy + dy, 0.44), (0.5, 0.09, 0.045), yellow,
+            box(f"shutter{i}", (cx, cy + dy, 0.44), (0.5, 0.09, 0.045), rust,
                 rot=(0, 0, math.radians(4 if i % 2 else -4)), bevel=0.015)
-        hull("core", (cx, cy, 0.45), 0.2, 0.2, 0.07, coreGlow)
-        hull("corePanel", (cx, cy, 0.5), 0.1, 0.1, 0.03, dark)
+        hull("core", (cx, cy, 0.45), 0.13, 0.13, 0.07, coreGlow)
+        hull("corePanel", (cx, cy, 0.5), 0.07, 0.07, 0.03, dark)
 
     # forward armor lip
     box("chin", (0, -0.42, 0.18), (0.72, 0.1, 0.14), steelLt, bevel=0.025)
     box("chinMark", (0, -0.47, 0.29), (0.3, 0.04, 0.02), yellow, bevel=0.008)
+    box("chinNeon", (0, -0.42, 0.27), (0.6, 0.018, 0.012), neon, bevel=0.006)
     box("chinMarkL", (-0.5, -0.42, 0.26), (0.08, 0.06, 0.02), ivory, bevel=0.008)
     box("chinMarkR", (0.5, -0.42, 0.26), (0.08, 0.06, 0.02), ivory, bevel=0.008)
 
@@ -822,21 +860,28 @@ def _bg_materials(prefix):
         "rust": mat(prefix + "Rust", RUST, 0.55, 0.2),
         "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1, emissive=YELLOW, e_strength=0.25),
         "wet": mat(prefix + "Wet", "#6C8796", 0.18, 0.25),
+        "neon": mat(prefix + "Neon", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=1.4),
+        "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=2.2),
+        "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=2.2),
+        "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=2.2),
     }
 
 
 def build_quay(side=1):
-    setup_scene(ortho=3.0)
+    setup_scene(ortho=3.0, ambient=0.12, light_scale=0.22)
     m = _bg_materials("q")
     tag = "L" if side < 0 else "R"
     box("quayBase", (0, 0, 0), (1.2, 1.5, 0.08), m["steel"])
     for i in range(4):
         y = -1.1 + i * 0.72
         box(f"quayPanel{i}", (side * 0.55, y, 0.06), (0.28, 0.3, 0.04), m["dark"])
-        box(f"quayStripe{i}", (side * 0.55, y, 0.09), (0.28, 0.055, 0.02), m["yellow"], bevel=0.01)
+        # alternating bright neon / dark band so the quay reads as a light field
+        band = (m["neonPink"], m["neonYellow"], m["neonCyan"], m["dark"])[i % 4]
+        box(f"quayStripe{i}", (side * 0.55, y, 0.09), (0.28, 0.055, 0.02), band, bevel=0.01)
         box(f"quaySeam{i}", (side * 0.2, y + 0.34, 0.07), (0.5, 0.02, 0.02), m["dark"], bevel=0.006)
     box("quayEdge", (side * 0.95, 0, 0.05), (0.12, 1.5, 0.04), m["rust"])
     box("quayEdgeWet", (side * 0.99, 0, 0.1), (0.035, 1.5, 0.02), m["wet"], bevel=0.006)
+    box("quayNeon", (side * 0.92, 0, 0.12), (0.03, 1.5, 0.02), m["neon"], bevel=0.006)
     for y in (-0.9, 0.9):
         cyl(f"quayBollard{y}", (side * 0.6, y, 0.12), 0.09, 0.12, m["dark"], rot=(math.radians(90), 0, 0))
     name = "quayL" if side < 0 else "quayR"
@@ -845,7 +890,7 @@ def build_quay(side=1):
 
 
 def build_quay_mid():
-    setup_scene(ortho=3.0)
+    setup_scene(ortho=3.0, ambient=0.12, light_scale=0.22)
     m = _bg_materials("qm")
     box("midBase", (0, 0, 0), (0.55, 1.5, 0.08), m["steel"])
     box("midWalk", (0, 0, 0.06), (0.34, 1.5, 0.04), m["steelLt"])
@@ -856,14 +901,17 @@ def build_quay_mid():
         y = -0.9 + i * 0.6
         box(f"midGrate{i}", (0, y, 0.09), (0.16, 0.16, 0.03), m["dark"], bevel=0.01)
         box(f"midGrateLine{i}", (0, y, 0.11), (0.14, 0.02, 0.015), m["steelLt"], bevel=0.006)
-    box("midHazardL", (-0.48, 0, 0.1), (0.05, 1.5, 0.025), m["yellow"], bevel=0.008)
-    box("midHazardR", (0.48, 0, 0.1), (0.05, 1.5, 0.025), m["yellow"], bevel=0.008)
+    box("midHazardL", (-0.48, 0, 0.1), (0.05, 1.5, 0.025), m["neonPink"], bevel=0.008)
+    box("midHazardR", (0.48, 0, 0.1), (0.05, 1.5, 0.025), m["neonCyan"], bevel=0.008)
+    for i in range(4):
+        y = -0.9 + i * 0.6
+        box(f"midNeon{i}", (0, y, 0.12), (0.34, 0.03, 0.015), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["dark"])[i % 4], bevel=0.006)
     box("midRust", (0.4, 0.4, 0.09), (0.08, 0.36, 0.03), m["rust"], bevel=0.01)
     render("quayMid", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "quay"}, tile=True)
 
 
 def build_bridge():
-    setup_scene(ortho=3.0)
+    setup_scene(ortho=3.0, ambient=0.12, light_scale=0.22)
     m = _bg_materials("br")
     # elevated road deck spanning the tile, with railings and support piers
     box("deck", (0, 0, 0), (1.5, 0.24, 0.1), m["steel"])
@@ -872,7 +920,7 @@ def build_bridge():
     box("railBottom", (0, -0.24, 0.08), (1.5, 0.025, 0.03), m["dark"], bevel=0.008)
     for i, x in enumerate((-1.2, -0.6, 0.0, 0.6, 1.2)):
         box(f"post{i}", (x, 0, 0.1), (0.045, 0.24, 0.05), m["dark"], bevel=0.01)
-        box(f"lane{i}", (x + 0.3, 0, 0.12), (0.18, 0.025, 0.012), m["yellow"], bevel=0.006)
+        box(f"lane{i}", (x + 0.3, 0, 0.12), (0.18, 0.025, 0.012), (m["neonPink"], m["neonYellow"], m["neonCyan"])[i % 3], bevel=0.006)
     for side, tag in ((-1, "L"), (1, "R")):
         box(f"pier{tag}", (side * 1.15, 0, -0.32), (0.14, 0.3, 0.42), m["steel"])
         box(f"pierCap{tag}", (side * 1.15, 0, 0.02), (0.22, 0.34, 0.06), m["steelLt"], bevel=0.012)
@@ -883,7 +931,7 @@ def build_bridge():
 
 
 def build_pipe():
-    setup_scene(ortho=3.0)
+    setup_scene(ortho=3.0, ambient=0.12, light_scale=0.22)
     m = _bg_materials("p")
     cyl("pipeMain", (0, 0, 0.1), 0.28, 2.6, m["steel"], rot=(math.radians(90), 0, 0))
     cyl("pipeHL", (-0.1, 0, 0.3), 0.035, 2.6, m["wet"], rot=(math.radians(90), 0, 0))
@@ -894,11 +942,13 @@ def build_pipe():
     box("pipeFlange", (0, 1.35, 0.1), (0.5, 0.12, 0.3), m["rust"])
     box("pipeFlange2", (0, -1.35, 0.1), (0.5, 0.12, 0.3), m["rust"])
     box("pipeRustPatch", (0.22, 0.3, 0.25), (0.06, 0.4, 0.04), m["rust"], rot=(0, 0, math.radians(12)))
+    for i in range(4):
+        box(f"pipeNeon{i}", (0, -1.0 + i * 0.66, 0.38), (0.22, 0.02, 0.012), (m["neonPink"], m["neonYellow"], m["neonCyan"])[i % 3], bevel=0.006)
     render("pipe", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "pipe"}, tile=True)
 
 
 def build_pier():
-    setup_scene(ortho=3.0)
+    setup_scene(ortho=3.0, ambient=0.12, light_scale=0.22)
     m = _bg_materials("pi")
     box("pierBase", (0, 0, 0), (0.45, 1.5, 0.1), m["steel"])
     box("pierTop", (0, 1.35, 0.06), (0.7, 0.18, 0.12), m["dark"])
@@ -908,12 +958,13 @@ def build_pier():
         y = -0.8 + i * 0.8
         box(f"pierRivet{i}", (0.3, y, 0.08), (0.08, 0.08, 0.04), m["dark"], bevel=0.01)
         box(f"pierGrate{i}", (0, y - 0.3, 0.09), (0.12, 0.12, 0.025), m["dark"], bevel=0.008)
-    box("pierStripe", (0, 0.4, 0.09), (0.42, 0.035, 0.02), m["yellow"], bevel=0.008)
+    box("pierStripe", (0, 0.4, 0.09), (0.42, 0.035, 0.02), m["neonPink"], bevel=0.008)
+    box("pierNeon", (0, -0.4, 0.09), (0.42, 0.035, 0.02), m["neonCyan"], bevel=0.008)
     render("pier", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "pier"}, tile=True)
 
 
 def build_shutter():
-    setup_scene(ortho=3.0)
+    setup_scene(ortho=3.0, ambient=0.12, light_scale=0.22)
     m = _bg_materials("sh")
     box("shutterBase", (0, 0, 0), (1.1, 1.5, 0.08), m["steel"])
     for i in range(3):
@@ -923,22 +974,37 @@ def build_shutter():
         box(f"shutterSlatLine{i}", (x, 0, 0.14), (0.4, 0.03, 0.02), m["dark"],
             rot=(0, 0, math.radians(4 if i % 2 else -4)), bevel=0.006)
     for i in range(3):
-        box(f"shutterHazard{i}", (0, -0.9 + i * 0.9, 0.15), (0.5, 0.05, 0.02), m["yellow"], bevel=0.008)
+        box(f"shutterHazard{i}", (0, -0.9 + i * 0.9, 0.15), (0.5, 0.05, 0.02), (m["neonPink"], m["neonYellow"], m["neonCyan"])[i % 3], bevel=0.008)
     box("shutterMark", (0, 0.2, 0.15), (0.42, 0.08, 0.02), m["rust"], bevel=0.008)
     render("shutter", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "shutter"}, tile=True)
 
 
 def build_sea():
-    setup_scene(ortho=5.0)
-    # emissive base keeps the tile at the plan's #102532 navy under the shared lighting rig
-    sea = mat("sea", DARK, 0.55, 0.0, emissive=SEA, e_strength=1.0)
-    wave = mat("wave", "#163A4A", 0.4, 0.0, emissive="#163A4A", e_strength=0.9)
-    waveLt = mat("waveLt", "#1E4A5C", 0.35, 0.0, emissive="#1E4A5C", e_strength=0.9)
+    setup_scene(ortho=5.0, ambient=0.12, light_scale=0.22)
+    # black diffuse base: only the emissive term should show, so the tile stays #102532
+    sea = mat("sea", "#000000", 0.55, 0.0, emissive=SEA, e_strength=1.0)
+    wave = mat("wave", "#000000", 0.4, 0.0, emissive="#2E7A8A", e_strength=1.2)
+    waveLt = mat("waveLt", "#000000", 0.35, 0.0, emissive="#3A8CA0", e_strength=1.2)
+    neonPink = mat("neonPink", "#000000", 0.35, 0.0, emissive="#FF4FA8", e_strength=2.2)
+    neonYellow = mat("neonYellow", "#000000", 0.35, 0.0, emissive="#FFD84D", e_strength=2.2)
+    neonCyan = mat("neonCyan", "#000000", 0.35, 0.0, emissive="#22D8FF", e_strength=2.2)
     box("sea", (0, 0, 0), (2.4, 3.2, 0.05), sea)
     for i, y in enumerate((-2.2, -1.4, -0.5, 0.4, 1.3, 2.1)):
         box(f"wave{i}", ((-1 if i % 2 else 1) * 0.7, y, 0.07), (0.9, 0.05 + (i % 3) * 0.02, 0.02),
             wave if i % 2 else waveLt)
         box(f"waveB{i}", ((-1 if i % 2 else 1) * -0.9, y + 0.2, 0.07), (0.6, 0.04, 0.02), wave)
+        box(f"waveDiag{i}", (0.0, y + 0.1, 0.08), (0.7 + (i % 3) * 0.25, 0.03, 0.015), waveLt,
+            rot=(0, 0, math.radians((14 + (i % 3) * 8) if i % 2 else -(14 + (i % 3) * 8))))
+        # varied accents inside the 2.4-wide tile (x in [-1.2, 1.2])
+        accent = (neonPink, neonYellow, neonCyan)[i % 3]
+        box(f"accent{i}", ((-1 if i % 2 else 1) * 0.95, y - 0.35, 0.09), (0.28, 0.025, 0.015), accent,
+            rot=(0, 0, math.radians(-32 if i % 2 else 32)))
+        box(f"accentV{i}", ((-1 if i % 2 else 1) * 0.72, y + 0.45, 0.09), (0.025, 0.22 + (i % 3) * 0.08, 0.015), accent)
+        cyl(f"buoy{i}", ((-1 if i % 2 else 1) * 1.08, y + 0.05, 0.09), 0.09, 0.03, accent)
+        # bright neon light band across the tile so the sea reads as a moving light field
+        box(f"neonBand{i}", (0.0, y + 0.28, 0.085), (2.4, 0.018, 0.012), accent)
+        box(f"neonSlash{i}", ((-1 if i % 2 else 1) * 0.45, y - 0.12, 0.085), (0.55, 0.016, 0.012), accent,
+            rot=(0, 0, math.radians(38 if i % 2 else -38)))
     render("sea", 480, 1, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "sea"}, check_margin=False,
            tile=True)
 

@@ -1,0 +1,20 @@
+// input
+var keys={};let touchActive=false,touchId=null,touchStartX=0,touchStartY=0,touchBaseX=0,touchBaseY=0,curX=0,curY=0,bombHeld=false;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='p')togglePause();if(k==='m'){muted=!muted;try{localStorage.setItem('tb_mute',muted?'1':'0');}catch(e){}if(master)master.gain.value=muted?0:vol;banner(muted?'MUTE':'SOUND');}if((k==='x'||k===' ')&&!bombHeld){bombHeld=true;doBomb();}if(k==='shift'&&!player.focus){player.focus=true;se('focus');}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='x'||k===' ')bombHeld=false;if(k==='shift'&&player.focus){player.focus=false;se('focusOff');}});
+var wrapEl=$('wrap');
+wrapEl.addEventListener('pointerdown',e=>{if(state!=='stage'&&state!=='boss')return;if(touchActive)return;touchActive=true;touchId=e.pointerId;touchStartX=e.clientX;touchStartY=e.clientY;touchBaseX=player.x;touchBaseY=player.y;});
+wrapEl.addEventListener('pointermove',e=>{if(touchActive&&e.pointerId===touchId){curX=e.clientX;curY=e.clientY;}});
+wrapEl.addEventListener('pointerup',e=>{if(e.pointerId===touchId){touchActive=false;touchId=null;}});
+wrapEl.addEventListener('pointercancel',e=>{if(e.pointerId===touchId){touchActive=false;touchId=null;}});
+function bindBtn(id,down,up){const el=$(id);if(!el)return;el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();down();});el.addEventListener('pointerup',()=>up&&up());el.addEventListener('pointerleave',()=>up&&up());}
+bindBtn('btnBomb',()=>doBomb());
+bindBtn('btnFocus',()=>{if(!player.focus){player.focus=true;se('focus');}},()=>{if(player.focus){player.focus=false;se('focusOff');}});
+function togglePause(){if(state!=='stage'&&state!=='boss')return;paused=!paused;banner(paused?'PAUSE':'GO!');if(paused)stopBGM();else startBGM();}
+$('startBtn').addEventListener('click',startGame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)togglePause();});
+try{const hi=+localStorage.getItem('tb_hi')||0;if(hi)$('hiScore').textContent='自己ベスト '+hi.toLocaleString();}catch(e){}
+if(new URLSearchParams(location.search).has('auto'))setTimeout(()=>{if(state==='title')startGame();},300);
+if(new URLSearchParams(location.search).has('god'))debugInv=true;
+// Debug hook for automated end-to-end verification (no effect in normal play)
+window.__tb={get:()=>({state,stageT,score,lives,bossActive,midActive,audioState:AC?AC.state:'none',bgmRunning:!!bgmTimer,bgmStep,bgmDensity,bgmGain:bgmGain?bgmGain.gain.value:null,bgModule:bgModuleName,audioLevel:audioLevel(),playerBank,muted,vol,audioLog:audioLog.slice(-30),spriteCache:Object.keys(cache),enemies:enemies.map(e=>({kind:e.kind,part:e.part,variant:e.variant||null,hp:e.hp,maxHp:e.maxHp,x:Math.round(e.x),y:Math.round(e.y)})),ebullets:ebullets.length,bullets:bullets.length}),god:()=>{debugInv=true;},skipToBoss:()=>{stageT=99.5;timeline.forEach(e=>{if(e.t<100)e.done=true;});},hurtBoss:(n=1000)=>{for(const e of enemies)if(e.part==='core')e.hp-=n;},start:()=>startGame(),duck:()=>duckBGM(),spectrum:()=>audioSpectrum()};

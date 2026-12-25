@@ -9,8 +9,8 @@ await page.goto(`http://localhost:${port}/?auto=1&god=1`,{waitUntil:'networkidle
 const seen=new Map();
 for(let i=0;i<150;i++){ await new Promise(r=>setTimeout(r,500)); const g=await page.evaluate(()=>window.__tb.get()); if(!seen.has(g.bgmDensity)) seen.set(g.bgmDensity,{stageT:g.stageT,bgmStep:g.bgmStep}); if(seen.has('thick')) break; }
 console.log('densities seen:',[...seen.entries()]);
-await page.evaluate(()=>window.__tb.duck());
 const before=await page.evaluate(()=>window.__tb.get().bgmGain);
+await page.evaluate(()=>window.__tb.duck());
 await new Promise(r=>setTimeout(r,150));
 const ducked=await page.evaluate(()=>window.__tb.get().bgmGain);
 await new Promise(r=>setTimeout(r,900));

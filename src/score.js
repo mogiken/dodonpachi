@@ -1,0 +1,4 @@
+function scoreSectionReset(){chain=0;chainTimer=0;mult=1;}
+function banner(t,en=''){const b=$('banner');b.textContent=t;b.dataset.en=en;b.style.opacity=1;clearTimeout(b._t);b._t=setTimeout(()=>b.style.opacity=0,1600);}
+function updateHUD(){const sp=$('stageProg');if(sp)sp.style.width=clamp(stageT/100*100,0,100)+'%';$('score').textContent=score.toLocaleString();$('chain').textContent=chain;$('powerVal').textContent=mult+'x';$('bombs').textContent=bombs+'/'+maxBombs;$('lives').textContent='●'.repeat(Math.max(0,lives))||'—';$('gpFill').style.width=(chainTimer/1.6*100)+'%';if(bossActive){$('bossBarWrap').style.display='block';const core=enemies.find(e=>e.part==='core');if(core)$('bossFill').style.width=clamp(core.hp/core.maxHp*100,0,100)+'%';}else $('bossBarWrap').style.display='none';}
+function addScore(base){score+=base*mult;}

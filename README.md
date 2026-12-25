@@ -1,20 +1,25 @@
-# DODONPACHI-STORM
+# 潮断線 / TIDEBREAK — ステージ1
 
-怒首領蜂風のド派手縦シューティング。Three.js + WebAudio（音は全て合成音）で、ブラウザで遊べます。PC・スマホ対応、初心者向けに当たり判定は小さめ・弾速は控えめです。
+夜明けの海上発電都市を舞台とする縦シューティング。Three.js + WebAudio（音は全て合成音）で、ブラウザで遊べます。PC・スマホ対応。仕様は `STAGE1_PLAN.md`、進捗は `IMPLEMENTATION_PROGRESS.md` を参照。
 
 ## 遊び方
-- PC: **矢印 / WASD** で移動、**X / スペース** でボム、**P** で一時停止。射撃は自動です。
-- スマホ: **ドラッグ**で移動（指で自機を隠さない相対移動）、画面下の **BOMB** ボタンでボム。射撃は自動です。
-
-敵を撃って **CHAIN / GP** を伸ばし、弾をかすって **GRAZE** で得点UP。弾を撃って敵弾を消す（弾消し）や、蜂（BEE）アイテム、ボス「緋蜂 HIBACHI」の3パターン攻撃まで、1ステージ＋ボス戦です。
+- PC: **矢印 / WASD** で移動、**Shift** で集中射撃、**X / スペース** でボム（1押下1回）、**P** で一時停止、**M** でミュート。射撃は自動です。
+- スマホ: **ドラッグ**で移動（相対移動）、画面下の **FOCUS** / **BOMB** ボタンで集中・ボム。
+- 自機は初期3機、ボム初期2（最大3）。得点は撃破時に即加算し、チェーン10機ごとに倍率+1（上限×5）。グレイズは1弾1回50点、金の破片は自動回収で1個20点。記録はローカル（localStorage）のみ。
 
 ## ローカルで遊ぶ（Windows）
 - `start.bat` をダブルクリック（Node.js が必要）。ブラウザが自動で開きます。
 - またはターミナルで `npm start` / `node serve.mjs`（`node serve.mjs 3000` でポート指定、`--no-open` でブラウザ自動起動なし）。
 - `index.html` を直接ダブルクリックすると ES Module の読み込みがブラウザにブロックされるため、必ずローカルサーバー経由で開いてください。Three.js は CDN から読み込むためネット接続が必要です。
 
-## スプライト再生成（Blender）
-`tools/blender/build_stage1.py` が `assets/stage1/` に PNG と `manifest.json` を出力します（Blender 5.3.1 / EEVEE 正投影 / 透過 RGBA / 余白 8% 以上を自動チェック）。
+## 検証
+```powershell
+npm run check          # game.js の構文チェック
+node tests/verify.mjs 18091   # ヘッドレスE2E（自動開始→ステージ進行→ボス撃破）
+```
+
+## スプライト再生成（Blender 5.3.1）
+`tools/blender/build_stage1.py` が `assets/stage1/` に PNG と `manifest.json` を出力します（EEVEE 正投影 / 透過 RGBA / 余白 8% 以上を自動チェック）。
 
 ```powershell
 # 全スプライト再生成（manifest も全再生成）
@@ -34,8 +39,5 @@ GitHub Pages: https://mogiken.github.io/dodonpachi/
 
 ## 技術
 - `index.html` / `style.css` / `game.js`（Three.js CDN、importmap、ビルド不要）
-- 自機・敵・ボスは Blender 5.2 でレンダリングした PNG スプライト（`assets/`、`blender_sprites.py`）＋ Canvas フォールバック
-- 敵・弾・パーティクル・衝撃波リング・画面シェイク・バナー・ボス3パターン・パワーアップ・ボム・ハイスコア保存（localStorage）
-- 演出: キル/ピックアップ/グレイズ時のスコアポップアップ、弾・敵・ピックアップ・背景の脈動、ステージ進行バー、10秒/20秒のウェーブバナー、ボス接近警告、当たり判定リング表示
-- 演出: スコアポップアップ、弾・敵の脈動、エンジン炎、速度線、星の瞬き・星雲の回転、ステージ進行バー、ウェーブバナー、当たり判定リング表示
-- 演出: キル/ピックアップ/グレイズ時のスコアポップアップ、弾・敵・ピックアップ・背景の脈動、ステージ進行バー、10秒/20秒のウェーブバナー、ボス接近警告、当たり判定リング表示
+- 自機・敵・ボスは Blender 5.3.1 でレンダリングした PNG スプライト（`assets/stage1/`、`tools/blender/build_stage1.py`）＋ Canvas フォールバック
+- 固定更新60Hz、時系列イベント駆動の道中（0〜100秒）＋中ボス「渡架」＋ボス「潮壁」3段階、WebAudio 合成BGM/SE

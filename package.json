@@ -5,7 +5,7 @@
   "description": "Dodonpachi-style vertical shooter (Three.js + WebAudio)",
   "scripts": {
     "start": "node serve.mjs",
-    "check": "node -e \"require('fs').copyFileSync('game.js', require('os').tmpdir()+'/game_check.mjs'); require('child_process').execFileSync(process.execPath, ['--check', require('os').tmpdir()+'/game_check.mjs'], {stdio:'inherit'})\""
+    "check": "node --check game.js && node --check src/render.js && node --check src/audio.js && node --check src/score.js && node --check src/stage1.js && node --check src/enemies.js && node --check src/boss.js && node --check src/combat.js && node --check src/input.js && node --check src/run.js"
   },
   "devDependencies": {
     "fft-js": "^0.0.12",
