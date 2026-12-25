@@ -36,6 +36,10 @@ def prism(name, loc, root_chord, tip_chord, span, thick, material, side=1, sweep
     if side<0: o.scale.x=-1
     bpy.context.view_layer.objects.active=o; o.select_set(True)
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    bpy.ops.object.editmode_toggle()
+    try: bpy.ops.mesh.normals_make_consistent(inside=False)
+    except Exception: pass
+    bpy.ops.object.editmode_toggle()
     return _finish(o, material, 0.015)
 def hull(name, loc, rx, ry, rz, material):
     bpy.ops.mesh.primitive_uv_sphere_add(location=loc, segments=24, ring_count=12)
@@ -60,9 +64,9 @@ def setup_scene(scale=4, ortho=2.4):
     def light(name, loc, energy, color, type='POINT'):
         bpy.ops.object.light_add(type=type, location=loc)
         l=bpy.context.active_object; l.name=name; l.data.energy=energy; l.data.color=color
-    light("key", (-3,3,6), 400, (1.0,0.85,0.65))
-    light("rim", (3,-3,5), 150, (0.6,0.8,1.0))
-    light("fill", (0,0,8), 80, (1,1,1))
+    light("key", (-3,3,6), 700, (1.0,0.85,0.65))
+    light("rim", (3,-3,5), 250, (0.6,0.8,1.0))
+    light("fill", (0,0,8), 250, (1,1,1))
     return sc
 def render(name, display, scale=4):
     sc=bpy.context.scene
@@ -82,17 +86,20 @@ def render_variant(name, display, deg, scale=4):
     manifest[name]=r; return r
 def build_player():
     setup_scene(ortho=2.4)
-    white=mat("ivory",(0.91,0.94,0.93),0.35,0.15); dark=mat("dark",(0.08,0.1,0.12),0.3,0.4)
+    white=mat("ivory",(1.0,1.0,1.0),0.25,0.05); dark=mat("dark",(0.08,0.1,0.12),0.3,0.4)
     glass=mat("glass",(0.1,0.25,0.35),0.12,0.2,emissive=(0.2,0.6,0.8),e_strength=0.6)
     orange=mat("orange",(0.9,0.45,0.1),0.35,0.3,emissive=(1.0,0.45,0.1),e_strength=0.8)
     stripe=mat("stripe",(0.85,0.65,0.1),0.4,0.2)
     cone("nose",(0,0.55,0),0.16,0.7,white,rot=(math.radians(90),0,0))
     box("noseStripe",(0,0.55,0.13),(0.05,0.3,0.02),stripe)
     hull("body",(0,0,0),0.22,0.55,0.12,white)
-    box("spine",(0,0.1,0.14),(0.08,0.5,0.05),dark)
+    box("deck",(0,0.05,0.13),(0.16,0.5,0.03),white)
+    box("spine",(0,0.1,0.16),(0.06,0.5,0.03),dark)
     hull("cockpit",(0,0.25,0.12),0.12,0.22,0.06,glass)
     prism("wingL",(-0.45,-0.15,0),0.36,0.14,0.7,0.05,white,side=-1,sweep=0.15)
     prism("wingR",(0.45,-0.15,0),0.36,0.14,0.7,0.05,white,side=1,sweep=0.15)
+    box("wingTopL",(-0.45,-0.15,0.045),(0.32,0.13,0.015),white,rot=(0,0,math.radians(18)))
+    box("wingTopR",(0.45,-0.15,0.045),(0.32,0.13,0.015),white,rot=(0,0,math.radians(-18)))
     box("wingStripeL",(-0.45,-0.15,0.06),(0.3,0.04,0.02),stripe,rot=(0,0,math.radians(18)))
     box("wingStripeR",(0.45,-0.15,0.06),(0.3,0.04,0.02),stripe,rot=(0,0,math.radians(-18)))
     box("intakeL",(-0.28,0.05,0),(0.1,0.18,0.1),dark)
@@ -229,7 +236,7 @@ def build_boss():
     setup_scene(ortho=4.2)
     steel=mat("steel3",(0.07,0.09,0.11),0.55,0.3); rust=mat("rust5",(0.42,0.19,0.11),0.4,0.3)
     dark=mat("dark5",(0.1,0.1,0.1),0.3,0.4)
-    yellow=mat("yellowB",(0.55,0.42,0.08),0.45,0.2,emissive=(0.55,0.42,0.08),e_strength=0.35)
+    yellow=mat("yellowB",(0.42,0.31,0.05),0.45,0.2,emissive=(0.42,0.31,0.05),e_strength=0.25)
     hull("frame",(0,0,0),1.7,0.45,0.3,steel)
     hull("plateL",(-1.35,0,0.15),0.35,0.5,0.3,steel)
     hull("plateR",(1.35,0,0.15),0.35,0.5,0.3,steel)
