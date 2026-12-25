@@ -14,11 +14,20 @@
 - `index.html` を直接ダブルクリックすると ES Module の読み込みがブラウザにブロックされるため、必ずローカルサーバー経由で開いてください。Three.js は CDN から読み込むためネット接続が必要です。
 
 ## スプライト再生成（Blender）
-`blender_sprites.py` はスクリプトと同じフォルダーの `assets/` に PNG を出力します（OS 非依存）。
+`tools/blender/build_stage1.py` が `assets/stage1/` に PNG と `manifest.json` を出力します（Blender 5.3.1 / EEVEE 正投影 / 透過 RGBA / 余白 8% 以上を自動チェック）。
 
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python blender_sprites.py
+# 全スプライト再生成（manifest も全再生成）
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\blender\build_stage1.py
+# 対象だけ再生成（例: player と boss。他の manifest エントリは保持）
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\blender\build_stage1.py -- player boss
+# 確認用コンタクトシート（assets/stage1/contact_sheet.png）
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\blender\contact_sheet.py
 ```
+
+- 旧 `blender_sprites.py` は旧版として保持（`assets/*.png` 出力）。
+- `manifest.json` には表示寸法・レンダースケール・不透明領域・余白・アンカー（砲口/噴射口/判定中心、左上原点の正規化値）を記録。
+- Blender スキルの学習ロードマップは `docs/BLENDER_SKILLS_ROADMAP.md`。
 
 ## 公開URL
 GitHub Pages: https://mogiken.github.io/dodonpachi/

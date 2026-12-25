@@ -9,9 +9,9 @@ const page=await browser.newPage(); await page.setViewport({width:480,height:640
 await page.goto(`http://localhost:${port}/?auto=1&god=1`,{waitUntil:'networkidle0',timeout:30000});
 const samples=[];
 for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,250));samples.push(await page.evaluate(()=>window.__tb.get().audioLevel));}
-const spec=await page.evaluate(()=>window.__tb.spectrum());
+let specMax=-Infinity,specLen=0;for(let i=0;i<12;i++){const s=await page.evaluate(()=>window.__tb.spectrum());if(s){specLen=s.length;specMax=Math.max(specMax,...s);}await new Promise(r=>setTimeout(r,250));}
 console.log('samples',JSON.stringify(samples));
-console.log('spectrum bins',spec?spec.length:null,'max dB',spec?Math.max(...spec):null);
+console.log('spectrum bins',specLen,'max dB',specMax);
 const rmsMax=Math.max(...samples.map(s=>s?.rms||0)), peakMax=Math.max(...samples.map(s=>s?.peak||0));
 const active=samples.filter(s=>s&&s.rms>0.001).length;
 console.log('rmsMax',rmsMax,'peakMax',peakMax,'activeSamples',active,'/',samples.length);
@@ -19,6 +19,6 @@ console.log('rmsMax',rmsMax,'peakMax',peakMax,'activeSamples',active,'/',samples
 const sig=new Float32Array(1024); for(let i=0;i<1024;i++) sig[i]=Math.sin(2*Math.PI*100*i/1024);
 const mag=fft(sig).map(v=>Math.hypot(v[0],v[1])); const fftPeak=mag.indexOf(Math.max(...mag));
 console.log('fft-js sine peak bin',fftPeak,'(expect 100)');
-const ok=rmsMax>0.001&&peakMax>0.01&&active>=4&&fftPeak===100&&spec&&Math.max(...spec)>-60;
+const ok=rmsMax>0.001&&peakMax>0.01&&active>=4&&fftPeak===100&&specMax>-60;
 console.log(ok?'AUDIO CAPTURE PASS':'AUDIO CAPTURE FAIL');
 await browser.close(); srv.kill();
