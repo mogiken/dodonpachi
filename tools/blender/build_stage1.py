@@ -198,6 +198,11 @@ def build_turret():
     render("turret_recoil",90,4); manifest["turret_recoil"]={"file":"turret_recoil.png","display_w":90,"display_h":90,"render_scale":4,"barrel":"recoil","muzzle":[0.5,0.05],"hit":[0.5,0.5]}
     for o in bpy.context.scene.objects:
         if o.name in ('barrel','muzzle','barrelRing') or o.name.startswith('barrelSeg'): o.location-=Vector((0,0.08,0))
+    # opening glow: bright muzzle disc shown during the 0.55s warning
+    glow=mat("muzzleGlow",(1.0,0.5,0.1),0.3,0.1,emissive=(1.0,0.45,0.1),e_strength=1.6)
+    cyl("muzzleGlow",(0,-0.78,0.15),0.13,0.05,glow,rot=(math.radians(90),0,0))
+    render("turret_open",90,4); manifest["turret_open"]={"file":"turret_open.png","display_w":90,"display_h":90,"render_scale":4,"barrel":"open","muzzle":[0.5,0.05],"hit":[0.5,0.5]}
+    bpy.data.objects.remove(bpy.data.objects["muzzleGlow"],do_unlink=True)
 def build_interceptor():
     setup_scene(ortho=2.4)
     rust=mat("rust3",(0.42,0.19,0.11),0.4,0.3); dark=mat("dark4",(0.1,0.1,0.1),0.3,0.4)

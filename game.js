@@ -35,7 +35,7 @@ function blenderSprite(name,draw,scale){
   return m;
 }
 function preloadSprite(name){if(!cache[name])new THREE.TextureLoader().load('assets/stage1/'+name+'.png',t=>{cache[name]=spriteMat(t);},undefined,()=>{});}
-['player_-24','player_-12','player_12','player_24','small_-12','small_12','turret_aimL','turret_aimR','turret_recoil','interceptor_open'].forEach(preloadSprite);
+['player_-24','player_-12','player_12','player_24','small_-12','small_12','turret_aimL','turret_aimR','turret_recoil','turret_open','interceptor_open'].forEach(preloadSprite);
 let playerBank=0;
 function setPlayerBank(mx){const target=mx>0?24:(mx<0?-24:0);if(target===playerBank)return;playerBank=target;const child=player.mesh&&player.mesh.children[0];if(child&&cache['player'+(target?'_'+target:'')])child.material=cache['player'+(target?'_'+target:'')];}
 function setEnemyVariant(e,name){if(e.variant===name||!cache[name])return;e.variant=name;if(e.mesh)e.mesh.material=cache[name];}
@@ -182,7 +182,7 @@ function enemyUpdate(e,dt){
   }
   if(e.kind==='boss'&&e.part==='core'&&bossPhase===0&&bossPhaseT>0){/* entry handled by y */ }
   if(e.kind==='small'){const dx=(e.x-px)/Math.max(dt,0.001);setEnemyVariant(e,dx<-25?'small_-12':dx>25?'small_12':'small');}
-  else if(e.kind==='turret'&&e.entered){if(e.recoilT>0){e.recoilT-=dt;setEnemyVariant(e,'turret_recoil');}else setEnemyVariant(e,player.x<e.x?'turret_aimL':'turret_aimR');}
+  else if(e.kind==='turret'&&e.entered){if(e.recoilT>0){e.recoilT-=dt;setEnemyVariant(e,'turret_recoil');}else if(e.warned)setEnemyVariant(e,'turret_open');else setEnemyVariant(e,player.x<e.x?'turret_aimL':'turret_aimR');}
   else if(e.kind==='interceptor'){setEnemyVariant(e,e.y<180?'interceptor_open':'interceptor');}
 }
 function fire(){if(!player.alive)return;const y=player.y+14;

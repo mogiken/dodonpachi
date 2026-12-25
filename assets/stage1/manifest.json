@@ -58,26 +58,12 @@
       0.5
     ]
   },
-  "interceptor": {
-    "file": "interceptor.png",
+  "turret_open": {
+    "file": "turret_open.png",
     "display_w": 90,
     "display_h": 90,
     "render_scale": 4,
-    "muzzle": [
-      0.5,
-      0.05
-    ],
-    "hit": [
-      0.5,
-      0.5
-    ]
-  },
-  "interceptor_open": {
-    "file": "interceptor_open.png",
-    "display_w": 90,
-    "display_h": 90,
-    "render_scale": 4,
-    "wings": "open",
+    "barrel": "open",
     "muzzle": [
       0.5,
       0.05
