@@ -1,6 +1,6 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#020208;overflow:hidden;font-family:system-ui,"Hiragino Kaku Gothic ProN",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#101a3a,#020208 70%)}
-canvas{display:block;max-width:100vw;max-height:100vh;box-shadow:0 0 60px #4af}
+canvas{display:block;width:min(100vw,calc(100vh*0.75));height:auto;aspect-ratio:3/4;box-shadow:0 0 60px #4af}
 #hud,#gpWrap{opacity:0;transition:opacity .3s}
 body.playing #hud,body.playing #gpWrap{opacity:1}
 #hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:800;text-shadow:0 0 8px #0ff,0 2px 2px #000;z-index:5;font-size:clamp(10px,1.9vw,13px)}
@@ -41,8 +41,5 @@ body.playing #hud,body.playing #gpWrap{opacity:1}
 body.playing #stageProgWrap{opacity:1}
 #stageProgBar{width:150px;height:8px;border:1px solid #ffdf00;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden}
 #stageProg{height:100%;width:0;background:linear-gradient(90deg,#ffdf00,#ff8800,#f0f)}
-#stageProgWrap{position:fixed;top:72px;left:12px;display:flex;align-items:center;gap:6px;z-index:5;font-weight:800;font-size:11px;text-shadow:0 0 6px #ff8800;opacity:0;transition:opacity .3s}
-body.playing #stageProgWrap{opacity:1}
-#stageProgBar{width:150px;height:8px;border:1px solid #ff8800;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden}
-#stageProg{height:100%;width:0;background:linear-gradient(90deg,#ff8800,#ffdd33,#ff4466)}
+
 @media(pointer:coarse){#touch{display:flex}#pauseHint{display:none}}
