@@ -202,14 +202,16 @@ def build_interceptor():
 def build_midboss():
     setup_scene(ortho=3.4)
     steel=mat("steel2",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust4",(0.42,0.19,0.11),0.4,0.3)
-    yellow=mat("yellowM",(0.85,0.65,0.1),0.35,0.2,emissive=(0.85,0.65,0.1),e_strength=0.7)
+    yellow=mat("yellowM",(0.55,0.42,0.08),0.45,0.1,emissive=(0.55,0.42,0.08),e_strength=0.35)
     dark=mat("darkM",(0.1,0.1,0.1),0.35,0.4)
-    hull("beam",(0,0,0),1.3,0.18,0.2,steel)
-    hull("left",(-1.1,0,0.1),0.25,0.3,0.25,rust)
-    hull("right",(1.1,0,0.1),0.25,0.3,0.25,rust)
-    hull("center",(0,0,0.15),0.35,0.35,0.3,steel)
-    for i,dy in enumerate((-0.12,0.0,0.12)):
-        box(f"shutter{i}",(0,dy+0.35,0.1),(0.55,0.09,0.08),yellow,rot=(0,0,math.radians(4 if i%2 else -4)))
+    coreGlow=mat("coreGlow",(0.9,0.3,0.08),0.3,0.2,emissive=(1.0,0.35,0.1),e_strength=1.2)
+    hull("beam",(0,0,0),1.3,0.18,0.25,steel)
+    hull("left",(-1.1,0,0.05),0.28,0.28,0.12,rust)
+    hull("right",(1.1,0,0.05),0.28,0.28,0.12,rust)
+    hull("center",(0,0,0.12),0.38,0.38,0.22,steel)
+    # shutter slats on the nose side (below the core), muted yellow
+    for i,dy in enumerate((-0.08,0.0,0.08)):
+        box(f"shutter{i}",(0,dy-0.42,0.12),(0.3,0.06,0.04),yellow,rot=(0,0,math.radians(4 if i%2 else -4)))
     cyl("barrelL",(-1.1,-0.45,0.15),0.07,0.45,steel,rot=(math.radians(75),0,0))
     cyl("barrelR",(1.1,-0.45,0.15),0.07,0.45,steel,rot=(math.radians(75),0,0))
     prism("finL",(-0.6,0.25,0.05),0.24,0.08,0.6,0.05,rust,side=-1,sweep=0.1)
@@ -220,7 +222,8 @@ def build_midboss():
         box(f"pipeRivet{i}",(x,0.12,0.24),(0.05,0.05,0.03),dark)
     cyl("muzzleL",(-1.1,-0.68,0.15),0.09,0.12,steel,rot=(math.radians(75),0,0))
     cyl("muzzleR",(1.1,-0.68,0.15),0.09,0.12,steel,rot=(math.radians(75),0,0))
-    hull("coreRing",(0,0,0.28),0.42,0.42,0.06,yellow)
+    hull("coreRing",(0,0,0.35),0.28,0.28,0.05,dark)
+    hull("core",(0,0,0.37),0.17,0.17,0.06,coreGlow)
     manifest["midboss"]=render("midboss",300,3); manifest["midboss"].update({"hit":[0.5,0.5]})
 def build_boss():
     setup_scene(ortho=4.2)
