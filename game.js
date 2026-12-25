@@ -52,7 +52,7 @@ function bgmTick(){if(!AC)return;const scale=[110,130.8,164.8,196,220,261.6,329.
 function startBGM(){if(bgmTimer)clearInterval(bgmTimer);bgmStep=0;bgmTimer=setInterval(bgmTick,220);}
 function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
 // --- Game state ---
-let state='title',paused=false,stageT=0,time=0,score=0,chain=0,chainTimer=0,maxChain=0,mult=1,graze=0,kills=0,deaths=0,lives=3,bombs=2,maxBombs=3,shotT=0,shake=0,finishT=0,warningT=0,bossPhase=0,bossPhaseT=0,bossActive=false,midActive=false,midT=0,sectionStart=0,debugInv=false;
+let state='title',paused=false,stageT=0,time=0,score=0,chain=0,chainTimer=0,maxChain=0,mult=1,graze=0,kills=0,deaths=0,lives=3,bombs=2,maxBombs=3,shotT=0,shake=0,finishT=0,warningT=0,bossPhase=0,bossPhaseT=0,bossActive=false,midActive=false,midT=0,sectionStart=0,debugInv=false,warned=false,bombCd=0;
 const player={x:W/2,y:-40,alive:true,inv:0,respawn:0,focus:false,mesh:null,hitRing:null,hitCore:null};
 function makePlayer(){const g=new THREE.Group();g.add(blenderSprite('player',drawPlayer,48));g.position.copy(V(player.x,player.y));scene.add(g);player.mesh=g;
   const ring=makeSprite((gg,S)=>{gg.translate(S/2,S/2);gg.strokeStyle='#fff';gg.lineWidth=4;gg.beginPath();gg.arc(0,0,18,0,7);gg.stroke();gg.fillStyle='#fff';gg.beginPath();gg.arc(0,0,4,0,7);gg.fill();},100);ring.position.z=5;scene.add(ring);player.hitRing=ring;
@@ -88,7 +88,7 @@ formation(10.5,60,680,40,0,6,{dur:3.0,curve:60});
 for(let i=0;i<4;i++){const t=15+i*4,dir=i%2?1:-1;ev(t,()=>{for(let j=0;j<6;j++)spawnEnemy('small',dir>0?60:420,680,10,100,{path:{p0:{x:dir>0?60:420,y:680},p1:{x:dir>0?200:280,y:420},p2:{x:240,y:-40},dur:3.2}});});ev(t+2,()=>spawnEnemy('turret',dir>0?345:135,680,240,800,{fireInterval:1.6}));}
 ev(30,()=>spawnEnemy('small',240,680,30,100,{owner:'supply'}));
 // mid-boss 32-48
-ev(32,()=>{midActive=true;midT=0;banner('渡架','MID-BOSS');const c=spawnEnemy('midboss',240,520,1800,5000,{part:'core'});c.y=520;spawnEnemy('midboss',120,520,650,0,{part:'left'});spawnEnemy('midboss',360,520,650,0,{part:'right'});});
+ev(32,()=>{midActive=true;midT=0;banner('渡架','MID-BOSS');spawnEnemy('midboss',240,680,1800,5000,{part:'core'});spawnEnemy('midboss',120,680,650,0,{part:'left'});spawnEnemy('midboss',360,680,650,0,{part:'right'});});
 // 48-66 reservoir
 for(let i=0;i<3;i++){const t=48+i*6;ev(t,()=>{spawnEnemy('interceptor',60,680,140,300,{});spawnEnemy('interceptor',420,680,140,300,{});});ev(t+2,()=>formation(t+2,240,680,0,-30,7,{dur:3.0}));}
 // 66-86 flood
@@ -109,12 +109,12 @@ function killEnemy(e){if(e.dead)return;e.dead=true;kills++;chain++;maxChain=Math
   if(e.part==='core'&&bossActive){bossActive=false;finishSequence();}
   scene.remove(e.mesh);}
 function finishSequence(){state='finish';finishT=0;clearEntities();stopBGM();se('warn');}
-function startBoss(){state='boss';bossActive=true;bossPhase=0;bossPhaseT=0;banner('潮壁','TIDEWALL');se('warn');if(bgmTimer)clearInterval(bgmTimer);bgmTimer=setInterval(bgmTick,220);const core=spawnEnemy('boss',240,495,3200,20000,{part:'core'});spawnEnemy('boss',120,495,900,0,{part:'left'});spawnEnemy('boss',360,495,900,0,{part:'right'});}
+function startBoss(){if(bossActive||state==='boss')return;state='boss';bossActive=true;bossPhase=0;bossPhaseT=0;banner('潮壁','TIDEWALL');se('warn');if(bgmTimer)clearInterval(bgmTimer);bgmTimer=setInterval(bgmTick,220);spawnEnemy('boss',240,680,3200,20000,{part:'core'});spawnEnemy('boss',120,680,900,0,{part:'left'});spawnEnemy('boss',360,680,900,0,{part:'right'});}
 function doBomb(){if(!player.alive||bombs<=0||state!=='stage'&&state!=='boss')return;bombs--;se('bomb');shake=18;chain=0;chainTimer=0;mult=1;for(const b of [...ebullets]){scene.remove(b.mesh);}ebullets.length=0;for(const e of [...enemies])if(!e.dead){if(e.kind==='small')e.hp-=600;else if(e.part==='core')e.hp-=700;if(e.hp<=0)killEnemy(e);}player.inv=Math.max(player.inv,1.5);banner('BOMB');}
-function playerDie(){if(player.inv>0||!player.alive)return;player.alive=false;player.respawn=1.0;lives--;deaths++;chain=0;chainTimer=0;mult=1;burst(player.x,player.y,'#33ccff',30,220,0.7);se('bomb');shake=16;if(lives<0){state='gameover';saveHi();showResult(false);}else updateHUD();}
+function playerDie(){if(player.inv>0||!player.alive)return;player.alive=false;player.respawn=1.0;lives--;deaths++;chain=0;chainTimer=0;mult=1;burst(player.x,player.y,'#33ccff',30,220,0.7);se('bomb');shake=16;if(lives<=0){state='gameover';saveHi();showResult(false);}else updateHUD();}
 function saveHi(){try{const hi=+localStorage.getItem('tb_hi')||0;if(score>hi)localStorage.setItem('tb_hi',score);}catch(e){}}
 function showResult(clear){stopBGM();$('overlay').style.display='flex';$('overlay').querySelector('h1').innerHTML=clear?'STAGE CLEAR':'GAME OVER';$('overlay').querySelector('.tag').textContent=`スコア ${score.toLocaleString()} / 最大チェーン ${maxChain} / グレイズ ${graze} / 被弾 ${deaths}`;$('startBtn').textContent='もう一度プレイ';document.body.classList.remove('playing');state='result';}
-function resetGame(){clearEntities();timeline.forEach(e=>e.done=false);stageT=0;time=0;score=0;chain=0;chainTimer=0;maxChain=0;mult=1;graze=0;kills=0;deaths=0;lives=3;bombs=2;shotT=0;shake=0;bossActive=false;midActive=false;player.x=W/2;player.y=-40;player.alive=true;player.inv=0;player.focus=false;updateHUD();}
+function resetGame(){clearEntities();timeline.forEach(e=>e.done=false);stageT=0;time=0;score=0;chain=0;chainTimer=0;maxChain=0;mult=1;graze=0;kills=0;deaths=0;lives=3;bombs=2;shotT=0;shake=0;bossActive=false;midActive=false;warned=false;bombCd=0;paused=false;player.x=W/2;player.y=-40;player.alive=true;player.inv=0;player.focus=false;updateHUD();}
 function startGame(){try{audio();}catch(e){}resetGame();$('overlay').style.display='none';document.body.classList.add('playing');state='intro';startBGM();banner('01 防潮区','STAGE 1');}
 // input
 const keys={};let touchActive=false,touchStartX=0,touchStartY=0,touchBaseX=0,touchBaseY=0,curX=0,curY=0,bombHeld=false;
@@ -140,18 +140,18 @@ function enemyUpdate(e,dt){
   else if(e.kind==='turret'){if(e.y>640)e.y-=120*dt;else if(!e.entered){e.entered=true;e.attackT=0;}else{e.attackT+=dt;if(e.attackT>1.3&&e.attackT-e.lastFire>=e.fireInterval){e.lastFire=e.attackT;fan(e,90,3,18);se('warn');}}}
   else if(e.kind==='interceptor'){e.y-=60*dt;e.x+=Math.sin(time*2+e.phase)*30*dt;e.fireT-=dt;if(e.fireT<=0&&e.y<H-40&&e.y>40){e.fireT=1.5;aimed(e,105);}}
   else if(e.kind==='small'){e.y-=95*dt;e.x+=Math.sin(time*2+e.phase)*40*dt;if(e.shootAt!==null&&stageT>=e.shootAt&&e.y<H-40&&e.y>40&&Math.hypot(e.x-player.x,e.y-player.y)<80){e.shootAt=null;aimed(e,105);}if(e.y<-40)e.dead=true;}
-  else if(e.kind==='midboss'){e.y=520;e.attackT+=dt;if(e.part==='left'||e.part==='right'){if(e.attackT>2&&e.attackT-e.lastFire>=2){e.lastFire=e.attackT;fan(e,90,5,18);}}else if(e.part==='core'){if(e.attackT>3&&e.attackT-e.lastFire>=3){e.lastFire=e.attackT;aimed(e,105);aimed(e,105);aimed(e,105);}}}
-  else if(e.kind==='boss'){bossPhaseT+=dt;const core=enemies.find(x=>x.part==='core');
+  else if(e.kind==='midboss'){if(!e.entered){e.y-=120*dt;if(e.y<=520){e.y=520;e.entered=true;}e.mesh.position.copy(V(e.x,e.y));return;}e.attackT+=dt;if(e.part==='left'||e.part==='right'){if(e.attackT>2&&e.attackT-e.lastFire>=2){e.lastFire=e.attackT;fan(e,90,5,18);}}else if(e.part==='core'){if(e.attackT>3&&e.attackT-e.lastFire>=3){e.lastFire=e.attackT;aimed(e,105);aimed(e,105);aimed(e,105);}}}
+  else if(e.kind==='boss'){if(!e.entered){e.y-=120*dt;if(e.y<=495){e.y=495;e.entered=true;}e.mesh.position.copy(V(e.x,e.y));return;}if(e.part==='core')bossPhaseT+=dt;const core=enemies.find(x=>x.part==='core');
     if(bossPhase===0){e.y=495;if(e.part==='left'||e.part==='right'){if(bossPhaseT>1.4&&bossPhaseT-e.lastFire>=4){e.lastFire=bossPhaseT;fan(e,100,7,14);}}else if(e.part==='core'){if(bossPhaseT>3&&bossPhaseT-e.lastFire>=3){e.lastFire=bossPhaseT;aimed(e,105);}}}
     else if(bossPhase===1){if(e.part==='core'&&bossPhaseT-e.lastFire>=1.5){e.y=495;e.lastFire=bossPhaseT;const centers=[150,210,270,330,270,210];const c=centers[Math.floor(bossPhaseT/1.5)%centers.length];for(let x=30;x<=450;x+=30){if(Math.abs(x-c)<36)continue;spawnEBullet(x,495,0,-115,'needle',e);}}}
-    else if(bossPhase===2){if(e.part==='core'){e.y=495;e.x=240+Math.sin(bossPhaseT*Math.PI*2/6)*72;if(bossPhaseT>5&&bossPhaseT-e.lastFire>=5){e.lastFire=bossPhaseT;const off=[-6,0,6][Math.floor(bossPhaseT/5)%3];fan(e,100,9,13,Math.PI/2+off*Math.PI/180);}if(bossPhaseT>2.4&&bossPhaseT-(e.lastAim||0)>=2.4){e.lastAim=bossPhaseT;aimed(e,105);}}}
-    // phase timeout 30s
-    if(bossPhaseT>30){bossPhase++;bossPhaseT=0;ebullets.forEach(b=>scene.remove(b.mesh));ebullets.length=0;if(bossPhase>2){bossActive=false;finishSequence();}else banner('段階'+(bossPhase+1));}
+    else if(bossPhase===2){if(e.part==='core'){e.y=495;e.x=240+Math.sin(bossPhaseT*Math.PI*2/6)*72;if(bossPhaseT>5&&bossPhaseT-e.lastFire>=5){e.lastFire=bossPhaseT;const off=[-6,0,6][Math.floor(bossPhaseT/5)%3];fan(e,100,9,13,-Math.PI/2+off*Math.PI/180);}if(bossPhaseT>2.4&&bossPhaseT-(e.lastAim||0)>=2.4){e.lastAim=bossPhaseT;aimed(e,105);}}}
+    // phase timeout 30s (core only)
+    if(e.part==='core'&&bossPhaseT>30){bossPhase++;bossPhaseT=0;ebullets.forEach(b=>scene.remove(b.mesh));ebullets.length=0;if(bossPhase>2){bossActive=false;finishSequence();}else banner('段階'+(bossPhase+1));}
   }
   if(e.kind==='boss'&&e.part==='core'&&bossPhase===0&&bossPhaseT>0){/* entry handled by y */ }
 }
 function fire(){if(!player.alive)return;const y=player.y+14;
-  if(player.focus){const targets=enemies.filter(e=>!e.dead).sort((a,b)=>b.y-a.y);const t=targets[0];const dx=t?t.x-player.x:0,dy=t?t.y-y:850;const d=Math.hypot(dx,dy)||1;spawnBullet(player.x,y,dx/d*850,dy/d*850,21);}
+  if(player.focus){const targets=enemies.filter(e=>!e.dead).sort((a,b)=>a.y-b.y);const t=targets[0];const dx=t?t.x-player.x:0,dy=t?t.y-y:850;const d=Math.hypot(dx,dy)||1;spawnBullet(player.x,y,dx/d*850,dy/d*850,21);}
   else{spawnBullet(player.x,y,0,850,10);const a=12*Math.PI/180;spawnBullet(player.x,y,-Math.sin(a)*850,Math.cos(a)*850,10);spawnBullet(player.x,y,Math.sin(a)*850,Math.cos(a)*850,10);}
   se('shot');}
 let last=performance.now();
@@ -162,8 +162,8 @@ function loop(now){requestAnimationFrame(loop);const rawDt=Math.min(0.1,(now-las
     if((state==='stage'||state==='boss')&&!paused){
       stageT+=dt;
       for(const e of timeline)if(!e.done&&stageT>=e.t){e.done=true;e.fn();}
-      if(state==='stage'&&stageT>=96&&stageT<100){/* warning window */ if(stageT>=96&&!window._warned){window._warned=true;banner('警告','WARNING');se('warn');}}
-      if(state==='stage'&&stageT>=100){startBoss();}
+      if(state==='stage'&&stageT>=96&&stageT<100){if(!warned){warned=true;banner('警告','WARNING');se('warn');}}
+      if(state==='stage'&&stageT>=100&&!bossActive){startBoss();}
       // player movement
       const spd=player.focus?135:300;let mx=0,my=0;if(keys['arrowleft']||keys['a'])mx-=1;if(keys['arrowright']||keys['d'])mx+=1;if(keys['arrowup']||keys['w'])my+=1;if(keys['arrowdown']||keys['s'])my-=1;if(mx||my){const l=Math.hypot(mx,my);player.x+=mx/l*spd*dt;player.y+=my/l*spd*dt;}
       if(touchActive){const r=canvas.getBoundingClientRect();player.x=clamp(touchBaseX+(curX-touchStartX)/r.width*W,20,W-20);player.y=clamp(touchBaseY-(curY-touchStartY)/r.height*H,20,H-20);}
@@ -173,7 +173,7 @@ function loop(now){requestAnimationFrame(loop);const rawDt=Math.min(0.1,(now-las
       if(player.mesh){player.mesh.position.copy(V(player.x,player.y));player.mesh.visible=player.alive&&(player.inv<=0||Math.floor(time*12)%2===0);}
       if(player.hitRing){player.hitRing.visible=player.alive;player.hitRing.position.copy(V(player.x,player.y));player.hitCore.visible=player.alive;player.hitCore.position.copy(V(player.x,player.y));}
       if(player.alive){shotT-=dt;if(shotT<=0){shotT=player.focus?0.05:0.10;fire();}}
-      if(bombHeld)doBomb();
+      if(bombCd>0)bombCd-=dt;if(bombHeld&&bombCd<=0){bombCd=0.6;doBomb();}
       if(chainTimer>0){chainTimer-=dt;if(chainTimer<=0){chain=0;mult=1;}}
       // enemies
       for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.dead){scene.remove(e.mesh);enemies.splice(i,1);continue;}enemyUpdate(e,dt);if(e.dead){scene.remove(e.mesh);enemies.splice(i,1);continue;}e.mesh.position.copy(V(e.x,e.y));}
