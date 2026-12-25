@@ -46,8 +46,8 @@ def hull(name, loc, rx, ry, rz, material):
     o=bpy.context.active_object; o.name=name; o.scale=(rx,ry,rz)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return _finish(o, material, 0.02)
-def cyl(name, loc, radius, depth, material, rot=(0,0,0)):
-    bpy.ops.mesh.primitive_cylinder_add(location=loc, radius=radius, depth=depth, rotation=rot)
+def cyl(name, loc, radius, depth, material, rot=(0,0,0), verts=32):
+    bpy.ops.mesh.primitive_cylinder_add(location=loc, radius=radius, depth=depth, rotation=rot, vertices=verts)
     o=bpy.context.active_object; o.name=name; return _finish(o, material, 0.015)
 def setup_scene(scale=4, ortho=2.4):
     reset()
@@ -133,6 +133,8 @@ def build_small():
     prism("wingR",(0.35,0.1,0),0.24,0.08,0.7,0.04,rust,side=1,sweep=0.1)
     box("wingStripe", (0,0.1,0.06),(0.4,0.04,0.02),dark)
     box("notch", (0,0.15,0.06),(0.12,0.08,0.03),dark)
+    box("frameL",(-0.18,0.1,0.02),(0.04,0.3,0.03),dark,rot=(0,0,math.radians(15)))
+    box("frameR",(0.18,0.1,0.02),(0.04,0.3,0.03),dark,rot=(0,0,math.radians(-15)))
     box("cockpit", (0,-0.15,0.08),(0.1,0.18,0.04),glass)
     cyl("engine",(0,0.45,0),0.08,0.12,glow,rot=(math.radians(90),0,0))
     box("finL", (-0.35,0.25,0),(0.08,0.12,0.04),dark,rot=(0,0,math.radians(20)))
@@ -149,7 +151,8 @@ def build_turret():
     steel=mat("steel",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust2",(0.42,0.19,0.11),0.4,0.3)
     dark=mat("dark3",(0.1,0.1,0.1),0.35,0.4)
     warn=mat("warn",(0.9,0.1,0.1),0.3,0.1,emissive=(1.0,0.1,0.1),e_strength=1.2)
-    cyl("base",(0,0,0),0.5,0.25,steel)
+    cyl("base",(0,0,0),0.5,0.25,steel,verts=8)
+    cyl("quayShadow",(0,0,-0.18),0.62,0.04,dark,verts=24)
     cyl("turret",(0,0.1,0.15),0.3,0.3,rust)
     box("barrel",(0,-0.45,0.15),(0.1,0.5,0.1),dark)
     cyl("muzzle",(0,-0.72,0.15),0.09,0.12,dark,rot=(math.radians(90),0,0))
@@ -205,6 +208,11 @@ def build_interceptor():
     box("finL",(-0.3,0.35,0),(0.08,0.14,0.04),dark,rot=(0,0,math.radians(18)))
     box("finR",(0.3,0.35,0),(0.08,0.14,0.04),dark,rot=(0,0,math.radians(-18)))
     cyl("engineRing",(0,0.5,0),0.11,0.05,dark,rot=(math.radians(90),0,0))
+    # below-hull twin guns (underside, visible from front as paired muzzles)
+    cyl("gunUnderL",(-0.12,-0.55,-0.08),0.035,0.22,dark,rot=(math.radians(90),0,0))
+    cyl("gunUnderR",(0.12,-0.55,-0.08),0.035,0.22,dark,rot=(math.radians(90),0,0))
+    box("frameL",(-0.2,0,0.02),(0.04,0.35,0.03),dark,rot=(0,0,math.radians(12)))
+    box("frameR",(0.2,0,0.02),(0.04,0.35,0.03),dark,rot=(0,0,math.radians(-12)))
     manifest["interceptor"]=render("interceptor",90,4); manifest["interceptor"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_midboss():
     setup_scene(ortho=3.4)
