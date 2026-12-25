@@ -71,6 +71,15 @@ def render(name, display, scale=4):
     bpy.ops.render.render(write_still=True)
     return {"file":name+".png","display_w":display,"display_h":display,"render_scale":scale}
 manifest={}
+def rotate_all(deg):
+    from mathutils import Matrix
+    m=Matrix.Rotation(math.radians(deg),4,'Z')
+    for o in bpy.context.scene.objects:
+        if o.type=='MESH': o.matrix_world=m @ o.matrix_world
+def render_variant(name, display, deg, scale=4):
+    rotate_all(deg)
+    r=render(name, display, scale); rotate_all(-deg)
+    manifest[name]=r; return r
 def build_player():
     setup_scene(ortho=2.4)
     white=mat("ivory",(0.91,0.94,0.93),0.35,0.15); dark=mat("dark",(0.08,0.1,0.12),0.3,0.4)
@@ -104,6 +113,8 @@ def build_player():
     cyl("glowL",(-0.12,-0.62,0),0.05,0.06,orange,rot=(math.radians(90),0,0))
     cyl("glowR",(0.12,-0.62,0),0.05,0.06,orange,rot=(math.radians(90),0,0))
     manifest["player"]=render("player",90,4); manifest["player"].update({"muzzle":[0.5,0.95],"nozzle":[0.5,0.05],"hit":[0.5,0.5]})
+    for a in (-24,-12,12,24):
+        render_variant(f"player_{a}",90,a); manifest[f"player_{a}"].update({"bank":a,"muzzle":[0.5,0.95],"nozzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_small():
     setup_scene(ortho=2.4)
     rust=mat("rust",(0.42,0.19,0.11),0.45,0.25); dark=mat("dark2",(0.1,0.1,0.1),0.35,0.4)
@@ -124,6 +135,8 @@ def build_small():
     box("gun",(0,-0.75,0.05),(0.03,0.2,0.03),dark)
     cyl("glow",(0,0.52,0),0.04,0.06,glow,rot=(math.radians(90),0,0))
     manifest["small"]=render("small",64,4); manifest["small"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
+    for a in (-12,12):
+        render_variant(f"small_{a}",64,a); manifest[f"small_{a}"].update({"tilt":a,"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_turret():
     setup_scene(ortho=2.6)
     steel=mat("steel",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust2",(0.42,0.19,0.11),0.4,0.3)
@@ -143,6 +156,16 @@ def build_turret():
     box("rivetL",(-0.35,0.2,0.18),(0.04,0.04,0.03),dark)
     box("rivetR",(0.35,0.2,0.18),(0.04,0.04,0.03),dark)
     manifest["turret"]=render("turret",90,4); manifest["turret"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
+    # barrel states: rotate barrel/muzzle/ring around Z (aim left/right)
+    for a,tag in ((-30,'aimL'),(30,'aimR')):
+        from mathutils import Matrix
+        m=Matrix.Rotation(math.radians(a),4,'Z')
+        for o in bpy.context.scene.objects:
+            if o.name in ('barrel','muzzle','barrelRing'): o.matrix_world=m @ o.matrix_world
+        render(f"turret_{tag}",90,4); manifest[f"turret_{tag}"]={"file":f"turret_{tag}.png","display_w":90,"display_h":90,"render_scale":4,"barrel":tag,"muzzle":[0.5,0.05],"hit":[0.5,0.5]}
+        m2=Matrix.Rotation(math.radians(-a),4,'Z')
+        for o in bpy.context.scene.objects:
+            if o.name in ('barrel','muzzle','barrelRing'): o.matrix_world=m2 @ o.matrix_world
 def build_interceptor():
     setup_scene(ortho=2.4)
     rust=mat("rust3",(0.42,0.19,0.11),0.4,0.3); dark=mat("dark4",(0.1,0.1,0.1),0.3,0.4)
