@@ -313,6 +313,47 @@ def build_boss():
     cyl("dmgSparkL",(-0.85,-0.55,0.32),0.1,0.06,spark,rot=(math.radians(75),0,0))
     cyl("dmgSparkR",(0.85,-0.55,0.32),0.1,0.06,spark,rot=(math.radians(75),0,0))
     manifest["boss_damaged"]=render("boss_damaged",336,3); manifest["boss_damaged"].update({"hit":[0.5,0.5]})
+def build_quay(side=1):
+    setup_scene(ortho=3.0)
+    quay=mat("quay",(0.22,0.29,0.34),0.55,0.2); dark=mat("qdark",(0.08,0.1,0.12),0.6,0.3)
+    rust=mat("qrust",(0.64,0.31,0.21),0.6,0.2); yellow=mat("qyellow",(0.42,0.31,0.05),0.5,0.1,emissive=(0.42,0.31,0.05),e_strength=0.25)
+    box("quayBase",(0,0,0),(1.2,1.5,0.08),quay)
+    for i in range(4):
+        box(f"quayPanel{i}",(side*0.55,-1.1+i*0.72,0.06),(0.28,0.3,0.04),dark)
+        box(f"quayStripe{i}",(side*0.55,-1.1+i*0.72,0.09),(0.28,0.06,0.02),yellow)
+    box("quayEdge",(side*0.95,0,0.05),(0.12,1.5,0.04),rust)
+    cyl("quayBollard",(side*0.6,0.9,0.12),0.09,0.12,dark,rot=(math.radians(90),0,0))
+    name="quayL" if side<0 else "quayR"
+    manifest[name]=render(name,140,2); manifest[name].update({"hit":[0.5,0.5]})
+def build_pipe():
+    setup_scene(ortho=3.0)
+    pipe=mat("pipe",(0.22,0.29,0.34),0.45,0.4); dark=mat("pdark",(0.08,0.1,0.12),0.6,0.3)
+    rust=mat("prust",(0.64,0.31,0.21),0.6,0.2)
+    cyl("pipeMain",(0,0,0.1),0.28,2.6,pipe,rot=(math.radians(90),0,0))
+    for i in range(4):
+        cyl(f"pipeRing{i}",(0,-1.0+i*0.66,0.12),0.32,0.08,dark,rot=(math.radians(90),0,0))
+    box("pipeFlange",(0,1.35,0.1),(0.5,0.12,0.3),rust)
+    box("pipeFlange2",(0,-1.35,0.1),(0.5,0.12,0.3),rust)
+    manifest["pipe"]=render("pipe",140,2); manifest["pipe"].update({"hit":[0.5,0.5]})
+def build_pier():
+    setup_scene(ortho=3.0)
+    pier=mat("pier",(0.22,0.29,0.34),0.55,0.2); dark=mat("pierdark",(0.08,0.1,0.12),0.6,0.3)
+    box("pierBase",(0,0,0),(0.45,1.5,0.1),pier)
+    box("pierTop",(0,1.35,0.06),(0.7,0.18,0.12),dark)
+    box("pierBottom",(0,-1.35,0.06),(0.7,0.18,0.12),dark)
+    for i in range(3):
+        box(f"pierRivet{i}",(0.3,-0.8+i*0.8,0.08),(0.08,0.08,0.04),dark)
+    manifest["pier"]=render("pier",140,2); manifest["pier"].update({"hit":[0.5,0.5]})
+def build_shutter():
+    setup_scene(ortho=3.0)
+    steel=mat("shutter",(0.22,0.29,0.34),0.45,0.4); dark=mat("shdark",(0.08,0.1,0.12),0.6,0.3)
+    yellow=mat("shyellow",(0.42,0.31,0.05),0.5,0.1,emissive=(0.42,0.31,0.05),e_strength=0.25)
+    box("shutterBase",(0,0,0),(1.1,1.5,0.08),steel)
+    slat=mat("slat",(0.35,0.42,0.48),0.45,0.4)
+    for i in range(3):
+        box(f"shutterSlat{i}",(-0.6+i*0.6,0,0.08),(0.42,1.3,0.05),slat,rot=(0,0,math.radians(4 if i%2 else -4)))
+    box("shutterMark",(0,0.9,0.09),(0.5,0.12,0.02),yellow)
+    manifest["shutter"]=render("shutter",140,2); manifest["shutter"].update({"hit":[0.5,0.5]})
 def build_sea():
     setup_scene(ortho=5.0); sea=mat("sea",(0.06,0.15,0.2),0.6)
     box("sea",(0,0,0),(2.4,1.6,0.05),sea)
@@ -320,7 +361,7 @@ def build_sea():
 if __name__=="__main__":
     import sys
     targets=sys.argv[sys.argv.index("--"):] if "--" in sys.argv else []
-    funcs={"player":build_player,"small":build_small,"turret":build_turret,"interceptor":build_interceptor,"midboss":build_midboss,"boss":build_boss,"sea":build_sea}
+    funcs={"player":build_player,"small":build_small,"turret":build_turret,"interceptor":build_interceptor,"midboss":build_midboss,"boss":build_boss,"sea":build_sea,"quayL":lambda:build_quay(-1),"quayR":lambda:build_quay(1),"pipe":build_pipe,"pier":build_pier,"shutter":build_shutter}
     for k,f in funcs.items():
         if not targets or k in targets: f()
     with open(os.path.join(OUT,"manifest.json"),"w",encoding="utf-8") as fh: json.dump(manifest,fh,indent=2)

@@ -1,19 +1,9 @@
 {
-  "boss": {
-    "file": "boss.png",
-    "display_w": 336,
-    "display_h": 336,
-    "render_scale": 3,
-    "hit": [
-      0.5,
-      0.5
-    ]
-  },
-  "boss_damaged": {
-    "file": "boss_damaged.png",
-    "display_w": 336,
-    "display_h": 336,
-    "render_scale": 3,
+  "shutter": {
+    "file": "shutter.png",
+    "display_w": 140,
+    "display_h": 140,
+    "render_scale": 2,
     "hit": [
       0.5,
       0.5

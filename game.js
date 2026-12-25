@@ -42,12 +42,15 @@ function setEnemyVariant(e,name){if(e.variant===name||!cache[name])return;e.vari
 // background sea: scrolling dark plane + shore strips
 const seaTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#102532';g.fillRect(0,0,128,128);g.fillStyle='#1a3a4a';for(let i=0;i<20;i++)g.fillRect(Math.random()*128,Math.random()*128,20,2);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);return t;})();
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:seaTex}));sea.position.z=-3;scene.add(sea);
-const shoreL=new THREE.Mesh(new THREE.PlaneGeometry(70,H),new THREE.MeshBasicMaterial({color:0x384956}));shoreL.position.set(-W/2+35,0,-2);scene.add(shoreL);
-const shoreR=shoreL.clone();shoreR.position.x=W/2-35;scene.add(shoreR);
+function quayPlane(name,x){const m=new THREE.Mesh(new THREE.PlaneGeometry(70,H),new THREE.MeshBasicMaterial({color:0x384956}));m.position.set(x,0,-2);scene.add(m);new THREE.TextureLoader().load('assets/stage1/'+name+'.png',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);m.material=new THREE.MeshBasicMaterial({map:t});m.userData.tex=t;},undefined,()=>{});return m;}
+const shoreL=quayPlane('quayL',-W/2+35), shoreR=quayPlane('quayR',W/2-35);
+const bgSpeed=()=>state==='boss'?32:(stageT<32?32:(stageT<66?65:95));
 // --- Audio: procedural Web Audio, throttled SE, BGM scheduler ---
-let AC=null,master,bgmGain,seGain,muted=false,vol=0.7;
+let AC=null,master,bgmGain,seGain,analyser=null,muted=false,vol=0.7;
 try{muted=localStorage.getItem('tb_mute')==='1';vol=parseFloat(localStorage.getItem('tb_vol')||'0.7');}catch(e){}
-function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:vol;master.connect(AC.destination);bgmGain=AC.createGain();bgmGain.gain.value=0.5;bgmGain.connect(master);seGain=AC.createGain();seGain.gain.value=0.8;seGain.connect(master);}if(AC.state==='suspended')AC.resume();return AC;}
+function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:vol;analyser=AC.createAnalyser();analyser.fftSize=2048;analyser.connect(AC.destination);master.connect(analyser);bgmGain=AC.createGain();bgmGain.gain.value=0.5;bgmGain.connect(master);seGain=AC.createGain();seGain.gain.value=0.8;seGain.connect(master);}if(AC.state==='suspended')AC.resume();return AC;}
+function audioLevel(){if(!analyser)return null;const d=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(d);let sum=0,peak=0;for(const v of d){sum+=v*v;peak=Math.max(peak,Math.abs(v));}return{rms:Math.sqrt(sum/d.length),peak};}
+function audioSpectrum(){if(!analyser)return null;const d=new Float32Array(analyser.fftSize/2);analyser.getFloatFrequencyData(d);return Array.from(d);}
 let lastHit=0,seCount=0,seWindow=0,lastShot=0;
 const audioLog=[];
 function tone(freq,dur,type='sine',v=0.12,slide=0,dest){audioLog.push({freq:Math.round(freq),dur,type,t:Math.round(performance.now())});if(audioLog.length>200)audioLog.shift();try{const ac=audio(),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),ac.currentTime+dur);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);o.connect(g);g.connect(dest||seGain);o.start();o.stop(ac.currentTime+dur);}catch(e){}}
@@ -156,7 +159,7 @@ try{const hi=+localStorage.getItem('tb_hi')||0;if(hi)$('hiScore').textContent='è
 if(new URLSearchParams(location.search).has('auto'))setTimeout(()=>{if(state==='title')startGame();},300);
 if(new URLSearchParams(location.search).has('god'))debugInv=true;
 // Debug hook for automated end-to-end verification (no effect in normal play)
-window.__tb={get:()=>({state,stageT,score,lives,bossActive,midActive,audioState:AC?AC.state:'none',bgmRunning:!!bgmTimer,bgmStep,bgmDensity,bgmGain:bgmGain?bgmGain.gain.value:null,playerBank,muted,vol,audioLog:audioLog.slice(-30),spriteCache:Object.keys(cache),enemies:enemies.map(e=>({kind:e.kind,part:e.part,variant:e.variant||null,hp:e.hp,maxHp:e.maxHp,x:Math.round(e.x),y:Math.round(e.y)})),ebullets:ebullets.length,bullets:bullets.length}),god:()=>{debugInv=true;},skipToBoss:()=>{stageT=99.5;timeline.forEach(e=>{if(e.t<100)e.done=true;});},hurtBoss:(n=1000)=>{for(const e of enemies)if(e.part==='core')e.hp-=n;},start:()=>startGame(),duck:()=>duckBGM()};
+window.__tb={get:()=>({state,stageT,score,lives,bossActive,midActive,audioState:AC?AC.state:'none',bgmRunning:!!bgmTimer,bgmStep,bgmDensity,bgmGain:bgmGain?bgmGain.gain.value:null,audioLevel:audioLevel(),playerBank,muted,vol,audioLog:audioLog.slice(-30),spriteCache:Object.keys(cache),enemies:enemies.map(e=>({kind:e.kind,part:e.part,variant:e.variant||null,hp:e.hp,maxHp:e.maxHp,x:Math.round(e.x),y:Math.round(e.y)})),ebullets:ebullets.length,bullets:bullets.length}),god:()=>{debugInv=true;},skipToBoss:()=>{stageT=99.5;timeline.forEach(e=>{if(e.t<100)e.done=true;});},hurtBoss:(n=1000)=>{for(const e of enemies)if(e.part==='core')e.hp-=n;},start:()=>startGame(),duck:()=>duckBGM(),spectrum:()=>audioSpectrum()};
 // enemy firing helpers
 function aimed(e,spd,type='orb'){const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;spawnEBullet(e.x,e.y-10,dx/d*spd,dy/d*spd,type,e);}
 function fan(e,spd,count,spreadDeg,baseAngle=null){const base=baseAngle??Math.atan2(player.y-e.y,player.x-e.x);for(let i=0;i<count;i++){const a=base+(i-(count-1)/2)*spreadDeg*Math.PI/180;spawnEBullet(e.x,e.y-10,Math.cos(a)*spd,Math.sin(a)*spd,'orb',e);}}
@@ -194,7 +197,7 @@ let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rawDt=Math.min(0.1,(now-last)/1000);last=now;
   // fixed timestep 60Hz, max 5 catch-up steps
   let steps=Math.min(5,Math.floor(rawDt*60));if(steps<1)steps=1;const dt=1/60;
-  for(let s=0;s<steps;s++){time+=dt;seaTex.offset.y+=dt*0.5;if(state==='intro'){player.y+=300*dt;if(player.y>=90){player.y=90;state='stage';}if(player.mesh)player.mesh.position.copy(V(player.x,player.y));}
+  for(let s=0;s<steps;s++){time+=dt;seaTex.offset.y+=dt*bgSpeed()/H*3;for(const s of [shoreL,shoreR])if(s.userData.tex)s.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(state==='intro'){player.y+=300*dt;if(player.y>=90){player.y=90;state='stage';}if(player.mesh)player.mesh.position.copy(V(player.x,player.y));}
     if((state==='stage'||state==='boss')&&!paused){
       stageT+=dt;
       for(const e of timeline)if(!e.done&&stageT>=e.t){e.done=true;e.fn();}

@@ -8,6 +8,7 @@
     "check": "node -e \"require('fs').copyFileSync('game.js', require('os').tmpdir()+'/game_check.mjs'); require('child_process').execFileSync(process.execPath, ['--check', require('os').tmpdir()+'/game_check.mjs'], {stdio:'inherit'})\""
   },
   "devDependencies": {
+    "fft-js": "^0.0.12",
     "puppeteer-core": "^26.3.0"
   }
 }
