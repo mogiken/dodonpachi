@@ -44,9 +44,9 @@ def setup_scene(scale=4, ortho=2.4):
     def light(name, loc, energy, color, type='POINT'):
         bpy.ops.object.light_add(type=type, location=loc)
         l=bpy.context.active_object; l.name=name; l.data.energy=energy; l.data.color=color
-    light("key", (-3,3,6), 700, (1.0,0.85,0.65))
-    light("rim", (3,-3,5), 300, (0.6,0.8,1.0))
-    light("fill", (0,0,8), 150, (1,1,1))
+    light("key", (-3,3,6), 400, (1.0,0.85,0.65))
+    light("rim", (3,-3,5), 150, (0.6,0.8,1.0))
+    light("fill", (0,0,8), 80, (1,1,1))
     return sc
 def render(name, display, scale=4):
     sc=bpy.context.scene
@@ -80,6 +80,13 @@ def build_player():
     box("tipR",(0.78,-0.15,0.02),(0.08,0.12,0.04),orange)
     box("panelL",(-0.22,0.05,0.13),(0.05,0.35,0.02),dark)
     box("panelR",(0.22,0.05,0.13),(0.05,0.35,0.02),dark)
+    box("canopyFrame",(0,0.25,0.16),(0.14,0.24,0.03),dark)
+    box("gunL",(-0.08,0.75,0.05),(0.03,0.25,0.03),dark)
+    box("gunR",(0.08,0.75,0.05),(0.03,0.25,0.03),dark)
+    box("wingLineL",(-0.45,-0.15,0.07),(0.28,0.02,0.01),dark,rot=(0,0,math.radians(18)))
+    box("wingLineR",(0.45,-0.15,0.07),(0.28,0.02,0.01),dark,rot=(0,0,math.radians(-18)))
+    cyl("glowL",(-0.12,-0.62,0),0.05,0.06,orange,rot=(math.radians(90),0,0))
+    cyl("glowR",(0.12,-0.62,0),0.05,0.06,orange,rot=(math.radians(90),0,0))
     manifest["player"]=render("player",90,4); manifest["player"].update({"muzzle":[0.5,0.95],"nozzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_small():
     setup_scene(ortho=2.4)
@@ -95,6 +102,10 @@ def build_small():
     cyl("engine",(0,0.45,0),0.08,0.12,glow,rot=(math.radians(90),0,0))
     box("finL", (-0.35,0.25,0),(0.08,0.12,0.04),dark,rot=(0,0,math.radians(20)))
     box("finR", (0.35,0.25,0),(0.08,0.12,0.04),dark,rot=(0,0,math.radians(-20)))
+    box("panelL",(-0.15,0,0.06),(0.04,0.3,0.02),dark)
+    box("panelR",(0.15,0,0.06),(0.04,0.3,0.02),dark)
+    box("gun",(0,-0.75,0.05),(0.03,0.2,0.03),dark)
+    cyl("glow",(0,0.52,0),0.04,0.06,glow,rot=(math.radians(90),0,0))
     manifest["small"]=render("small",64,4); manifest["small"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_turret():
     setup_scene(ortho=2.6)
@@ -110,6 +121,10 @@ def build_turret():
     box("shieldR",(0.45,0,0.1),(0.12,0.35,0.12),steel)
     box("panel",(0,0.25,0.18),(0.2,0.1,0.04),rust)
     box("warnLight",(0,0.25,0.22),(0.06,0.06,0.04),warn)
+    box("panelL",(-0.25,0.15,0.2),(0.08,0.2,0.03),rust)
+    box("panelR",(0.25,0.15,0.2),(0.08,0.2,0.03),rust)
+    box("rivetL",(-0.35,0.2,0.18),(0.04,0.04,0.03),dark)
+    box("rivetR",(0.35,0.2,0.18),(0.04,0.04,0.03),dark)
     manifest["turret"]=render("turret",90,4); manifest["turret"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_interceptor():
     setup_scene(ortho=2.4)
@@ -144,7 +159,7 @@ def build_midboss():
     manifest["midboss"]=render("midboss",300,3); manifest["midboss"].update({"hit":[0.5,0.5]})
 def build_boss():
     setup_scene(ortho=4.2)
-    steel=mat("steel3",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust5",(0.42,0.19,0.11),0.4,0.3)
+    steel=mat("steel3",(0.07,0.09,0.11),0.55,0.3); rust=mat("rust5",(0.42,0.19,0.11),0.4,0.3)
     dark=mat("dark5",(0.1,0.1,0.1),0.3,0.4)
     yellow=mat("yellowB",(0.85,0.65,0.1),0.35,0.2,emissive=(0.85,0.65,0.1),e_strength=0.9)
     box("frame",(0,0,0),(1.7,0.45,0.3),steel)
@@ -163,7 +178,7 @@ def build_boss():
     box("core",(0,0,0.25),(0.45,0.45,0.3),dark)
     box("shutter",(0,0.35,0.1),(0.6,0.15,0.1),yellow)
     box("coreRing",(0,0,0.32),(0.55,0.55,0.06),yellow)
-    box("corePanel",(0,0,0.42),(0.3,0.3,0.04),steel)
+    box("corePanel",(0,0,0.42),(0.3,0.3,0.04),dark)
     box("ventL",(-1.6,0.3,0.1),(0.2,0.12,0.08),dark)
     box("ventR",(1.6,0.3,0.1),(0.2,0.12,0.08),dark)
     manifest["boss"]=render("boss",336,3); manifest["boss"].update({"hit":[0.5,0.5]})

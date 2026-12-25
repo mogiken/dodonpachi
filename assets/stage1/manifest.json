@@ -1,9 +1,89 @@
 {
+  "player": {
+    "file": "player.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "muzzle": [
+      0.5,
+      0.95
+    ],
+    "nozzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "small": {
+    "file": "small.png",
+    "display_w": 64,
+    "display_h": 64,
+    "render_scale": 4,
+    "muzzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "turret": {
+    "file": "turret.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "muzzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "interceptor": {
+    "file": "interceptor.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "muzzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "midboss": {
+    "file": "midboss.png",
+    "display_w": 300,
+    "display_h": 300,
+    "render_scale": 3,
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
   "boss": {
     "file": "boss.png",
     "display_w": 336,
     "display_h": 336,
     "render_scale": 3,
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "sea": {
+    "file": "sea.png",
+    "display_w": 480,
+    "display_h": 480,
+    "render_scale": 1,
     "hit": [
       0.5,
       0.5
