@@ -38,6 +38,7 @@ function preloadSprite(name){if(!cache[name])new THREE.TextureLoader().load('ass
 ['player_-24','player_-12','player_12','player_24','small_-12','small_12','turret_aimL','turret_aimR'].forEach(preloadSprite);
 let playerBank=0;
 function setPlayerBank(mx){const target=mx>0?24:(mx<0?-24:0);if(target===playerBank)return;playerBank=target;const child=player.mesh&&player.mesh.children[0];if(child&&cache['player'+(target?'_'+target:'')])child.material=cache['player'+(target?'_'+target:'')];}
+function setEnemyVariant(e,name){if(e.variant===name||!cache[name])return;e.variant=name;if(e.mesh)e.mesh.material=cache[name];}
 // background sea: scrolling dark plane + shore strips
 const seaTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#102532';g.fillRect(0,0,128,128);g.fillStyle='#1a3a4a';for(let i=0;i<20;i++)g.fillRect(Math.random()*128,Math.random()*128,20,2);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);return t;})();
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:seaTex}));sea.position.z=-3;scene.add(sea);
@@ -154,11 +155,12 @@ try{const hi=+localStorage.getItem('tb_hi')||0;if(hi)$('hiScore').textContent='è
 if(new URLSearchParams(location.search).has('auto'))setTimeout(()=>{if(state==='title')startGame();},300);
 if(new URLSearchParams(location.search).has('god'))debugInv=true;
 // Debug hook for automated end-to-end verification (no effect in normal play)
-window.__tb={get:()=>({state,stageT,score,lives,bossActive,midActive,audioState:AC?AC.state:'none',bgmRunning:!!bgmTimer,bgmStep,bgmDensity,playerBank,muted,vol,audioLog:audioLog.slice(-30),spriteCache:Object.keys(cache),enemies:enemies.map(e=>({kind:e.kind,part:e.part,hp:e.hp,maxHp:e.maxHp,x:Math.round(e.x),y:Math.round(e.y)})),ebullets:ebullets.length,bullets:bullets.length}),god:()=>{debugInv=true;},skipToBoss:()=>{stageT=99.5;timeline.forEach(e=>{if(e.t<100)e.done=true;});},hurtBoss:(n=1000)=>{for(const e of enemies)if(e.part==='core')e.hp-=n;},start:()=>startGame()};
+window.__tb={get:()=>({state,stageT,score,lives,bossActive,midActive,audioState:AC?AC.state:'none',bgmRunning:!!bgmTimer,bgmStep,bgmDensity,playerBank,muted,vol,audioLog:audioLog.slice(-30),spriteCache:Object.keys(cache),enemies:enemies.map(e=>({kind:e.kind,part:e.part,variant:e.variant||null,hp:e.hp,maxHp:e.maxHp,x:Math.round(e.x),y:Math.round(e.y)})),ebullets:ebullets.length,bullets:bullets.length}),god:()=>{debugInv=true;},skipToBoss:()=>{stageT=99.5;timeline.forEach(e=>{if(e.t<100)e.done=true;});},hurtBoss:(n=1000)=>{for(const e of enemies)if(e.part==='core')e.hp-=n;},start:()=>startGame()};
 // enemy firing helpers
 function aimed(e,spd,type='orb'){const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;spawnEBullet(e.x,e.y-10,dx/d*spd,dy/d*spd,type,e);}
 function fan(e,spd,count,spreadDeg,baseAngle=null){const base=baseAngle??Math.atan2(player.y-e.y,player.x-e.x);for(let i=0;i<count;i++){const a=base+(i-(count-1)/2)*spreadDeg*Math.PI/180;spawnEBullet(e.x,e.y-10,Math.cos(a)*spd,Math.sin(a)*spd,'orb',e);}}
 function enemyUpdate(e,dt){
+  const px=e.x;
   if(e.path){e.pathT+=dt/e.path.dur;const t=clamp(e.pathT,0,1);const p=bezier(e.path.p0,e.path.p1,e.path.p2,t);e.x=p.x;e.y=p.y;if(t>=1)e.dead=true;}
   else if(e.kind==='turret'){if(e.y>640)e.y-=120*dt;else if(!e.entered){e.entered=true;e.attackT=0;}else{e.attackT+=dt;if(e.attackT>1.3&&!e.warned){e.warned=true;e.warnT=e.attackT;se('warn');}else if(e.warned&&e.attackT-e.warnT>=0.55&&e.attackT-e.lastFire>=e.fireInterval){e.lastFire=e.attackT;e.warned=false;fan(e,90,3,18);}}}
   else if(e.kind==='interceptor'){e.y-=60*dt;e.x+=Math.sin(time*2+e.phase)*30*dt;e.fireT-=dt;if(e.fireT<=0&&e.y<H-40&&e.y>40){e.fireT=1.5;aimed(e,105);}}
@@ -179,6 +181,8 @@ function enemyUpdate(e,dt){
     if(e.part==='core'&&bossPhaseT>30){if(bossPhase<2)advanceBossPhase();else{bossActive=false;breakthrough=true;finishSequence();}}
   }
   if(e.kind==='boss'&&e.part==='core'&&bossPhase===0&&bossPhaseT>0){/* entry handled by y */ }
+  if(e.kind==='small'){const dx=(e.x-px)/Math.max(dt,0.001);setEnemyVariant(e,dx<-25?'small_-12':dx>25?'small_12':'small');}
+  else if(e.kind==='turret'&&e.entered){setEnemyVariant(e,player.x<e.x?'turret_aimL':'turret_aimR');}
 }
 function fire(){if(!player.alive)return;const y=player.y+14;
   if(player.focus){const targets=enemies.filter(e=>!e.dead&&e.y>player.y).sort((a,b)=>a.y-b.y);const t=targets[0];const dx=t?t.x-player.x:0,dy=t?t.y-y:850;const d=Math.hypot(dx,dy)||1;spawnBullet(player.x,y,dx/d*850,dy/d*850,21);}
