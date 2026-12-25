@@ -1,137 +1,176 @@
 import bpy, math, os, json
-# TIDEBREAK Stage1 sprites - EEVEE orthographic, +Z camera, player nose +Y, enemies -Y
+# TIDEBREAK Stage1 sprites - EEVEE orthographic, square renders (game sprites are square-scaled).
+# +Z camera, player nose +Y, enemies nose -Y. Wing tips kept inside ortho frame with margin.
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets", "stage1")
 os.makedirs(OUT, exist_ok=True)
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-def mat(name, color, rough=0.45):
+def mat(name, color, rough=0.45, metallic=0.0, emissive=None, e_strength=0.0):
     m=bpy.data.materials.new(name); m.use_nodes=True
-    bs=m.node_tree.nodes["Principled BSDF"]; bs.inputs["Base Color"].default_value=(*color,1); bs.inputs["Roughness"].default_value=rough
+    bs=m.node_tree.nodes["Principled BSDF"]; bs.inputs["Base Color"].default_value=(*color,1)
+    bs.inputs["Roughness"].default_value=rough; bs.inputs["Metallic"].default_value=metallic
+    if emissive is not None:
+        bs.inputs["Emission Color"].default_value=(*emissive,1); bs.inputs["Emission Strength"].default_value=e_strength
     return m
-def box(name, loc, scale, material, rot=(0,0,0)):
-    bpy.ops.mesh.primitive_cube_add(location=loc, rotation=rot)
-    o=bpy.context.active_object; o.name=name; o.scale=scale; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+def _finish(o, material, bevel=0.02):
     if material: o.data.materials.append(material)
+    if bevel>0:
+        mod=o.modifiers.new("bev","BEVEL"); mod.width=bevel; mod.segments=2
+        bpy.context.view_layer.update(); bpy.ops.object.modifier_apply(modifier=mod.name)
     return o
+def box(name, loc, scale, material, rot=(0,0,0), bevel=0.02):
+    bpy.ops.mesh.primitive_cube_add(location=loc, rotation=rot)
+    o=bpy.context.active_object; o.name=name; o.scale=scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return _finish(o, material, bevel)
 def cone(name, loc, radius, depth, material, rot=(0,0,0)):
     bpy.ops.mesh.primitive_cone_add(location=loc, radius1=radius, radius2=0.0, depth=depth, rotation=rot)
-    o=bpy.context.active_object; o.name=name
-    if material: o.data.materials.append(material)
-    return o
+    o=bpy.context.active_object; o.name=name; return _finish(o, material, 0.015)
 def cyl(name, loc, radius, depth, material, rot=(0,0,0)):
     bpy.ops.mesh.primitive_cylinder_add(location=loc, radius=radius, depth=depth, rotation=rot)
-    o=bpy.context.active_object; o.name=name
-    if material: o.data.materials.append(material)
-    return o
-def setup_scene(scale=4, ortho=2.2):
+    o=bpy.context.active_object; o.name=name; return _finish(o, material, 0.015)
+def setup_scene(scale=4, ortho=2.4):
     reset()
     sc=bpy.context.scene
     sc.render.engine='BLENDER_EEVEE'
     sc.render.resolution_percentage=100
     sc.render.film_transparent=True
     sc.render.image_settings.file_format='PNG'
-    # orthographic camera looking -Z from +Z
+    try: sc.eevee.use_soft_shadows=True
+    except Exception: pass
     bpy.ops.object.camera_add(location=(0,0,10))
     cam=bpy.context.active_object; cam.data.type='ORTHO'; cam.data.ortho_scale=ortho
     sc.camera=cam
-    # lights: warm key upper-left, cool rim lower-right, fill front
-    def light(name, loc, energy, color):
-        bpy.ops.object.light_add(type='POINT', location=loc)
+    def light(name, loc, energy, color, type='POINT'):
+        bpy.ops.object.light_add(type=type, location=loc)
         l=bpy.context.active_object; l.name=name; l.data.energy=energy; l.data.color=color
-    light("key", (-3,3,6), 1200, (1.0,0.85,0.65))
-    light("rim", (3,-3,5), 500, (0.6,0.8,1.0))
-    light("fill", (0,0,8), 300, (1,1,1))
+    light("key", (-3,3,6), 700, (1.0,0.85,0.65))
+    light("rim", (3,-3,5), 300, (0.6,0.8,1.0))
+    light("fill", (0,0,8), 150, (1,1,1))
     return sc
-def render(name, display_w, display_h, scale=4):
+def render(name, display, scale=4):
     sc=bpy.context.scene
-    sc.render.resolution_x=int(display_w*scale); sc.render.resolution_y=int(display_h*scale)
+    sc.render.resolution_x=int(display*scale); sc.render.resolution_y=int(display*scale)
     sc.render.filepath=os.path.join(OUT, name+".png")
     bpy.ops.render.render(write_still=True)
-    return {"file":name+".png","display_w":display_w,"display_h":display_h,"render_scale":scale}
+    return {"file":name+".png","display_w":display,"display_h":display,"render_scale":scale}
 manifest={}
 def build_player():
-    setup_scene(); white=mat("ivory",(0.91,0.94,0.93),0.4); dark=mat("dark",(0.08,0.1,0.12),0.3); glass=mat("glass",(0.1,0.25,0.35),0.15); orange=mat("orange",(0.9,0.45,0.1),0.35)
+    setup_scene(ortho=2.4)
+    white=mat("ivory",(0.91,0.94,0.93),0.35,0.15); dark=mat("dark",(0.08,0.1,0.12),0.3,0.4)
+    glass=mat("glass",(0.1,0.25,0.35),0.12,0.2,emissive=(0.2,0.6,0.8),e_strength=0.6)
+    orange=mat("orange",(0.9,0.45,0.1),0.35,0.3,emissive=(1.0,0.45,0.1),e_strength=0.8)
+    stripe=mat("stripe",(0.85,0.65,0.1),0.4,0.2)
     cone("nose",(0,0.55,0),0.16,0.7,white,rot=(math.radians(90),0,0))
+    box("noseStripe",(0,0.55,0.13),(0.05,0.3,0.02),stripe)
     box("body",(0,0,0),(0.22,0.55,0.12),white)
     box("spine",(0,0.1,0.14),(0.08,0.5,0.05),dark)
     box("cockpit",(0,0.25,0.12),(0.12,0.22,0.06),glass)
     box("wingL",(-0.45,-0.15,0),(0.35,0.18,0.05),white,rot=(0,0,math.radians(18)))
     box("wingR",(0.45,-0.15,0),(0.35,0.18,0.05),white,rot=(0,0,math.radians(-18)))
+    box("wingStripeL",(-0.45,-0.15,0.06),(0.3,0.04,0.02),stripe,rot=(0,0,math.radians(18)))
+    box("wingStripeR",(0.45,-0.15,0.06),(0.3,0.04,0.02),stripe,rot=(0,0,math.radians(-18)))
     box("intakeL",(-0.28,0.05,0),(0.1,0.18,0.1),dark)
     box("intakeR",(0.28,0.05,0),(0.1,0.18,0.1),dark)
-    box("nozzleL",(-0.12,-0.55,0),(0.08,0.1,0.08),orange)
-    box("nozzleR",(0.12,-0.55,0),(0.08,0.1,0.08),orange)
+    cyl("engineL",(-0.12,-0.55,0),0.09,0.12,orange,rot=(math.radians(90),0,0))
+    cyl("engineR",(0.12,-0.55,0),0.09,0.12,orange,rot=(math.radians(90),0,0))
     box("tailL",(-0.18,-0.45,0.05),(0.06,0.22,0.04),dark,rot=(0,0,math.radians(12)))
     box("tailR",(0.18,-0.45,0.05),(0.06,0.22,0.04),dark,rot=(0,0,math.radians(-12)))
     box("tipL",(-0.78,-0.15,0.02),(0.08,0.12,0.04),orange)
     box("tipR",(0.78,-0.15,0.02),(0.08,0.12,0.04),orange)
     box("panelL",(-0.22,0.05,0.13),(0.05,0.35,0.02),dark)
     box("panelR",(0.22,0.05,0.13),(0.05,0.35,0.02),dark)
-    manifest["player"]=render("player",48,48,4); manifest["player"].update({"muzzle":[0.5,0.95],"nozzle":[0.5,0.05],"hit":[0.5,0.5]})
+    manifest["player"]=render("player",90,4); manifest["player"].update({"muzzle":[0.5,0.95],"nozzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_small():
-    setup_scene(); rust=mat("rust",(0.64,0.31,0.21),0.5); dark=mat("dark2",(0.1,0.1,0.1),0.4)
+    setup_scene(ortho=2.4)
+    rust=mat("rust",(0.42,0.19,0.11),0.45,0.25); dark=mat("dark2",(0.1,0.1,0.1),0.35,0.4)
+    glass=mat("glassS",(0.1,0.25,0.35),0.12,0.2,emissive=(0.2,0.6,0.8),e_strength=0.5)
+    glow=mat("glowS",(0.9,0.45,0.1),0.35,0.3,emissive=(1.0,0.45,0.1),e_strength=0.8)
     cone("nose",(0,-0.45,0),0.14,0.6,rust,rot=(math.radians(-90),0,0))
     box("body",(0,0,0),(0.18,0.4,0.1),rust)
     box("wing", (0,0.1,0),(0.45,0.12,0.04),rust)
+    box("wingStripe", (0,0.1,0.06),(0.4,0.04,0.02),dark)
     box("notch", (0,0.15,0.06),(0.12,0.08,0.03),dark)
-    box("cockpit", (0,-0.15,0.08),(0.1,0.18,0.04),mat("glassS",(0.1,0.25,0.35),0.15))
+    box("cockpit", (0,-0.15,0.08),(0.1,0.18,0.04),glass)
+    cyl("engine",(0,0.45,0),0.08,0.12,glow,rot=(math.radians(90),0,0))
     box("finL", (-0.35,0.25,0),(0.08,0.12,0.04),dark,rot=(0,0,math.radians(20)))
     box("finR", (0.35,0.25,0),(0.08,0.12,0.04),dark,rot=(0,0,math.radians(-20)))
-    manifest["small"]=render("small",32,32,4); manifest["small"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
+    manifest["small"]=render("small",64,4); manifest["small"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_turret():
-    setup_scene(); steel=mat("steel",(0.23,0.28,0.33),0.35); rust=mat("rust2",(0.64,0.31,0.21),0.45); dark=mat("dark3",(0.1,0.1,0.1),0.4)
-    cyl("base",(0,0,0),0.5,0.25,steel,rot=(0,0,0))
+    setup_scene(ortho=2.6)
+    steel=mat("steel",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust2",(0.42,0.19,0.11),0.4,0.3)
+    dark=mat("dark3",(0.1,0.1,0.1),0.35,0.4)
+    warn=mat("warn",(0.9,0.1,0.1),0.3,0.1,emissive=(1.0,0.1,0.1),e_strength=1.2)
+    cyl("base",(0,0,0),0.5,0.25,steel)
     cyl("turret",(0,0.1,0.15),0.3,0.3,rust)
     box("barrel",(0,-0.45,0.15),(0.1,0.5,0.1),dark)
+    cyl("muzzle",(0,-0.72,0.15),0.09,0.12,dark,rot=(math.radians(90),0,0))
+    box("barrelRing",(0,-0.35,0.15),(0.13,0.06,0.13),steel)
     box("shieldL",(-0.45,0,0.1),(0.12,0.35,0.12),steel)
     box("shieldR",(0.45,0,0.1),(0.12,0.35,0.12),steel)
-    cyl("muzzle",(0,-0.72,0.15),0.09,0.12,dark)
     box("panel",(0,0.25,0.18),(0.2,0.1,0.04),rust)
-    manifest["turret"]=render("turret",64,64,4); manifest["turret"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
+    box("warnLight",(0,0.25,0.22),(0.06,0.06,0.04),warn)
+    manifest["turret"]=render("turret",90,4); manifest["turret"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_interceptor():
-    setup_scene(); rust=mat("rust3",(0.64,0.31,0.21),0.45); dark=mat("dark4",(0.1,0.1,0.1),0.35)
+    setup_scene(ortho=2.4)
+    rust=mat("rust3",(0.42,0.19,0.11),0.4,0.3); dark=mat("dark4",(0.1,0.1,0.1),0.3,0.4)
+    glow=mat("glowI",(0.9,0.45,0.1),0.35,0.3,emissive=(1.0,0.45,0.1),e_strength=0.8)
     cone("nose",(0,-0.5,0),0.15,0.6,rust,rot=(math.radians(-90),0,0))
     box("body",(0,0,0),(0.2,0.5,0.12),rust)
     box("wingL",(-0.45,0,0),(0.35,0.15,0.05),rust,rot=(0,0,math.radians(20)))
     box("wingR",(0.45,0,0),(0.35,0.15,0.05),rust,rot=(0,0,math.radians(-20)))
+    box("wingStripeL",(-0.45,0,0.06),(0.3,0.04,0.02),dark,rot=(0,0,math.radians(20)))
+    box("wingStripeR",(0.45,0,0.06),(0.3,0.04,0.02),dark,rot=(0,0,math.radians(-20)))
     box("cavity",(0,0,0.08),(0.12,0.3,0.04),dark)
+    cyl("engine",(0,0.5,0),0.09,0.12,glow,rot=(math.radians(90),0,0))
     box("tipL",(-0.78,0,0.02),(0.08,0.12,0.04),dark)
     box("tipR",(0.78,0,0.02),(0.08,0.12,0.04),dark)
     box("tailL",(-0.2,-0.45,0.05),(0.06,0.2,0.04),dark,rot=(0,0,math.radians(-12)))
     box("tailR",(0.2,-0.45,0.05),(0.06,0.2,0.04),dark,rot=(0,0,math.radians(12)))
-    manifest["interceptor"]=render("interceptor",52,52,4); manifest["interceptor"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
+    manifest["interceptor"]=render("interceptor",90,4); manifest["interceptor"].update({"muzzle":[0.5,0.05],"hit":[0.5,0.5]})
 def build_midboss():
-    setup_scene(ortho=3.0); steel=mat("steel2",(0.23,0.28,0.33),0.4); rust=mat("rust4",(0.64,0.31,0.21),0.45)
+    setup_scene(ortho=3.4)
+    steel=mat("steel2",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust4",(0.42,0.19,0.11),0.4,0.3)
+    yellow=mat("yellowM",(0.85,0.65,0.1),0.35,0.2,emissive=(0.85,0.65,0.1),e_strength=0.7)
     box("beam",(0,0,0),(1.3,0.18,0.2),steel)
     box("left",(-1.1,0,0.1),(0.25,0.3,0.25),rust)
     box("right",(1.1,0,0.1),(0.25,0.3,0.25),rust)
     box("center",(0,0,0.15),(0.35,0.35,0.3),steel)
+    box("shutter",(0,0.35,0.1),(0.6,0.15,0.1),yellow)
     box("barrelL",(-1.1,-0.45,0.15),(0.08,0.4,0.08),steel)
     box("barrelR",(1.1,-0.45,0.15),(0.08,0.4,0.08),steel)
     box("finL",(-0.6,0.25,0.05),(0.3,0.12,0.05),rust)
     box("finR",(0.6,0.25,0.05),(0.3,0.12,0.05),rust)
-    manifest["midboss"]=render("midboss",260,80,2); manifest["midboss"].update({"hit":[0.5,0.5]})
+    manifest["midboss"]=render("midboss",300,3); manifest["midboss"].update({"hit":[0.5,0.5]})
 def build_boss():
-    setup_scene(ortho=3.8); steel=mat("steel3",(0.23,0.28,0.33),0.4); rust=mat("rust5",(0.64,0.31,0.21),0.45); dark=mat("dark5",(0.1,0.1,0.1),0.35)
-    box("frame",(0,0,0),(1.7,0.25,0.2),steel)
-    box("plateL",(-1.35,0,0.1),(0.35,0.5,0.25),rust)
-    box("plateR",(1.35,0,0.1),(0.35,0.5,0.25),rust)
+    setup_scene(ortho=4.2)
+    steel=mat("steel3",(0.14,0.17,0.21),0.3,0.6); rust=mat("rust5",(0.42,0.19,0.11),0.4,0.3)
+    dark=mat("dark5",(0.1,0.1,0.1),0.3,0.4)
+    yellow=mat("yellowB",(0.85,0.65,0.1),0.35,0.2,emissive=(0.85,0.65,0.1),e_strength=0.9)
+    box("frame",(0,0,0),(1.7,0.45,0.3),steel)
+    box("plateL",(-1.35,0,0.15),(0.35,0.5,0.3),steel)
+    box("plateR",(1.35,0,0.15),(0.35,0.5,0.3),steel)
+    box("plateRustL",(-1.35,-0.2,0.32),(0.3,0.15,0.05),rust)
+    box("plateRustR",(1.35,-0.2,0.32),(0.3,0.15,0.05),rust)
+    box("plateStripeL",(-1.35,0,0.24),(0.3,0.06,0.02),dark)
+    box("plateStripeR",(1.35,0,0.24),(0.3,0.06,0.02),dark)
     box("turretL",(-0.85,0,0.2),(0.3,0.35,0.25),rust)
     box("turretR",(0.85,0,0.2),(0.3,0.35,0.25),rust)
     box("barrelL",(-0.85,-0.5,0.2),(0.08,0.45,0.08),dark)
     box("barrelR",(0.85,-0.5,0.2),(0.08,0.45,0.08),dark)
-    box("core",(0,0,0.25),(0.45,0.45,0.3),steel)
-    box("shutter",(0,0.35,0.1),(0.6,0.15,0.1),mat("yellow",(0.85,0.65,0.1),0.4))
-    box("coreRing",(0,0,0.32),(0.55,0.55,0.06),mat("yellow2",(0.85,0.65,0.1),0.4))
+    cyl("muzzleL",(-0.85,-0.72,0.2),0.09,0.12,dark,rot=(math.radians(90),0,0))
+    cyl("muzzleR",(0.85,-0.72,0.2),0.09,0.12,dark,rot=(math.radians(90),0,0))
+    box("core",(0,0,0.25),(0.45,0.45,0.3),dark)
+    box("shutter",(0,0.35,0.1),(0.6,0.15,0.1),yellow)
+    box("coreRing",(0,0,0.32),(0.55,0.55,0.06),yellow)
+    box("corePanel",(0,0,0.42),(0.3,0.3,0.04),steel)
     box("ventL",(-1.6,0.3,0.1),(0.2,0.12,0.08),dark)
     box("ventR",(1.6,0.3,0.1),(0.2,0.12,0.08),dark)
-    cyl("muzzleL",(-0.85,-0.72,0.2),0.09,0.12,dark)
-    cyl("muzzleR",(0.85,-0.72,0.2),0.09,0.12,dark)
-    manifest["boss"]=render("boss",336,120,2); manifest["boss"].update({"hit":[0.5,0.5]})
+    manifest["boss"]=render("boss",336,3); manifest["boss"].update({"hit":[0.5,0.5]})
 def build_sea():
     setup_scene(ortho=5.0); sea=mat("sea",(0.06,0.15,0.2),0.6)
     box("sea",(0,0,0),(2.4,1.6,0.05),sea)
-    manifest["sea"]=render("sea",480,640,1); manifest["sea"].update({"hit":[0.5,0.5]})
+    manifest["sea"]=render("sea",480,1); manifest["sea"].update({"hit":[0.5,0.5]})
 if __name__=="__main__":
     import sys
     targets=sys.argv[sys.argv.index("--"):] if "--" in sys.argv else []
