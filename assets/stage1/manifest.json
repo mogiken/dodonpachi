@@ -1,4 +1,98 @@
 {
+  "player": {
+    "file": "player.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "muzzle": [
+      0.5,
+      0.95
+    ],
+    "nozzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "player_-24": {
+    "file": "player_-24.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "bank": -24,
+    "muzzle": [
+      0.5,
+      0.95
+    ],
+    "nozzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "player_-12": {
+    "file": "player_-12.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "bank": -12,
+    "muzzle": [
+      0.5,
+      0.95
+    ],
+    "nozzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "player_12": {
+    "file": "player_12.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "bank": 12,
+    "muzzle": [
+      0.5,
+      0.95
+    ],
+    "nozzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
+  "player_24": {
+    "file": "player_24.png",
+    "display_w": 90,
+    "display_h": 90,
+    "render_scale": 4,
+    "bank": 24,
+    "muzzle": [
+      0.5,
+      0.95
+    ],
+    "nozzle": [
+      0.5,
+      0.05
+    ],
+    "hit": [
+      0.5,
+      0.5
+    ]
+  },
   "small": {
     "file": "small.png",
     "display_w": 64,
@@ -78,20 +172,6 @@
     "display_h": 90,
     "render_scale": 4,
     "barrel": "aimR",
-    "muzzle": [
-      0.5,
-      0.05
-    ],
-    "hit": [
-      0.5,
-      0.5
-    ]
-  },
-  "interceptor": {
-    "file": "interceptor.png",
-    "display_w": 90,
-    "display_h": 90,
-    "render_scale": 4,
     "muzzle": [
       0.5,
       0.05
