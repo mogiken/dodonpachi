@@ -1,73 +1,19 @@
 {
-  "turret": {
-    "file": "turret.png",
-    "display_w": 90,
-    "display_h": 90,
-    "render_scale": 4,
-    "muzzle": [
-      0.5,
-      0.05
-    ],
+  "boss": {
+    "file": "boss.png",
+    "display_w": 336,
+    "display_h": 336,
+    "render_scale": 3,
     "hit": [
       0.5,
       0.5
     ]
   },
-  "turret_aimL": {
-    "file": "turret_aimL.png",
-    "display_w": 90,
-    "display_h": 90,
-    "render_scale": 4,
-    "barrel": "aimL",
-    "muzzle": [
-      0.5,
-      0.05
-    ],
-    "hit": [
-      0.5,
-      0.5
-    ]
-  },
-  "turret_aimR": {
-    "file": "turret_aimR.png",
-    "display_w": 90,
-    "display_h": 90,
-    "render_scale": 4,
-    "barrel": "aimR",
-    "muzzle": [
-      0.5,
-      0.05
-    ],
-    "hit": [
-      0.5,
-      0.5
-    ]
-  },
-  "turret_recoil": {
-    "file": "turret_recoil.png",
-    "display_w": 90,
-    "display_h": 90,
-    "render_scale": 4,
-    "barrel": "recoil",
-    "muzzle": [
-      0.5,
-      0.05
-    ],
-    "hit": [
-      0.5,
-      0.5
-    ]
-  },
-  "turret_open": {
-    "file": "turret_open.png",
-    "display_w": 90,
-    "display_h": 90,
-    "render_scale": 4,
-    "barrel": "open",
-    "muzzle": [
-      0.5,
-      0.05
-    ],
+  "boss_damaged": {
+    "file": "boss_damaged.png",
+    "display_w": 336,
+    "display_h": 336,
+    "render_scale": 3,
     "hit": [
       0.5,
       0.5

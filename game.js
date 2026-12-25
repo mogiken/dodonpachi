@@ -35,7 +35,7 @@ function blenderSprite(name,draw,scale){
   return m;
 }
 function preloadSprite(name){if(!cache[name])new THREE.TextureLoader().load('assets/stage1/'+name+'.png',t=>{cache[name]=spriteMat(t);},undefined,()=>{});}
-['player_-24','player_-12','player_12','player_24','small_-12','small_12','turret_aimL','turret_aimR','turret_recoil','turret_open','interceptor_open'].forEach(preloadSprite);
+['player_-24','player_-12','player_12','player_24','small_-12','small_12','turret_aimL','turret_aimR','turret_recoil','turret_open','interceptor_open','boss_damaged'].forEach(preloadSprite);
 let playerBank=0;
 function setPlayerBank(mx){const target=mx>0?24:(mx<0?-24:0);if(target===playerBank)return;playerBank=target;const child=player.mesh&&player.mesh.children[0];if(child&&cache['player'+(target?'_'+target:'')])child.material=cache['player'+(target?'_'+target:'')];}
 function setEnemyVariant(e,name){if(e.variant===name||!cache[name])return;e.variant=name;if(e.mesh)e.mesh.material=cache[name];}
@@ -73,6 +73,7 @@ function makePlayer(){const g=new THREE.Group();g.add(blenderSprite('player',dra
 makePlayer();
 const bullets=[],ebullets=[],enemies=[],particles=[],pickups=[];
 function clearEntities(){for(const a of [bullets,ebullets,enemies,particles,pickups])for(const e of a){if(e.mesh)scene.remove(e.mesh);}bullets.length=ebullets.length=enemies.length=particles.length=pickups.length=0;}
+function wingDebris(x,y){for(const s of [-1,1]){const m=makeSprite((g,S)=>{g.translate(S/2,S/2);g.fillStyle='#a34e35';g.beginPath();g.moveTo(0,14);g.lineTo(s*22,-10);g.lineTo(s*6,-14);g.lineTo(0,0);g.closePath();g.fill();},28);m.position.copy(V(x+s*10,y));m.position.z=3;scene.add(m);particles.push({mesh:m,x:x+s*10,y,dx:s*110,dy:40,life:0.6,max:0.6});}}
 function burst(x,y,color,n=10,spd=140,life=0.4){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=spd*(0.3+Math.random()*0.7);const m=makeSprite((g,S)=>{g.translate(S/2,S/2);g.fillStyle=color;g.beginPath();g.arc(0,0,6,0,7);g.fill();},14);m.position.copy(V(x,y));m.position.z=3;scene.add(m);particles.push({mesh:m,x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:life*(0.5+Math.random()*0.5),max:life});}}
 function spawnBullet(x,y,dx,dy,dmg){const m=makeSprite(drawBullet,18);m.position.copy(V(x,y));m.position.z=2;scene.add(m);bullets.push({mesh:m,x,y,dx,dy,dmg});}
 function spawnEBullet(x,y,dx,dy,type='orb',owner=null){const m=makeSprite(type==='needle'?drawNeedle:drawOrb,type==='needle'?20:16);m.position.copy(V(x,y));m.position.z=1;scene.add(m);ebullets.push({mesh:m,x,y,dx,dy,type,hitR:type==='needle'?3:4,grazed:false,owner});}
@@ -116,13 +117,13 @@ function scoreSectionReset(){chain=0;chainTimer=0;mult=1;}
 function banner(t,en=''){const b=$('banner');b.textContent=t;b.dataset.en=en;b.style.opacity=1;clearTimeout(b._t);b._t=setTimeout(()=>b.style.opacity=0,1600);}
 function updateHUD(){const sp=$('stageProg');if(sp)sp.style.width=clamp(stageT/100*100,0,100)+'%';$('score').textContent=score.toLocaleString();$('chain').textContent=chain;$('powerVal').textContent=mult+'x';$('bombs').textContent=bombs+'/'+maxBombs;$('lives').textContent='●'.repeat(Math.max(0,lives))||'—';$('gpFill').style.width=(chainTimer/1.6*100)+'%';if(bossActive){$('bossBarWrap').style.display='block';const core=enemies.find(e=>e.part==='core');if(core)$('bossFill').style.width=clamp(core.hp/core.maxHp*100,0,100)+'%';}else $('bossBarWrap').style.display='none';}
 function addScore(base){score+=base*mult;}
-function advanceBossPhase(){const prev=bossPhase;bossPhase++;bossPhaseT=0;bossTrans=0.9;for(const b of [...ebullets])scene.remove(b.mesh);ebullets.length=0;if(prev===0)for(const p of [...enemies])if(p.part==='left'||p.part==='right')killEnemy(p);const core=enemies.find(x=>x.part==='core');if(core){core.hp=[3200,3600,4000][bossPhase];core.maxHp=core.hp;core.lastFire=0;core.lastAim=0;}banner('段階'+(bossPhase+1));}
+function advanceBossPhase(){const prev=bossPhase;bossPhase++;bossPhaseT=0;bossTrans=0.9;for(const b of [...ebullets])scene.remove(b.mesh);ebullets.length=0;if(prev===0)for(const p of [...enemies])if(p.part==='left'||p.part==='right')killEnemy(p);const core=enemies.find(x=>x.part==='core');if(core){core.hp=[3200,3600,4000][bossPhase];core.maxHp=core.hp;core.lastFire=0;core.lastAim=0;if(bossPhase>=1)setEnemyVariant(core,'boss_damaged');}banner('段階'+(bossPhase+1));}
 function killEnemy(e){if(e.dead)return;
   if(e.part==='core'&&bossActive&&bossPhase<2){burst(e.x,e.y,'#ffdf00',30,180,0.5);se('die');advanceBossPhase();return;}
   if(e.part==='core'&&midActive){for(const p of [...enemies])if(p.part==='left'||p.part==='right')killEnemy(p);midActive=false;banner('中ボス撃破');
     // fast-clear bonus formations every 2s until 46s (no shooting)
     for(let bt=stageT+1;bt<46;bt+=2){const dir=(Math.round(bt)%4===0)?1:-1;ev(bt,()=>{for(let j=0;j<4;j++)spawnEnemy('small',dir>0?60:420,680,10,100,{path:{p0:{x:dir>0?60:420,y:680},p1:{x:dir>0?200:280,y:420},p2:{x:240,y:-40},dur:3.2}});});}}
-  e.dead=true;kills++;chain++;maxChain=Math.max(maxChain,chain);chainTimer=1.6;if(chain%10===0&&mult<5){mult++;se('pickup');banner('倍率 ×'+mult);}addScore(e.score);burst(e.x,e.y,'#ffdf00',e.kind==='boss'||e.kind==='midboss'?30:12,180,0.5);se('die');if(e.kind==='turret')for(const b of [...ebullets])if(b.owner===e){scene.remove(b.mesh);ebullets.splice(ebullets.indexOf(b),1);}
+  e.dead=true;kills++;chain++;maxChain=Math.max(maxChain,chain);chainTimer=1.6;if(chain%10===0&&mult<5){mult++;se('pickup');banner('倍率 ×'+mult);}addScore(e.score);if(e.kind==='small')wingDebris(e.x,e.y);burst(e.x,e.y,'#ffdf00',e.kind==='boss'||e.kind==='midboss'?30:12,180,0.5);se('die');if(e.kind==='turret')for(const b of [...ebullets])if(b.owner===e){scene.remove(b.mesh);ebullets.splice(ebullets.indexOf(b),1);}
   if(e.part==='left'||e.part==='right'){for(const b of [...ebullets])if(b.owner===e){scene.remove(b.mesh);ebullets.splice(ebullets.indexOf(b),1);}}
   if(e.owner==='supply'){if(bombs<maxBombs)bombs++;else addScore(1000);banner('補給');}
   if(e.kind==='turret'||e.kind==='interceptor'){const m=makeSprite(drawPickup,20);m.position.copy(V(e.x,e.y));m.position.z=2;scene.add(m);pickups.push({mesh:m,x:e.x,y:e.y});}

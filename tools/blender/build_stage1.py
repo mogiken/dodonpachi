@@ -304,6 +304,15 @@ def build_boss():
     box("strutL",(-0.6,0.35,-0.15),(0.08,0.3,0.08),dark,rot=(0,0,math.radians(20)))
     box("strutR",(0.6,0.35,-0.15),(0.08,0.3,0.08),dark,rot=(0,0,math.radians(-20)))
     manifest["boss"]=render("boss",336,3); manifest["boss"].update({"hit":[0.5,0.5]})
+    # damaged variant (phase>=1): extra cracks, tilted plates, dim core, sparks
+    spark=mat("spark",(1.0,0.6,0.1),0.3,0.1,emissive=(1.0,0.55,0.1),e_strength=1.4)
+    for nm,loc,rot in [("dmgCrackL",(-1.35,0.28,0.36),(0,0,math.radians(18))),("dmgCrackR",(1.35,0.28,0.36),(0,0,math.radians(-18))),("dmgCrackC",(0,0.3,0.44),(0,0,math.radians(10)))]:
+        box(nm,loc,(0.05,0.34,0.03),dark,rot=rot)
+    box("dmgPlateL",(-1.35,-0.28,0.34),(0.28,0.12,0.04),rust,rot=(0,0,math.radians(14)))
+    box("dmgPlateR",(1.35,-0.28,0.34),(0.28,0.12,0.04),rust,rot=(0,0,math.radians(-14)))
+    cyl("dmgSparkL",(-0.85,-0.55,0.32),0.1,0.06,spark,rot=(math.radians(75),0,0))
+    cyl("dmgSparkR",(0.85,-0.55,0.32),0.1,0.06,spark,rot=(math.radians(75),0,0))
+    manifest["boss_damaged"]=render("boss_damaged",336,3); manifest["boss_damaged"].update({"hit":[0.5,0.5]})
 def build_sea():
     setup_scene(ortho=5.0); sea=mat("sea",(0.06,0.15,0.2),0.6)
     box("sea",(0,0,0),(2.4,1.6,0.05),sea)
