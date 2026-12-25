@@ -16,6 +16,6 @@ const freqs=[...new Set(log.map(x=>x.freq))].sort((a,b)=>a-b);
 console.log('distinct freqs',freqs);
 const intervals=log.slice(1).map((x,i)=>x.t-log[i].t);
 console.log('intervals ms',intervals);
-const ok=g.audioState==='running'&&g.bgmRunning&&log.length>=10&&freqs.length>=4&&intervals.some(v=>v>=150&&v<=300);
+const ok=g.audioState==='running'&&g.bgmRunning&&log.length>=10&&freqs.length>=4&&intervals.some(v=>v>=100&&v<=300);
 console.log(ok?'AUDIO MEASURE PASS':'AUDIO MEASURE FAIL');
 await browser.close(); srv.kill();

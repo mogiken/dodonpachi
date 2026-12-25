@@ -26,6 +26,22 @@ def box(name, loc, scale, material, rot=(0,0,0), bevel=0.02):
 def cone(name, loc, radius, depth, material, rot=(0,0,0)):
     bpy.ops.mesh.primitive_cone_add(location=loc, radius1=radius, radius2=0.0, depth=depth, rotation=rot)
     o=bpy.context.active_object; o.name=name; return _finish(o, material, 0.015)
+def prism(name, loc, root_chord, tip_chord, span, thick, material, side=1, sweep=0.0):
+    # Tapered wing: root chord long, tip chord short, swept tip. side=+1 right, -1 left.
+    hx=span/2; y0=root_chord/2; y1=tip_chord/2; z=thick/2
+    verts=[(-hx,-y0,-z),(-hx,y0,-z),(hx-sweep,-y1,-z),(hx-sweep,y1,-z),(-hx,-y0,z),(-hx,y0,z),(hx-sweep,-y1,z),(hx-sweep,y1,z)]
+    faces=[(0,1,2,3),(4,7,6,5),(0,4,5,1),(2,6,7,3),(0,2,6,4),(1,5,7,3)]
+    me=bpy.data.meshes.new(name); me.from_pydata(verts,[],faces); me.update()
+    o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o); o.location=loc
+    if side<0: o.scale.x=-1
+    bpy.context.view_layer.objects.active=o; o.select_set(True)
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    return _finish(o, material, 0.015)
+def hull(name, loc, rx, ry, rz, material):
+    bpy.ops.mesh.primitive_uv_sphere_add(location=loc, segments=24, ring_count=12)
+    o=bpy.context.active_object; o.name=name; o.scale=(rx,ry,rz)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return _finish(o, material, 0.02)
 def cyl(name, loc, radius, depth, material, rot=(0,0,0)):
     bpy.ops.mesh.primitive_cylinder_add(location=loc, radius=radius, depth=depth, rotation=rot)
     o=bpy.context.active_object; o.name=name; return _finish(o, material, 0.015)
@@ -63,11 +79,11 @@ def build_player():
     stripe=mat("stripe",(0.85,0.65,0.1),0.4,0.2)
     cone("nose",(0,0.55,0),0.16,0.7,white,rot=(math.radians(90),0,0))
     box("noseStripe",(0,0.55,0.13),(0.05,0.3,0.02),stripe)
-    box("body",(0,0,0),(0.22,0.55,0.12),white)
+    hull("body",(0,0,0),0.22,0.55,0.12,white)
     box("spine",(0,0.1,0.14),(0.08,0.5,0.05),dark)
-    box("cockpit",(0,0.25,0.12),(0.12,0.22,0.06),glass)
-    box("wingL",(-0.45,-0.15,0),(0.35,0.18,0.05),white,rot=(0,0,math.radians(18)))
-    box("wingR",(0.45,-0.15,0),(0.35,0.18,0.05),white,rot=(0,0,math.radians(-18)))
+    hull("cockpit",(0,0.25,0.12),0.12,0.22,0.06,glass)
+    prism("wingL",(-0.45,-0.15,0),0.36,0.14,0.7,0.05,white,side=-1,sweep=0.15)
+    prism("wingR",(0.45,-0.15,0),0.36,0.14,0.7,0.05,white,side=1,sweep=0.15)
     box("wingStripeL",(-0.45,-0.15,0.06),(0.3,0.04,0.02),stripe,rot=(0,0,math.radians(18)))
     box("wingStripeR",(0.45,-0.15,0.06),(0.3,0.04,0.02),stripe,rot=(0,0,math.radians(-18)))
     box("intakeL",(-0.28,0.05,0),(0.1,0.18,0.1),dark)
@@ -94,8 +110,9 @@ def build_small():
     glass=mat("glassS",(0.1,0.25,0.35),0.12,0.2,emissive=(0.2,0.6,0.8),e_strength=0.5)
     glow=mat("glowS",(0.9,0.45,0.1),0.35,0.3,emissive=(1.0,0.45,0.1),e_strength=0.8)
     cone("nose",(0,-0.45,0),0.14,0.6,rust,rot=(math.radians(-90),0,0))
-    box("body",(0,0,0),(0.18,0.4,0.1),rust)
-    box("wing", (0,0.1,0),(0.45,0.12,0.04),rust)
+    hull("body",(0,0,0),0.18,0.4,0.1,rust)
+    prism("wingL",(-0.35,0.1,0),0.24,0.08,0.7,0.04,rust,side=-1,sweep=0.1)
+    prism("wingR",(0.35,0.1,0),0.24,0.08,0.7,0.04,rust,side=1,sweep=0.1)
     box("wingStripe", (0,0.1,0.06),(0.4,0.04,0.02),dark)
     box("notch", (0,0.15,0.06),(0.12,0.08,0.03),dark)
     box("cockpit", (0,-0.15,0.08),(0.1,0.18,0.04),glass)
@@ -131,9 +148,9 @@ def build_interceptor():
     rust=mat("rust3",(0.42,0.19,0.11),0.4,0.3); dark=mat("dark4",(0.1,0.1,0.1),0.3,0.4)
     glow=mat("glowI",(0.9,0.45,0.1),0.35,0.3,emissive=(1.0,0.45,0.1),e_strength=0.8)
     cone("nose",(0,-0.5,0),0.15,0.6,rust,rot=(math.radians(-90),0,0))
-    box("body",(0,0,0),(0.2,0.5,0.12),rust)
-    box("wingL",(-0.45,0,0),(0.35,0.15,0.05),rust,rot=(0,0,math.radians(20)))
-    box("wingR",(0.45,0,0),(0.35,0.15,0.05),rust,rot=(0,0,math.radians(-20)))
+    hull("body",(0,0,0),0.2,0.5,0.12,rust)
+    prism("wingL",(-0.45,0,0),0.3,0.1,0.7,0.05,rust,side=-1,sweep=0.12)
+    prism("wingR",(0.45,0,0),0.3,0.1,0.7,0.05,rust,side=1,sweep=0.12)
     box("wingStripeL",(-0.45,0,0.06),(0.3,0.04,0.02),dark,rot=(0,0,math.radians(20)))
     box("wingStripeR",(0.45,0,0.06),(0.3,0.04,0.02),dark,rot=(0,0,math.radians(-20)))
     box("cavity",(0,0,0.08),(0.12,0.3,0.04),dark)
