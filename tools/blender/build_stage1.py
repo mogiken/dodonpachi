@@ -278,9 +278,9 @@ def build_player():
     ivory = mat("ivory", IVORY, 0.35, 0.05)
     steel = mat("psteel", "#6E8A9A", 0.25, 0.6)
     dark = mat("pdark", "#050A0E", 0.35, 0.4)
-    glass = mat("pglass", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=2.2)
-    orange = mat("pglow", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=2.0)
-    neon = mat("pneon", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
+    glass = mat("pglass", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=3.0)
+    orange = mat("pglow", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=2.6)
+    neon = mat("pneon", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=3.0)
     yellow = mat("pmark", YELLOW, 0.4, 0.1)
     # fuselage
     cone("nose", (0, 0.55, 0), 0.16, 0.7, ivory, rot=(math.radians(90), 0, 0))
@@ -359,13 +359,13 @@ def build_player():
 # ---------------------------------------------------------------------------
 def build_small():
     setup_scene(ortho=1.8)
-    rust = mat("rust", RUST, 0.4, 0.25, emissive=RUST, e_strength=0.35)
+    rust = mat("rust", RUST, 0.4, 0.25, emissive=RUST, e_strength=0.6)
     steel = mat("ssteel", "#6E8A9A", 0.3, 0.55)
     dark = mat("dark2", "#050A0E", 0.35, 0.4)
-    glass = mat("glassS", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=1.2)
-    glow = mat("glowS", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.4)
-    neon = mat("neonS", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
-    neonPink = mat("neonPinkS", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
+    glass = mat("glassS", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=2.0)
+    glow = mat("glowS", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.8)
+    neon = mat("neonS", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=3.0)
+    neonPink = mat("neonPinkS", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=3.0)
     cone("nose", (0, -0.45, 0), 0.13, 0.6, steel, rot=(math.radians(-90), 0, 0), radius2=0.06)
     hull("body", (0, 0, 0), 0.18, 0.4, 0.1, rust)
     prism("wingL", (-0.32, 0.08, 0), 0.26, 0.08, 0.68, 0.04, rust, side=-1, sweep=0.12)
@@ -854,16 +854,16 @@ def build_boss():
 # ---------------------------------------------------------------------------
 def _bg_materials(prefix):
     return {
-        "steel": mat(prefix + "Steel", QUAY, 0.5, 0.3),
-        "steelLt": mat(prefix + "SteelLt", "#4C5F6E", 0.45, 0.35),
-        "dark": mat(prefix + "Dark", DARK, 0.55, 0.3),
-        "rust": mat(prefix + "Rust", RUST, 0.55, 0.2),
-        "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1, emissive=YELLOW, e_strength=0.15),
-        "wet": mat(prefix + "Wet", "#3A4A55", 0.18, 0.25),
-        "neon": mat(prefix + "Neon", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.6),
-        "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=0.7),
-        "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=0.7),
-        "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.7),
+        "steel": mat(prefix + "Steel", "#1E2A33", 0.5, 0.3),
+        "steelLt": mat(prefix + "SteelLt", "#2E3E4A", 0.45, 0.35),
+        "dark": mat(prefix + "Dark", "#05080C", 0.55, 0.3),
+        "rust": mat(prefix + "Rust", "#8A3A1E", 0.55, 0.2),
+        "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1, emissive=YELLOW, e_strength=0.1),
+        "wet": mat(prefix + "Wet", "#1A242C", 0.18, 0.25),
+        "neon": mat(prefix + "Neon", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.45),
+        "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=0.5),
+        "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=0.5),
+        "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.5),
     }
 
 
@@ -982,12 +982,12 @@ def build_shutter():
 def build_sea():
     setup_scene(ortho=5.0, ambient=0.12, light_scale=0.22)
     # black diffuse base: only the emissive term should show, so the tile stays #102532
-    sea = mat("sea", "#000000", 0.55, 0.0, emissive=SEA, e_strength=1.0)
-    wave = mat("wave", "#000000", 0.4, 0.0, emissive="#2E7A8A", e_strength=1.2)
-    waveLt = mat("waveLt", "#000000", 0.35, 0.0, emissive="#3A8CA0", e_strength=1.2)
-    neonPink = mat("neonPink", "#000000", 0.35, 0.0, emissive="#FF4FA8", e_strength=0.7)
-    neonYellow = mat("neonYellow", "#000000", 0.35, 0.0, emissive="#FFD84D", e_strength=0.7)
-    neonCyan = mat("neonCyan", "#000000", 0.35, 0.0, emissive="#22D8FF", e_strength=0.7)
+    sea = mat("sea", "#000000", 0.55, 0.0, emissive="#0A1E28", e_strength=1.0)
+    wave = mat("wave", "#000000", 0.4, 0.0, emissive="#1E5A68", e_strength=0.9)
+    waveLt = mat("waveLt", "#000000", 0.35, 0.0, emissive="#2A6E80", e_strength=0.9)
+    neonPink = mat("neonPink", "#000000", 0.35, 0.0, emissive="#FF4FA8", e_strength=0.5)
+    neonYellow = mat("neonYellow", "#000000", 0.35, 0.0, emissive="#FFD84D", e_strength=0.5)
+    neonCyan = mat("neonCyan", "#000000", 0.35, 0.0, emissive="#22D8FF", e_strength=0.5)
     box("sea", (0, 0, 0), (2.4, 3.2, 0.05), sea)
     for i, y in enumerate((-2.2, -1.4, -0.5, 0.4, 1.3, 2.1)):
         box(f"wave{i}", ((-1 if i % 2 else 1) * 0.7, y, 0.07), (0.9, 0.05 + (i % 3) * 0.02, 0.02),
