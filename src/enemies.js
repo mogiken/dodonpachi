@@ -27,7 +27,7 @@ function enemyUpdate(e,dt){
     else if(bossPhase===1){if(e.part==='core'){e.y=470;const ph=bossPhaseT%1.05;if(ph>0.65&&!e.p1Warned){e.p1Warned=true;se('warn');}if(bossPhaseT-e.lastFire>=0.55){e.lastFire=bossPhaseT;e.p1Warned=false;const centers=[150,210,270,330,270,210];const c=centers[Math.floor(bossPhaseT/0.55)%centers.length];for(let x=20;x<=460;x+=20){if(Math.abs(x-c)<30)continue;spawnEBullet(x,470,0,-115,'needle',e);}}}}
     else if(bossPhase===2){if(e.part==='core'){e.y=470;e.x=240+Math.sin(bossPhaseT*Math.PI*2/6)*72;
       // 4s cycle: fans at 0/0.5/1.0s, rotation -6/0/+6 deg per cycle
-      {const cyc=Math.floor(bossPhaseT/3.6),ct=bossPhaseT%3.6;for(const off of [0,0.5,1.0]){if(ct>=off&&e['fan'+cyc+'_'+off]!==true){e['fan'+cyc+'_'+off]=true;fan(e,100,31,11,-Math.PI/2+[-6,0,6][cyc%3]*Math.PI/180);}}if(ct>=1.6&&!e['spiral'+cyc]){e['spiral'+cyc]=true;spiral(e,90,48,cyc*0.5,1.1);}}
+      {const cyc=Math.floor(bossPhaseT/3.6),ct=bossPhaseT%3.6;for(const off of [0,0.5,1.0]){if(ct>=off&&e['fan'+cyc+'_'+off]!==true){e['fan'+cyc+'_'+off]=true;fan(e,100,33,11,-Math.PI/2+[-6,0,6][cyc%3]*Math.PI/180);}}if(ct>=1.6&&!e['spiral'+cyc]){e['spiral'+cyc]=true;spiral(e,90,50,cyc*0.5,1.1);}}
       // aimed burst: warn at 2.0s, 3 shots from 2.6s at 0.18s intervals, same direction
       const acyc=Math.floor(bossPhaseT/3.6);
       if(bossPhaseT%3.6>1.8&&e.aimWarnCyc!==acyc){e.aimWarnCyc=acyc;se('warn');}
