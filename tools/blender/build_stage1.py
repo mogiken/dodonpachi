@@ -915,18 +915,18 @@ def build_boss():
 # ---------------------------------------------------------------------------
 def _bg_materials(prefix):
     return {
-        "steel": mat(prefix + "Steel", "#1E2A33", 0.5, 0.3),
-        "steelLt": mat(prefix + "SteelLt", "#2E3E4A", 0.45, 0.35),
-        "dark": mat(prefix + "Dark", "#05080C", 0.55, 0.3),
-        "rust": mat(prefix + "Rust", "#8A3A1E", 0.55, 0.2),
-        "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1, emissive=YELLOW, e_strength=0.1),
-        "wet": mat(prefix + "Wet", "#1A242C", 0.18, 0.25),
-        "neon": mat(prefix + "Neon", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.45),
-        "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=0.5),
-        "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=0.5),
-        "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.5),
-        "neonGreen": mat(prefix + "NeonGreen", "#000000", 0.3, 0.0, emissive="#39FF6A", e_strength=0.5),
-        "neonOrange": mat(prefix + "NeonOrange", "#000000", 0.3, 0.0, emissive="#FF8A2E", e_strength=0.5),
+        "steel": mat(prefix + "Steel", "#2E4252", 0.5, 0.3),
+        "steelLt": mat(prefix + "SteelLt", "#465E70", 0.45, 0.35),
+        "dark": mat(prefix + "Dark", "#0A121A", 0.55, 0.3),
+        "rust": mat(prefix + "Rust", "#A04A28", 0.55, 0.2),
+        "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1, emissive=YELLOW, e_strength=0.15),
+        "wet": mat(prefix + "Wet", "#24343F", 0.18, 0.25),
+        "neon": mat(prefix + "Neon", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.65),
+        "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=0.65),
+        "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=0.65),
+        "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.65),
+        "neonGreen": mat(prefix + "NeonGreen", "#000000", 0.3, 0.0, emissive="#39FF6A", e_strength=0.65),
+        "neonOrange": mat(prefix + "NeonOrange", "#000000", 0.3, 0.0, emissive="#FF8A2E", e_strength=0.65),
     }
 
 
