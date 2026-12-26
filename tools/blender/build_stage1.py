@@ -705,9 +705,9 @@ def build_midboss():
 def _boss_scene(mode="base"):
     # ortho 4.5 keeps every phase inside the 8% margin even with plates retracted.
     setup_scene(ortho=4.5)
-    steel = mat("steel3", "#8FA8B8", 0.5, 0.45)
-    steelLt = mat("steelLt", "#A8C2D0", 0.4, 0.45)
-    rust = mat("rust5", "#7A3418", 0.4, 0.3, emissive=RUST, e_strength=0.35)
+    steel = mat("steel3", "#4A5E6A", 0.5, 0.45)
+    steelLt = mat("steelLt", "#5E7482", 0.4, 0.45)
+    rust = mat("rust5", "#5A2410", 0.4, 0.3, emissive=RUST, e_strength=0.15)
     neon = mat("neonB", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
     neonPink = mat("neonPinkB", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
     dark = mat("dark5", "#050A0E", 0.35, 0.4)
