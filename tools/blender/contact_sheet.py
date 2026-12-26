@@ -130,6 +130,80 @@ def composite(dst, src, x, y):
     dst[y0:y1, x0:x1, :3] = s[:, :, :3] * a + d * (1 - a)
 
 
+def write_image(name, canvas, path):
+    out = bpy.data.images.new(name, width=canvas.shape[1], height=canvas.shape[0], alpha=False)
+    out.colorspace_settings.name = "sRGB"
+    out.pixels.foreach_set(canvas[::-1].ravel())
+    out.filepath_raw = path
+    out.file_format = "PNG"
+    out.save()
+    print("SHEET", path, canvas.shape[1], "x", canvas.shape[0])
+
+
+def make_zoom(manifest):
+    names = [n for n in ("player", "boss", "midboss", "interceptor") if n in manifest]
+    if not names:
+        return
+    cols, cell_w, cell_h = 2, 640, 640
+    rows = math.ceil(len(names) / cols)
+    W, H = cols * cell_w + 48, rows * cell_h + 48 + 36
+    canvas = np.empty((H, W, 4), dtype=np.float32); canvas[:, :, :3] = BG; canvas[:, :, 3] = 1.0
+    draw_text(canvas, 24, 14, "TIDEBREAK STAGE1 ZOOM 3X", LABEL, 2)
+    for idx, name in enumerate(names):
+        e = manifest[name]; r, c = divmod(idx, cols)
+        cx, cy = 24 + c * cell_w, 24 + 36 + r * cell_h
+        src = load_sprite(os.path.join(OUT, e["file"]))
+        # 3x logical: render at 3*display then downsample to 3*display (keeps native detail)
+        small = downsample(src, int(e["display_w"]) * 3, int(e["display_h"]) * 3)
+        sh, sw = small.shape[:2]
+        scale = min(1.0, (cell_w - 16) / sw, (cell_h - 16) / sh)
+        if scale < 1.0:
+            small = downsample(small, max(1, int(sw * scale)), max(1, int(sh * scale)))
+        composite(canvas, small, cx + (cell_w - small.shape[1]) // 2, cy + (cell_h - small.shape[0]) // 2)
+        draw_text(canvas, cx + 12, cy + cell_h - 30, name + " 3X", LABEL, 2)
+    write_image("contact_sheet_zoom", canvas, os.path.join(OUT, "contact_sheet_zoom.png"))
+
+
+def make_gray(manifest):
+    names = [n for n in manifest if not manifest[n].get("tile")]
+    cols, cell_w, cell_h = 5, 320, 384
+    rows = math.ceil(len(names) / cols)
+    W, H = cols * cell_w + 48, rows * cell_h + 48 + 36
+    canvas = np.empty((H, W, 4), dtype=np.float32); canvas[:, :, :3] = BG; canvas[:, :, 3] = 1.0
+    draw_text(canvas, 24, 14, "TIDEBREAK STAGE1 GRAY (VALUE CHECK)", LABEL, 2)
+    for idx, name in enumerate(names):
+        e = manifest[name]; r, c = divmod(idx, cols)
+        cx, cy = 24 + c * cell_w, 24 + 36 + r * cell_h
+        src = load_sprite(os.path.join(OUT, e["file"]))
+        gray = src.copy()
+        lum = 0.2126 * src[:, :, 0] + 0.7152 * src[:, :, 1] + 0.0722 * src[:, :, 2]
+        gray[:, :, :3] = lum[:, :, None]
+        small = downsample(gray, int(e["display_w"]), int(e["display_h"]))
+        sh, sw = small.shape[:2]
+        scale = min(1.0, (cell_w - 28) / sw, (cell_h - 64) / sh)
+        if scale < 1.0:
+            small = downsample(small, max(1, int(sw * scale)), max(1, int(sh * scale)))
+        composite(canvas, small, cx + (cell_w - small.shape[1]) // 2, cy + (cell_h - small.shape[0]) // 2)
+        draw_text(canvas, cx + 14, cy + cell_h - 30, name, LABEL, 2)
+    write_image("contact_sheet_gray", canvas, os.path.join(OUT, "contact_sheet_gray.png"))
+
+
+def make_tiles(manifest):
+    order = [n for n in ("sea", "quayL", "quayR", "quayMid", "bridge", "pipe", "pier", "shutter") if n in manifest]
+    if not order:
+        return
+    W, H = 480, 480 * len(order) + 36
+    canvas = np.empty((H, W, 4), dtype=np.float32); canvas[:, :, :3] = BG; canvas[:, :, 3] = 1.0
+    draw_text(canvas, 12, 14, "TILES 1X3 STACK (SEAM CHECK)", LABEL, 2)
+    for i, name in enumerate(order):
+        e = manifest[name]
+        src = load_sprite(os.path.join(OUT, e["file"]))
+        small = downsample(src, 480, 480)
+        composite(canvas, small, 0, 36 + i * 480)
+        draw_text(canvas, 12, 36 + i * 480 + 8, name, LABEL, 2)
+    write_image("tiles_preview", canvas, os.path.join(OUT, "tiles_preview.png"))
+
+
 def main():
     targets = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     with open(MANIFEST_PATH, "r", encoding="utf-8") as fh:
@@ -206,6 +280,9 @@ def main():
     out.file_format = "PNG"
     out.save()
     print("SHEET", SHEET_PATH, W, "x", H, "entries", len(names))
+    make_zoom(manifest)
+    make_gray(manifest)
+    make_tiles(manifest)
 
 
 if __name__ == "__main__":

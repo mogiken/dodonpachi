@@ -692,18 +692,18 @@
     "display_h": 90,
     "render_scale": 4,
     "bounds": {
-      "x0": 0.0583,
-      "y0": 0.0,
-      "x1": 0.9417,
-      "y1": 0.8528
+      "x0": 0.0972,
+      "y0": 0.1,
+      "x1": 0.9028,
+      "y1": 0.9
     },
-    "opaque_w": 79.5,
-    "opaque_h": 76.8,
+    "opaque_w": 72.5,
+    "opaque_h": 72.0,
     "margin": {
-      "left": 0.0583,
-      "right": 0.0583,
-      "top": 0.0,
-      "bottom": 0.1472
+      "left": 0.0972,
+      "right": 0.0972,
+      "top": 0.1,
+      "bottom": 0.1
     },
     "anchors": {
       "muzzle": [
@@ -740,18 +740,18 @@
     "display_h": 90,
     "render_scale": 4,
     "bounds": {
-      "x0": 0.0417,
-      "y0": 0.0,
-      "x1": 0.9278,
-      "y1": 0.8611
+      "x0": 0.1,
+      "y0": 0.1,
+      "x1": 0.9,
+      "y1": 0.9
     },
-    "opaque_w": 79.8,
-    "opaque_h": 77.5,
+    "opaque_w": 72.0,
+    "opaque_h": 72.0,
     "margin": {
-      "left": 0.0417,
-      "right": 0.0722,
-      "top": 0.0,
-      "bottom": 0.1389
+      "left": 0.1,
+      "right": 0.1,
+      "top": 0.1,
+      "bottom": 0.1
     },
     "anchors": {
       "muzzle": [
@@ -788,18 +788,18 @@
     "display_h": 90,
     "render_scale": 4,
     "bounds": {
-      "x0": 0.0444,
-      "y0": 0.0,
-      "x1": 0.8944,
-      "y1": 0.8583
+      "x0": 0.1139,
+      "y0": 0.1083,
+      "x1": 0.8861,
+      "y1": 0.8917
     },
-    "opaque_w": 76.5,
-    "opaque_h": 77.2,
+    "opaque_w": 69.5,
+    "opaque_h": 70.5,
     "margin": {
-      "left": 0.0444,
-      "right": 0.1056,
-      "top": 0.0,
-      "bottom": 0.1417
+      "left": 0.1139,
+      "right": 0.1139,
+      "top": 0.1083,
+      "bottom": 0.1083
     },
     "anchors": {
       "muzzle": [
@@ -836,18 +836,18 @@
     "display_h": 90,
     "render_scale": 4,
     "bounds": {
-      "x0": 0.0722,
-      "y0": 0.0,
-      "x1": 0.9583,
-      "y1": 0.8611
+      "x0": 0.1,
+      "y0": 0.1,
+      "x1": 0.9,
+      "y1": 0.9
     },
-    "opaque_w": 79.8,
-    "opaque_h": 77.5,
+    "opaque_w": 72.0,
+    "opaque_h": 72.0,
     "margin": {
-      "left": 0.0722,
-      "right": 0.0417,
-      "top": 0.0,
-      "bottom": 0.1389
+      "left": 0.1,
+      "right": 0.1,
+      "top": 0.1,
+      "bottom": 0.1
     },
     "anchors": {
       "muzzle": [
@@ -884,18 +884,18 @@
     "display_h": 90,
     "render_scale": 4,
     "bounds": {
-      "x0": 0.1056,
-      "y0": 0.0,
-      "x1": 0.9556,
-      "y1": 0.8583
+      "x0": 0.1167,
+      "y0": 0.1111,
+      "x1": 0.8833,
+      "y1": 0.8889
     },
-    "opaque_w": 76.5,
-    "opaque_h": 77.2,
+    "opaque_w": 69.0,
+    "opaque_h": 70.0,
     "margin": {
-      "left": 0.1056,
-      "right": 0.0444,
-      "top": 0.0,
-      "bottom": 0.1417
+      "left": 0.1167,
+      "right": 0.1167,
+      "top": 0.1111,
+      "bottom": 0.1111
     },
     "anchors": {
       "muzzle": [
@@ -1099,18 +1099,18 @@
     "display_h": 64,
     "render_scale": 4,
     "bounds": {
-      "x0": 0.1875,
-      "y0": 0.1914,
-      "x1": 0.8125,
-      "y1": 1.0
+      "x0": 0.1953,
+      "y0": 0.0977,
+      "x1": 0.8047,
+      "y1": 0.9023
     },
-    "opaque_w": 40.0,
-    "opaque_h": 51.8,
+    "opaque_w": 39.0,
+    "opaque_h": 51.5,
     "margin": {
-      "left": 0.1875,
-      "right": 0.1875,
-      "top": 0.1914,
-      "bottom": 0.0
+      "left": 0.1953,
+      "right": 0.1953,
+      "top": 0.0977,
+      "bottom": 0.0977
     },
     "anchors": {
       "muzzle": [
@@ -1138,18 +1138,18 @@
     "display_h": 64,
     "render_scale": 4,
     "bounds": {
-      "x0": 0.1992,
-      "y0": 0.1953,
-      "x1": 0.8164,
-      "y1": 1.0
+      "x0": 0.1914,
+      "y0": 0.1055,
+      "x1": 0.7969,
+      "y1": 0.8945
     },
-    "opaque_w": 39.5,
-    "opaque_h": 51.5,
+    "opaque_w": 38.8,
+    "opaque_h": 50.5,
     "margin": {
-      "left": 0.1992,
-      "right": 0.1836,
-      "top": 0.1953,
-      "bottom": 0.0
+      "left": 0.1914,
+      "right": 0.2031,
+      "top": 0.1055,
+      "bottom": 0.1055
     },
     "anchors": {
       "muzzle": [
@@ -1178,18 +1178,18 @@
     "display_h": 64,
     "render_scale": 4,
     "bounds": {
-      "x0": 0.1836,
-      "y0": 0.1953,
+      "x0": 0.1953,
+      "y0": 0.1055,
       "x1": 0.8008,
-      "y1": 1.0
+      "y1": 0.8945
     },
-    "opaque_w": 39.5,
-    "opaque_h": 51.5,
+    "opaque_w": 38.8,
+    "opaque_h": 50.5,
     "margin": {
-      "left": 0.1836,
+      "left": 0.1953,
       "right": 0.1992,
-      "top": 0.1953,
-      "bottom": 0.0
+      "top": 0.1055,
+      "bottom": 0.1055
     },
     "anchors": {
       "muzzle": [
