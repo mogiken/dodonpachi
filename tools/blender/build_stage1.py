@@ -1075,14 +1075,14 @@ def build_shutter():
 def build_sea():
     setup_scene(ortho=5.0, ambient=0.12, light_scale=0.22)
     # black diffuse base: only the emissive term should show, so the tile stays #102532
-    sea = mat("sea", "#000000", 0.55, 0.0, emissive="#0A1E28", e_strength=1.0)
-    wave = mat("wave", "#000000", 0.4, 0.0, emissive="#1E5A68", e_strength=0.9)
-    waveLt = mat("waveLt", "#000000", 0.35, 0.0, emissive="#2A6E80", e_strength=0.9)
-    neonPink = mat("neonPink", "#000000", 0.35, 0.0, emissive="#FF4FA8", e_strength=0.5)
-    neonYellow = mat("neonYellow", "#000000", 0.35, 0.0, emissive="#FFD84D", e_strength=0.5)
-    neonCyan = mat("neonCyan", "#000000", 0.35, 0.0, emissive="#22D8FF", e_strength=0.5)
-    neonGreen = mat("neonGreen", "#000000", 0.35, 0.0, emissive="#39FF6A", e_strength=0.5)
-    neonOrange = mat("neonOrange", "#000000", 0.35, 0.0, emissive="#FF8A2E", e_strength=0.5)
+    sea = mat("sea", "#000000", 0.55, 0.0, emissive="#16384A", e_strength=1.15)
+    wave = mat("wave", "#000000", 0.4, 0.0, emissive="#2A7A8C", e_strength=1.1)
+    waveLt = mat("waveLt", "#000000", 0.35, 0.0, emissive="#3A8CA0", e_strength=1.1)
+    neonPink = mat("neonPink", "#000000", 0.35, 0.0, emissive="#FF4FA8", e_strength=0.65)
+    neonYellow = mat("neonYellow", "#000000", 0.35, 0.0, emissive="#FFD84D", e_strength=0.65)
+    neonCyan = mat("neonCyan", "#000000", 0.35, 0.0, emissive="#22D8FF", e_strength=0.65)
+    neonGreen = mat("neonGreen", "#000000", 0.35, 0.0, emissive="#39FF6A", e_strength=0.65)
+    neonOrange = mat("neonOrange", "#000000", 0.35, 0.0, emissive="#FF8A2E", e_strength=0.65)
     box("sea", (0, 0, 0), (2.4, 3.2, 0.05), sea)
     for i, y in enumerate((-2.2, -1.4, -0.5, 0.4, 1.3, 2.1)):
         box(f"wave{i}", ((-1 if i % 2 else 1) * 0.7, y, 0.07), (0.9, 0.05 + (i % 3) * 0.02, 0.02),
