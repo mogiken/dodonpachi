@@ -411,11 +411,12 @@ def _build_midboss_scene(broken=None, core_open=False):
     rust = mat("rust4", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
     yellow = mat("yellowM", "#8A6A1F", 0.45, 0.1, emissive="#8A6A1F", e_strength=0.15)
     dark = mat("darkM", "#050A0E", 0.35, 0.4)
-    coreGlow = mat("coreGlow", GLOW, 0.3, 0.2, emissive=GLOW, e_strength=2.0)
-    spark = mat("sparkM", "#FFD27A", 0.3, 0.1, emissive="#FFB04A", e_strength=2.2)
+    coreGlow = mat("coreGlow", AMBER, 0.3, 0.2, emissive=AMBER, e_strength=1.4)
+    spark = mat("sparkM", "#FFD27A", 0.3, 0.1, emissive="#FFB04A", e_strength=1.2)
     ivory = mat("ivoryM", IVORY, 0.4, 0.1)
-    neon = mat("neonM", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
-    neonPink = mat("neonPinkM", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
+    # muted painted markings only (no emissive neon): steel-blue / rust tones
+    neon = mat("neonM", "#465E70", 0.45, 0.35)
+    neonPink = mat("neonPinkM", "#6B3A28", 0.55, 0.2)
     # main girder + truss
     box("girder", (0, 0, 0), (1.3, 0.2, 0.2), steel)
     box("girderNeon", (0, 0, 0.11), (1.28, 0.03, 0.012), neonPink)
@@ -501,8 +502,9 @@ def _boss_scene(mode="base"):
     steel = mat("steel3", "#4A5E6A", 0.5, 0.45)
     steelLt = mat("steelLt", "#5E7482", 0.4, 0.45)
     rust = mat("rust5", "#5A2410", 0.4, 0.3, emissive=RUST, e_strength=0.15)
-    neon = mat("neonB", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
-    neonPink = mat("neonPinkB", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
+    # muted painted markings only (no emissive neon): steel-blue / rust tones
+    neon = mat("neonB", "#465E70", 0.45, 0.35)
+    neonPink = mat("neonPinkB", "#6B3A28", 0.55, 0.2)
     dark = mat("dark5", "#050A0E", 0.35, 0.4)
     yellow = mat("yellowB", "#8A6A1F", 0.45, 0.2, emissive="#8A6A1F", e_strength=0.15)
     ivory = mat("ivoryB", IVORY, 0.4, 0.1)

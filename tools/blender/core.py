@@ -199,7 +199,7 @@ def _fit_to_frame():
         if not xs: return
         w = max(xs) - min(xs); h = max(ys) - min(ys)
         if w <= 0 or h <= 0: return
-        s = min(1.0, 0.80 * ortho / w, 0.80 * ortho / h)
+        s = min(1.0, 0.74 * ortho / w, 0.74 * ortho / h)
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
         # centre bbox on origin first, then scale: guarantees >=10% margin on all sides
         m = Matrix.Scale(s, 4) @ Matrix.Translation((-cx, -cy, 0))
