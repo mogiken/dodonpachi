@@ -947,6 +947,12 @@ def build_quay(side=1):
     box("quayNeon", (side * 0.92, 0, 0.12), (0.03, 1.5, 0.02), m["neon"], bevel=0.006)
     for y in (-0.9, 0.9):
         cyl(f"quayBollard{y}", (side * 0.6, y, 0.12), 0.09, 0.12, m["dark"], rot=(math.radians(90), 0, 0))
+    # Remake: raised plate + second neon layer per panel
+    for i in range(4):
+        y = -1.1 + i * 0.72
+        box(f"quayPlate{i}", (side * 0.55, y, 0.11), (0.2, 0.2, 0.012), m["steelLt"], bevel=0.006)
+        box(f"quayNeon2_{i}", (side * 0.55, y, 0.125), (0.18, 0.012, 0.01),
+            (m["neonCyan"], m["neonGreen"], m["neonOrange"], m["neonPink"])[i % 4], bevel=0.004)
     name = "quayL" if side < 0 else "quayR"
     render(name, 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "quay", "side": side},
            tile=True)
@@ -970,6 +976,11 @@ def build_quay_mid():
         y = -0.9 + i * 0.6
         box(f"midNeon{i}", (0, y, 0.12), (0.34, 0.03, 0.015), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"], m["dark"])[i % 6], bevel=0.006)
     box("midRust", (0.4, 0.4, 0.09), (0.08, 0.36, 0.03), m["rust"], bevel=0.01)
+    for i in range(4):
+        y = -0.9 + i * 0.6
+        box(f"midPlate{i}", (0, y, 0.13), (0.12, 0.12, 0.012), m["steelLt"], bevel=0.006)
+        box(f"midNeon2_{i}", (0, y, 0.145), (0.1, 0.012, 0.01),
+            (m["neonGreen"], m["neonOrange"], m["neonPink"], m["neonCyan"])[i % 4], bevel=0.004)
     render("quayMid", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "quay"}, tile=True)
 
 
@@ -990,6 +1001,10 @@ def build_bridge():
         box(f"pierStripe{tag}", (side * 1.15, 0, -0.5), (0.15, 0.31, 0.04), m["rust"], bevel=0.01)
         box(f"pierShade{tag}", (side * 0.78, 0, -0.26), (0.28, 0.2, 0.04), m["dark"], bevel=0.01)
     box("underShadow", (0, 0, -0.2), (1.1, 0.14, 0.03), m["dark"], bevel=0.01)
+    for i, x in enumerate((-1.2, -0.6, 0.0, 0.6, 1.2)):
+        box(f"deckPlate{i}", (x, 0, 0.14), (0.12, 0.12, 0.012), m["steelLt"], bevel=0.006)
+        box(f"deckNeon2_{i}", (x, 0, 0.155), (0.1, 0.012, 0.01),
+            (m["neonGreen"], m["neonOrange"], m["neonPink"], m["neonCyan"], m["neonYellow"])[i % 5], bevel=0.004)
     render("bridge", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "bridge"}, tile=True)
 
 
@@ -1005,6 +1020,11 @@ def build_pipe():
     box("pipeFlange", (0, 1.35, 0.1), (0.5, 0.12, 0.3), m["rust"])
     box("pipeFlange2", (0, -1.35, 0.1), (0.5, 0.12, 0.3), m["rust"])
     box("pipeRustPatch", (0.22, 0.3, 0.25), (0.06, 0.4, 0.04), m["rust"], rot=(0, 0, math.radians(12)))
+    for i in range(4):
+        y = -1.0 + i * 0.66
+        box(f"pipePlate{i}", (0.18, y, 0.38), (0.08, 0.14, 0.012), m["steelLt"], bevel=0.006)
+        box(f"pipeNeon2_{i}", (0.18, y, 0.395), (0.06, 0.012, 0.01),
+            (m["neonGreen"], m["neonOrange"], m["neonPink"], m["neonCyan"])[i % 4], bevel=0.004)
     for i in range(4):
         box(f"pipeNeon{i}", (0, -1.0 + i * 0.66, 0.38), (0.22, 0.02, 0.012), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"])[i % 5], bevel=0.006)
     render("pipe", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "pipe"}, tile=True)
@@ -1023,6 +1043,11 @@ def build_pier():
         box(f"pierGrate{i}", (0, y - 0.3, 0.09), (0.12, 0.12, 0.025), m["dark"], bevel=0.008)
     box("pierStripe", (0, 0.4, 0.09), (0.42, 0.035, 0.02), m["neonPink"], bevel=0.008)
     box("pierNeon", (0, -0.4, 0.09), (0.42, 0.035, 0.02), m["neonCyan"], bevel=0.008)
+    for i in range(3):
+        y = -0.8 + i * 0.8
+        box(f"pierPlate{i}", (0, y, 0.12), (0.14, 0.14, 0.012), m["steelLt"], bevel=0.006)
+        box(f"pierNeon2_{i}", (0, y, 0.135), (0.12, 0.012, 0.01),
+            (m["neonGreen"], m["neonOrange"], m["neonPink"])[i % 3], bevel=0.004)
     render("pier", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "pier"}, tile=True)
 
 
@@ -1039,6 +1064,11 @@ def build_shutter():
     for i in range(3):
         box(f"shutterHazard{i}", (0, -0.9 + i * 0.9, 0.15), (0.5, 0.05, 0.02), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"])[i % 5], bevel=0.008)
     box("shutterMark", (0, 0.2, 0.15), (0.42, 0.08, 0.02), m["rust"], bevel=0.008)
+    for i in range(3):
+        x = -0.6 + i * 0.6
+        box(f"shutterPlate{i}", (x, 0.55, 0.16), (0.14, 0.14, 0.012), m["steelLt"], bevel=0.006)
+        box(f"shutterNeon2_{i}", (x, 0.55, 0.175), (0.12, 0.012, 0.01),
+            (m["neonGreen"], m["neonOrange"], m["neonPink"])[i % 3], bevel=0.004)
     render("shutter", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "shutter"}, tile=True)
 
 
