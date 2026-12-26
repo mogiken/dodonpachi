@@ -208,18 +208,18 @@ def _fit_to_frame():
     except Exception:
         pass
 
-def render(name, display, scale=4, anchors=None, extra=None, check_margin=True, tile=False):
+def render(name, display, scale=4, anchors=None, extra=None, check_margin=True, tile=False, display_h=None):
     if not tile: _fit_to_frame()
     sc = bpy.context.scene
-    sc.render.resolution_x = int(display * scale); sc.render.resolution_y = int(display * scale)
+    sc.render.resolution_x = int(display * scale); sc.render.resolution_y = int((display_h or display) * scale)
     path = os.path.join(OUT, name + ".png"); sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
-    entry = {"file": name + ".png", "display_w": display, "display_h": display, "render_scale": scale}
+    entry = {"file": name + ".png", "display_w": display, "display_h": display_h or display, "render_scale": scale}
     if tile: entry["tile"] = True
     b = _measure(path)
     if b:
         entry["bounds"] = {k: round(b[k], 4) for k in ("x0", "y0", "x1", "y1")}
-        entry["opaque_w"] = round(b["opaque_w"] * display, 1); entry["opaque_h"] = round(b["opaque_h"] * display, 1)
+        entry["opaque_w"] = round(b["opaque_w"] * display, 1); entry["opaque_h"] = round(b["opaque_h"] * (display_h or display), 1)
         margins = {"left": round(b["x0"], 4), "right": round(1 - b["x1"], 4), "top": round(b["y0"], 4), "bottom": round(1 - b["y1"], 4)}
         entry["margin"] = margins
         if check_margin and not tile and min(margins.values()) < 0.08:

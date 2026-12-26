@@ -1030,20 +1030,20 @@
   "sea": {
     "file": "sea.png",
     "display_w": 480,
-    "display_h": 480,
+    "display_h": 640,
     "render_scale": 1,
     "tile": true,
     "bounds": {
-      "x0": 0.0188,
+      "x0": 0.0,
       "y0": 0.0,
-      "x1": 0.9812,
+      "x1": 1.0,
       "y1": 1.0
     },
-    "opaque_w": 462.0,
-    "opaque_h": 480.0,
+    "opaque_w": 480.0,
+    "opaque_h": 640.0,
     "margin": {
-      "left": 0.0188,
-      "right": 0.0188,
+      "left": 0.0,
+      "right": 0.0,
       "top": 0.0,
       "bottom": 0.0
     },
