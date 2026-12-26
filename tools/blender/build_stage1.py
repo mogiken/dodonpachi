@@ -713,7 +713,7 @@ def _boss_scene(mode="base"):
     dark = mat("dark5", "#050A0E", 0.35, 0.4)
     yellow = mat("yellowB", "#8A6A1F", 0.45, 0.2, emissive="#8A6A1F", e_strength=0.15)
     ivory = mat("ivoryB", IVORY, 0.4, 0.1)
-    coreGlow = mat("coreGlowB", "#C85A1A", 0.3, 0.15, emissive="#FF8A2A", e_strength=1.4)
+    coreGlow = mat("coreGlowB", "#C85A1A", 0.3, 0.15, emissive="#FF8A2A", e_strength=1.0)
     spark = mat("spark", "#FFD27A", 0.3, 0.1, emissive="#FFB04A", e_strength=1.2)
 
     plate_dx = 0.0
