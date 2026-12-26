@@ -166,14 +166,14 @@ def build_small():
 # ---------------------------------------------------------------------------
 def build_supply():
     setup_scene(ortho=1.55)
-    rust = mat("rustS", RUST, 0.45, 0.25, emissive=RUST, e_strength=0.35)
-    ivory = mat("ivoryS", IVORY, 0.4, 0.05)
-    steel = mat("steelS", "#7E97A8", 0.3, 0.55)
-    dark = mat("darkS", "#050A0E", 0.35, 0.4)
-    yellow = mat("yellowS", "#8A6A1F", 0.4, 0.15, emissive="#8A6A1F", e_strength=0.15)
-    glow = mat("glowSup", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.3)
-    neon = mat("neonSup", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
-    neonPink = mat("neonPinkSup", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
+    rust = materials.rust("rustS")
+    ivory = materials.armor("ivoryS")
+    steel = materials.steel("steelS", color="#7E97A8")
+    dark = materials.dark("darkS")
+    yellow = materials.marking("yellowS", color="#8A6A1F")
+    glow = materials.emissive_small("glowSup", strength=0.9)
+    neon = materials.marking("stripeSup")
+    neonPink = materials.marking("stripeSup2", color=RUST)
     cone("nose", (0, -0.42, 0), 0.16, 0.55, steel, rot=(math.radians(-90), 0, 0), radius2=0.07)
     hull("body", (0, 0, 0), 0.23, 0.45, 0.13, rust)
     box("cargoBand", (0, 0.02, 0.08), (0.24, 0.13, 0.06), yellow, bevel=0.02)
@@ -214,10 +214,10 @@ def build_supply():
 def build_debris():
     for side, tag in ((-1, "l"), (1, "r")):
         setup_scene(ortho=1.2)
-        rust = mat(f"rustD{tag}", RUST, 0.45, 0.25, emissive=RUST, e_strength=0.35)
-        steel = mat(f"steelD{tag}", "#7E97A8", 0.3, 0.55)
-        dark = mat(f"darkD{tag}", "#050A0E", 0.35, 0.4)
-        neonD = mat(f"neonD{tag}", "#000000", 0.3, 0.1, emissive="#FF4FA8" if side < 0 else "#22D8FF", e_strength=2.2)
+        rust = materials.rust(f"rustD{tag}")
+        steel = materials.steel(f"steelD{tag}", color="#7E97A8")
+        dark = materials.dark(f"darkD{tag}")
+        neonD = materials.marking(f"stripeD{tag}", color=RUST if side < 0 else YELLOW)
         prism("wing", (side * 0.18, 0.0, 0), 0.34, 0.1, 0.6, 0.06, rust, side=side, sweep=0.1)
         box("wingNeon", (side * 0.18, 0.0, 0.045), (0.22, 0.018, 0.012), neonD, rot=(0, 0, math.radians(side * -15)))
         box("spar", (side * 0.18, 0.06, 0.04), (0.22, 0.025, 0.02), dark, rot=(0, 0, math.radians(side * -15)), bevel=0.008)
@@ -328,13 +328,13 @@ def build_turret():
 # ---------------------------------------------------------------------------
 def build_interceptor():
     setup_scene(ortho=2.0)
-    rust = mat("rust3", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
-    steel = mat("steelI", "#7E97A8", 0.3, 0.55)
-    dark = mat("dark4", "#050A0E", 0.35, 0.4)
-    glow = mat("glowI", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.4)
-    glass = mat("glassI", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=1.2)
-    neon = mat("neonI", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
-    neonPink = mat("neonPinkI", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
+    rust = materials.rust("rust3")
+    steel = materials.steel("steelI", color="#7E97A8")
+    dark = materials.dark("dark4")
+    glow = materials.emissive_small("glowI", strength=0.9)
+    glass = materials.glass("glassI")
+    neon = materials.marking("stripeI")
+    neonPink = materials.marking("stripeI2", color=RUST)
     cone("nose", (0, -0.5, 0), 0.15, 0.6, steel, rot=(math.radians(-90), 0, 0), radius2=0.05)
     hull("body", (0, 0, 0), 0.2, 0.5, 0.12, rust)
     box("cockpit", (0, -0.12, 0.12), (0.08, 0.2, 0.04), glass, bevel=0.015)
@@ -654,18 +654,19 @@ def build_boss():
 # ---------------------------------------------------------------------------
 def _bg_materials(prefix):
     return {
-        "steel": mat(prefix + "Steel", "#2E4252", 0.5, 0.3),
-        "steelLt": mat(prefix + "SteelLt", "#465E70", 0.45, 0.35),
+        "steel": mat(prefix + "Steel", "#3D4F5E", 0.55, 0.3),
+        "steelLt": mat(prefix + "SteelLt", "#4E6475", 0.5, 0.35),
         "dark": mat(prefix + "Dark", "#0A121A", 0.55, 0.3),
-        "rust": mat(prefix + "Rust", "#A04A28", 0.55, 0.2),
-        "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1, emissive=YELLOW, e_strength=0.15),
+        "rust": mat(prefix + "Rust", "#8A4A2E", 0.55, 0.2),
+        "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1),
         "wet": mat(prefix + "Wet", "#24343F", 0.18, 0.25),
-        "neon": mat(prefix + "Neon", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.65),
-        "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=0.65),
-        "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=0.65),
-        "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.65),
-        "neonGreen": mat(prefix + "NeonGreen", "#000000", 0.3, 0.0, emissive="#39FF6A", e_strength=0.65),
-        "neonOrange": mat(prefix + "NeonOrange", "#000000", 0.3, 0.0, emissive="#FF8A2E", e_strength=0.65),
+        # muted painted markings only (no emissive neon): rust / yellow / steel tones
+        "neon": mat(prefix + "Neon", "#465E70", 0.45, 0.35),
+        "neonPink": mat(prefix + "NeonPink", "#6B3A28", 0.55, 0.2),
+        "neonYellow": mat(prefix + "NeonYellow", YELLOW, 0.5, 0.1),
+        "neonCyan": mat(prefix + "NeonCyan", "#3A5A6A", 0.45, 0.35),
+        "neonGreen": mat(prefix + "NeonGreen", "#3F4A42", 0.55, 0.1),
+        "neonOrange": mat(prefix + "NeonOrange", "#8A4A2E", 0.55, 0.2),
     }
 
 
@@ -676,7 +677,7 @@ def build_quay(side=1):
     box("quayBase", (0, 0, 0), (1.2, 1.5, 0.08), m["steel"])
     for i in range(4):
         y = -1.1 + i * 0.72
-        box(f"quayPanel{i}", (side * 0.55, y, 0.06), (0.28, 0.3, 0.04), m["dark"])
+        box(f"quayPanel{i}", (side * 0.55, y, 0.06), (0.28, 0.3, 0.1), m["dark"])
         # alternating bright neon / dark band so the quay reads as a light field
         band = (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"], m["dark"])[i % 6]
         box(f"quayStripe{i}", (side * 0.55, y, 0.09), (0.28, 0.055, 0.02), band, bevel=0.01)
@@ -812,29 +813,17 @@ def build_shutter():
 
 
 def build_sea():
-    setup_scene(ortho=5.0, ambient=0.12, light_scale=0.22)
-    # black diffuse base: only the emissive term should show, so the tile stays #102532
-    sea = mat("sea", "#000000", 0.55, 0.0, emissive="#16384A", e_strength=1.15)
-    wave = mat("wave", "#000000", 0.4, 0.0, emissive="#2A7A8C", e_strength=1.1)
-    waveLt = mat("waveLt", "#000000", 0.35, 0.0, emissive="#3A8CA0", e_strength=1.1)
-    accent_mats = [wave, waveLt, mat("accent1", "#1D3B4C", 0.5, 0.0), mat("accent2", "#28495A", 0.5, 0.0)]
+    setup_scene(ortho=5.0, ambient=0.45, light_scale=0.8)
+    # Non-emissive deep-navy PBR sea: subtle horizontal swell lines only.
+    # Period 1.6 in y (rows at -2.4,-0.8,0.8,2.4) tiles seamlessly vertically;
+    # full-width lines tile seamlessly horizontally. No diagonals, circles, neon.
+    sea = mat("sea", SEA, 0.55, 0.25)
+    wave = mat("wave", "#2E5A72", 0.5, 0.3)
+    waveLt = mat("waveLt", "#3A6E88", 0.45, 0.3)
     box("sea", (0, 0, 0), (2.4, 3.2, 0.05), sea)
-    for i, y in enumerate((-2.2, -1.4, -0.5, 0.4, 1.3, 2.1)):
-        box(f"wave{i}", ((-1 if i % 2 else 1) * 0.7, y, 0.07), (0.9, 0.05 + (i % 3) * 0.02, 0.02),
-            wave if i % 2 else waveLt)
-        box(f"waveB{i}", ((-1 if i % 2 else 1) * -0.9, y + 0.2, 0.07), (0.6, 0.04, 0.02), wave)
-        box(f"waveDiag{i}", (0.0, y + 0.1, 0.08), (0.7 + (i % 3) * 0.25, 0.03, 0.015), waveLt,
-            rot=(0, 0, math.radians((14 + (i % 3) * 8) if i % 2 else -(14 + (i % 3) * 8))))
-        # varied accents inside the 2.4-wide tile (x in [-1.2, 1.2])
-        accent = accent_mats[i % len(accent_mats)]
-        box(f"accent{i}", ((-1 if i % 2 else 1) * 0.95, y - 0.35, 0.09), (0.28, 0.025, 0.015), accent,
-            rot=(0, 0, math.radians(-32 if i % 2 else 32)))
-        box(f"accentV{i}", ((-1 if i % 2 else 1) * 0.72, y + 0.45, 0.09), (0.025, 0.22 + (i % 3) * 0.08, 0.015), accent)
-        cyl(f"buoy{i}", ((-1 if i % 2 else 1) * 1.08, y + 0.05, 0.09), 0.09, 0.03, accent)
-        # bright neon light band across the tile so the sea reads as a moving light field
-        box(f"neonBand{i}", (0.0, y + 0.28, 0.085), (2.4, 0.018, 0.012), accent)
-        box(f"neonSlash{i}", ((-1 if i % 2 else 1) * 0.45, y - 0.12, 0.085), (0.55, 0.016, 0.012), accent,
-            rot=(0, 0, math.radians(38 if i % 2 else -38)))
+    for i, y in enumerate((-2.4, -0.8, 0.8, 2.4)):
+        box(f"wave{i}", (0.0, y, 0.07), (2.4, 0.035, 0.015), waveLt if i % 2 else wave)
+        box(f"waveB{i}", (0.0, y + 0.55, 0.07), (2.4, 0.02, 0.012), wave)
     render("sea", 480, 1, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "sea"}, check_margin=False,
            tile=True)
 
