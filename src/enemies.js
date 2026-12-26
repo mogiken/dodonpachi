@@ -23,15 +23,15 @@ function enemyUpdate(e,dt){
   else if(e.kind==='small'){e.y-=95*dt;e.x+=Math.sin(time*2+e.phase)*40*dt;if(e.shootAt!==null&&stageT>=e.shootAt&&e.y<H-40&&e.y>player.y&&Math.hypot(e.x-player.x,e.y-player.y)>=80){e.shootAt=null;aimedFan(e,105,15,12);}if(e.y<-40)e.dead=true;}
   else if(e.kind==='midboss'){if(stageT>=48){if(midActive){midActive=false;banner('中ボス退去');}e.dead=true;return;}if(!e.entered){e.y-=120*dt;if(e.y<=520){e.y=520;e.entered=true;}e.mesh.position.copy(V(e.x,e.y));return;}if(e.part==='core'&&e.hp<600)setEnemyVariant(e,'midboss_core_open');if(stageT>=46)return;e.attackT+=dt;if(e.part==='left'||e.part==='right'){if(e.attackT>2&&e.attackT-e.lastFire>=0.85){e.lastFire=e.attackT;fan(e,90,25,13);}}else if(e.part==='core'){if(e.attackT>3&&e.attackT-e.lastFire>=1.5){e.lastFire=e.attackT;const cyc=Math.floor(e.attackT/1.5);if(cyc%2===0)ring(e,95,42,cyc*0.45,0.9);else{aimedFan(e,105,15,14);spiral(e,85,26,cyc*0.7,-0.7);}}}}
   else if(e.kind==='boss'){if(!e.entered){e.y-=120*dt;if(e.y<=470){e.y=470;e.entered=true;}e.mesh.position.copy(V(e.x,e.y));return;}if(e.part==='core')bossPhaseT+=dt;const core=enemies.find(x=>x.part==='core');
-    if(bossPhase===0){e.y=470;if(e.part==='left'||e.part==='right'){const off=e.part==='left'?0:1.1;const cyc=Math.floor((bossPhaseT-off)/3);if(bossPhaseT>=off&&e['p0_'+cyc]!==true){e['p0_'+cyc]=true;fan(e,100,27,12);}}else if(e.part==='core'){const cyc=Math.floor(bossPhaseT/3);if(bossPhaseT>=2.2&&e['coreAim_'+cyc]!==true){e['coreAim_'+cyc]=true;aimedFan(e,105,21,14);if(cyc%2===0)ring(e,90,40,cyc*0.4,0.8);else spiral(e,90,40,cyc*0.4,-0.8);}}}
+    if(bossPhase===0){e.y=470;if(e.part==='left'||e.part==='right'){const off=e.part==='left'?0:1.1;const cyc=Math.floor((bossPhaseT-off)/2.8);if(bossPhaseT>=off&&e['p0_'+cyc]!==true){e['p0_'+cyc]=true;fan(e,100,27,12);}}else if(e.part==='core'){const cyc=Math.floor(bossPhaseT/2.8);if(bossPhaseT>=2.0&&e['coreAim_'+cyc]!==true){e['coreAim_'+cyc]=true;aimedFan(e,105,21,14);if(cyc%2===0)ring(e,90,40,cyc*0.4,0.8);else spiral(e,90,40,cyc*0.4,-0.8);}}}
     else if(bossPhase===1){if(e.part==='core'){e.y=470;const ph=bossPhaseT%1.05;if(ph>0.65&&!e.p1Warned){e.p1Warned=true;se('warn');}if(bossPhaseT-e.lastFire>=0.55){e.lastFire=bossPhaseT;e.p1Warned=false;const centers=[150,210,270,330,270,210];const c=centers[Math.floor(bossPhaseT/0.55)%centers.length];for(let x=20;x<=460;x+=20){if(Math.abs(x-c)<30)continue;spawnEBullet(x,470,0,-115,'needle',e);}}}}
     else if(bossPhase===2){if(e.part==='core'){e.y=470;e.x=240+Math.sin(bossPhaseT*Math.PI*2/6)*72;
       // 4s cycle: fans at 0/0.5/1.0s, rotation -6/0/+6 deg per cycle
-      {const cyc=Math.floor(bossPhaseT/4),ct=bossPhaseT%4;for(const off of [0,0.5,1.0]){if(ct>=off&&e['fan'+cyc+'_'+off]!==true){e['fan'+cyc+'_'+off]=true;fan(e,100,31,11,-Math.PI/2+[-6,0,6][cyc%3]*Math.PI/180);}}if(ct>=1.6&&!e['spiral'+cyc]){e['spiral'+cyc]=true;spiral(e,90,48,cyc*0.5,1.1);}}
+      {const cyc=Math.floor(bossPhaseT/3.6),ct=bossPhaseT%3.6;for(const off of [0,0.5,1.0]){if(ct>=off&&e['fan'+cyc+'_'+off]!==true){e['fan'+cyc+'_'+off]=true;fan(e,100,31,11,-Math.PI/2+[-6,0,6][cyc%3]*Math.PI/180);}}if(ct>=1.6&&!e['spiral'+cyc]){e['spiral'+cyc]=true;spiral(e,90,48,cyc*0.5,1.1);}}
       // aimed burst: warn at 2.0s, 3 shots from 2.6s at 0.18s intervals, same direction
-      const acyc=Math.floor(bossPhaseT/4);
-      if(bossPhaseT%4>2.0&&e.aimWarnCyc!==acyc){e.aimWarnCyc=acyc;se('warn');}
-      if(bossPhaseT%4>=2.6&&e.aimNext===undefined&&e.aimDoneCyc!==acyc)e.aimNext=acyc*4+2.6;
+      const acyc=Math.floor(bossPhaseT/3.6);
+      if(bossPhaseT%3.6>1.8&&e.aimWarnCyc!==acyc){e.aimWarnCyc=acyc;se('warn');}
+      if(bossPhaseT%3.6>=2.3&&e.aimNext===undefined&&e.aimDoneCyc!==acyc)e.aimNext=acyc*3.6+2.3;
       if(e.aimNext!==undefined&&bossPhaseT>=e.aimNext){aimed(e,105);e.aimCount=(e.aimCount||0)+1;if(e.aimCount>=5){e.aimNext=undefined;e.aimCount=0;e.aimDoneCyc=acyc;}else e.aimNext+=0.18;}}}
     // phase timeout 30s (core only)
     if(e.part==='core'&&bossPhaseT>30){if(bossPhase<2)advanceBossPhase();else{bossActive=false;breakthrough=true;finishSequence();}}
