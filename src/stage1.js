@@ -18,7 +18,7 @@ ev(32,()=>{midActive=true;midT=0;banner('渡架','MID-BOSS');spawnEnemy('midboss
 // 48-66 reservoir
 for(let i=0;i<3;i++){const t=48+i*6;ev(t,()=>{spawnEnemy('interceptor',60,680,140,300,{});spawnEnemy('interceptor',420,680,140,300,{});});ev(t+2,()=>formation(t+2,240,680,0,-30,9,{dur:3.0}));ev(t+3,()=>spawnEnemy('turret',i%2?345:135,680,240,800,{fireInterval:1.2}));}
 // 66-86 flood
-for(let i=0;i<4;i++){const t=66+i*5,side=[135,345,345,135][i];ev(t,()=>spawnEnemy('turret',side,680,240,800,{fireInterval:1.2}));ev(t,()=>formation(t,side===135?420:60,680,0,0,8,{dur:3.2}));ev(t+1,()=>spawnEnemy('interceptor',240,680,140,300,{}));}
+for(let i=0;i<4;i++){const t=66+i*5,side=[135,345,345,135][i];ev(t,()=>spawnEnemy('turret',side,680,240,800,{fireInterval:1.2}));ev(t,()=>formation(t,side===135?60:420,680,36,0,8,{dur:3.2,curve:60}));ev(t+1,()=>spawnEnemy('interceptor',240,680,140,300,{}));}
 // 86-96 final
 for(let i=0;i<4;i++){const t=86+i*2,dir=i%2?1:-1;ev(t,()=>{for(let j=0;j<10;j++)spawnEnemy('small',dir>0?60:420,680,10,100,{path:{p0:{x:dir>0?60:420,y:680},p1:{x:dir>0?180:300,y:420},p2:{x:240,y:-40},dur:3.2},shootAt:t+1.2});});ev(t,()=>spawnEnemy('interceptor',240,680,140,300,{}));if(i%2===0)ev(t+1,()=>spawnEnemy('turret',dir>0?345:135,680,240,800,{fireInterval:1.2}));}
 ev(94,()=>{enemies.forEach(e=>e.shootAt=null);});
