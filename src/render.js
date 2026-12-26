@@ -15,7 +15,8 @@ var $=id=>document.getElementById(id);
 // --- procedural textures (fallback if Blender assets missing) ---
 function srgbTex(t){t.colorSpace=THREE.SRGBColorSpace;return t;}
 var texCache=new Map();function tex(draw){if(texCache.has(draw))return texCache.get(draw);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);const t=srgbTex(new THREE.CanvasTexture(c));texCache.set(draw,t);return t;}
-function spriteMat(t){return new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false});}
+var matCache=new Map();
+function spriteMat(t){if(!matCache.has(t))matCache.set(t,new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));return matCache.get(t);}
 function makeSprite(draw,scale){const m=new THREE.Sprite(spriteMat(tex(draw)));m.scale.set(scale,scale,1);return m;}
 var texKeyCache=new Map();
 function makeKeyedSprite(key,draw,scale){if(!texKeyCache.has(key)){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);texKeyCache.set(key,srgbTex(new THREE.CanvasTexture(c)));}const m=new THREE.Sprite(spriteMat(texKeyCache.get(key)));m.scale.set(scale,scale,1);return m;}

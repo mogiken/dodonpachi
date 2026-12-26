@@ -10,7 +10,10 @@ wrapEl.addEventListener('pointercancel',e=>{if(e.pointerId===touchId){touchActiv
 function bindBtn(id,down,up){const el=$(id);if(!el)return;el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();down();});el.addEventListener('pointerup',()=>up&&up());el.addEventListener('pointerleave',()=>up&&up());}
 bindBtn('btnBomb',()=>doBomb());
 bindBtn('btnFocus',()=>{if(!player.focus){player.focus=true;se('focus');}},()=>{if(player.focus){player.focus=false;se('focusOff');}});
-function togglePause(){if(state!=='stage'&&state!=='boss')return;paused=!paused;banner(paused?'PAUSE':'GO!');if(paused)stopBGM();else startBGM();}
+function clearInput(){for(const k in keys)keys[k]=false;touchActive=false;touchId=null;bombHeld=false;if(player.focus){player.focus=false;}}
+function togglePause(){if(state!=='stage'&&state!=='boss')return;paused=!paused;if(paused)clearInput();banner(paused?'PAUSE':'GO!');if(paused)stopBGM();else startBGM();}
+addEventListener('blur',clearInput);
+addEventListener('pointercancel',()=>{touchActive=false;touchId=null;});
 $('startBtn').addEventListener('click',startGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)togglePause();});
 try{const hi=+localStorage.getItem('tb_hi')||0;if(hi)$('hiScore').textContent='自己ベスト '+hi.toLocaleString();}catch(e){}
