@@ -15,6 +15,7 @@ ctx.scene = { add(){}, remove(){} };
 ctx.V = () => ({});
 ctx.clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 ctx.makeSprite = () => ({ position: { copy(){}, set(){} }, scale: { set(){} } });
+ctx.makeKeyedSprite = () => ({ position: { copy(){}, set(){} }, scale: { set(){} } });
 ctx.blenderSprite = () => ({ position: { copy(){}, set(){} }, scale: { set(){} } });
 ctx.se = () => {}; ctx.audio = () => {}; ctx.startBGM = () => {}; ctx.stopBGM = () => {}; ctx.bgmTick = () => {};
 for (const n of ['drawPlayer','drawSmall','drawTurret','drawInterceptor','drawBoss','drawMid','drawOrb','drawNeedle','drawBullet','drawPickup']) ctx[n] = () => {};
