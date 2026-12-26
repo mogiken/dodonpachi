@@ -1,0 +1,648 @@
+import bpy, math, os, json, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import core
+from core import *
+from core import manifest
+import materials
+
+# ---------------------------------------------------------------------------
+# Player: ivory twin-engine interceptor (nose +Y)
+# ---------------------------------------------------------------------------
+def build_player():
+    setup_scene(ortho=1.9)
+    ivory = mat("ivory", IVORY, 0.35, 0.05)
+    steel = mat("psteel", "#6E8A9A", 0.25, 0.6)
+    dark = mat("pdark", "#050A0E", 0.35, 0.4)
+    glass = mat("pglass", "#1E4E63", 0.12, 0.2)
+    orange = materials.emissive_small("pglow", color="#C99A2E", strength=0.8)
+    neon = mat("pneon", "#2A3742", 0.35, 0.6)
+    yellow = mat("pmark", YELLOW, 0.4, 0.1)
+    # fuselage
+    cone("nose", (0, 0.55, 0), 0.16, 0.7, ivory, rot=(math.radians(90), 0, 0))
+    box("noseStripe", (0, 0.55, 0.13), (0.045, 0.26, 0.02), yellow, bevel=0.01)
+    hull("body", (0, 0, 0), 0.22, 0.55, 0.12, ivory)
+    box("deck", (0, 0.05, 0.13), (0.16, 0.5, 0.03), ivory)
+    box("spine", (0, 0.08, 0.165), (0.055, 0.46, 0.025), steel, bevel=0.01)
+    hull("cockpit", (0, 0.25, 0.12), 0.115, 0.22, 0.06, glass)
+    box("canopyFrameA", (0, 0.44, 0.15), (0.125, 0.025, 0.03), dark, bevel=0.01)
+    box("canopyFrameB", (0, 0.07, 0.15), (0.13, 0.025, 0.03), dark, bevel=0.01)
+    box("canopyFrameL", (-0.125, 0.25, 0.15), (0.02, 0.2, 0.03), dark, bevel=0.01)
+    box("canopyFrameR", (0.125, 0.25, 0.15), (0.02, 0.2, 0.03), dark, bevel=0.01)
+    # forked swept wings
+    prism("wingL", (-0.44, -0.14, 0), 0.42, 0.15, 0.76, 0.05, ivory, side=-1, sweep=0.18)
+    prism("wingR", (0.44, -0.14, 0), 0.42, 0.15, 0.76, 0.05, ivory, side=1, sweep=0.18)
+    box("wingRootL", (-0.27, -0.12, 0.02), (0.1, 0.26, 0.055), ivory)
+    box("wingRootR", (0.27, -0.12, 0.02), (0.1, 0.26, 0.055), ivory)
+    box("wingTopL", (-0.45, -0.15, 0.045), (0.3, 0.12, 0.015), ivory, rot=(0, 0, math.radians(18)))
+    box("wingTopR", (0.45, -0.15, 0.045), (0.3, 0.12, 0.015), ivory, rot=(0, 0, math.radians(-18)))
+    box("wingStripeL", (-0.45, -0.15, 0.062), (0.28, 0.035, 0.015), yellow, rot=(0, 0, math.radians(18)), bevel=0.008)
+    box("wingStripeR", (0.45, -0.15, 0.062), (0.28, 0.035, 0.015), yellow, rot=(0, 0, math.radians(-18)), bevel=0.008)
+    box("wingLineL", (-0.45, -0.15, 0.075), (0.24, 0.018, 0.01), dark, rot=(0, 0, math.radians(18)), bevel=0.006)
+    box("wingLineR", (0.45, -0.15, 0.075), (0.24, 0.018, 0.01), dark, rot=(0, 0, math.radians(-18)), bevel=0.006)
+    box("wingNeonL", (-0.45, -0.15, 0.09), (0.3, 0.02, 0.012), neon, rot=(0, 0, math.radians(18)), bevel=0.006)
+    box("wingNeonR", (0.45, -0.15, 0.09), (0.3, 0.02, 0.012), neon, rot=(0, 0, math.radians(-18)), bevel=0.006)
+    box("spineNeon", (0, 0.08, 0.19), (0.03, 0.42, 0.012), neon, bevel=0.006)
+    box("tipL", (-0.78, -0.14, 0.02), (0.055, 0.11, 0.04), steel, bevel=0.012)
+    box("tipR", (0.78, -0.14, 0.02), (0.055, 0.11, 0.04), steel, bevel=0.012)
+    box("tipLightL", (-0.78, -0.09, 0.06), (0.035, 0.045, 0.02), orange, bevel=0.008)
+    box("tipLightR", (0.78, -0.09, 0.06), (0.035, 0.045, 0.02), orange, bevel=0.008)
+    # intakes
+    box("intakeL", (-0.28, 0.05, 0), (0.095, 0.18, 0.1), dark)
+    box("intakeR", (0.28, 0.05, 0), (0.095, 0.18, 0.1), dark)
+    box("intakeFrameL", (-0.28, 0.05, 0.065), (0.12, 0.2, 0.03), ivory)
+    box("intakeFrameR", (0.28, 0.05, 0.065), (0.12, 0.2, 0.03), ivory)
+    box("intakeLipL", (-0.28, 0.235, 0.02), (0.105, 0.025, 0.085), steel, bevel=0.01)
+    box("intakeLipR", (0.28, 0.235, 0.02), (0.105, 0.025, 0.085), steel, bevel=0.01)
+    box("intakeGrilleL", (-0.28, 0.1, 0.09), (0.06, 0.015, 0.02), steel, bevel=0.006)
+    box("intakeGrilleR", (0.28, 0.1, 0.09), (0.06, 0.015, 0.02), steel, bevel=0.006)
+    # engines / nozzles
+    box("exhaustL", (-0.12, -0.56, 0), (0.1, 0.09, 0.085), dark)
+    box("exhaustR", (0.12, -0.56, 0), (0.1, 0.09, 0.085), dark)
+    cyl("engineRingL", (-0.12, -0.58, 0), 0.1, 0.07, steel, rot=(math.radians(90), 0, 0))
+    cyl("engineRingR", (0.12, -0.58, 0), 0.1, 0.07, steel, rot=(math.radians(90), 0, 0))
+    cyl("engineL", (-0.12, -0.57, 0), 0.082, 0.12, orange, rot=(math.radians(90), 0, 0))
+    cyl("engineR", (0.12, -0.57, 0), 0.082, 0.12, orange, rot=(math.radians(90), 0, 0))
+    cyl("glowL", (-0.12, -0.64, 0), 0.05, 0.05, orange, rot=(math.radians(90), 0, 0))
+    cyl("glowR", (0.12, -0.64, 0), 0.05, 0.05, orange, rot=(math.radians(90), 0, 0))
+    # tail fins + surface panels
+    box("tailL", (-0.17, -0.44, 0.055), (0.05, 0.2, 0.035), dark, rot=(0, 0, math.radians(14)))
+    box("tailR", (0.17, -0.44, 0.055), (0.05, 0.2, 0.035), dark, rot=(0, 0, math.radians(-14)))
+    box("panelL", (-0.21, 0.05, 0.13), (0.04, 0.34, 0.018), steel, bevel=0.008)
+    box("panelR", (0.21, 0.05, 0.13), (0.04, 0.34, 0.018), steel, bevel=0.008)
+    # twin cannon barrels
+    box("gunL", (-0.08, 0.72, 0.055), (0.03, 0.28, 0.03), steel)
+    box("gunR", (0.08, 0.72, 0.055), (0.03, 0.28, 0.03), steel)
+    box("gunTipL", (-0.08, 0.9, 0.055), (0.036, 0.035, 0.036), dark, bevel=0.008)
+    box("gunTipR", (0.08, 0.9, 0.055), (0.036, 0.035, 0.036), dark, bevel=0.008)
+    # Remake pass: raised panel plates, second neon layer, cockpit highlight
+    for side in (-1, 1):
+        box(f"wingPlate{side}", (side * 0.45, -0.15, 0.055), (0.26, 0.09, 0.012), steel,
+            rot=(0, 0, math.radians(side * 18)), bevel=0.006)
+        box(f"wingNeon2_{side}", (side * 0.45, -0.15, 0.105), (0.26, 0.012, 0.01),
+            neon, rot=(0, 0, math.radians(side * 18)), bevel=0.004)
+        box(f"panelNeon{side}", (side * 0.21, 0.05, 0.145), (0.012, 0.3, 0.01), neon, bevel=0.004)
+        cyl(f"rivet{side}", (side * 0.45, -0.15, 0.07), 0.018, 0.02, dark,
+            rot=(math.radians(90), 0, 0), verts=12)
+    box("cockpitHi", (0, 0.32, 0.185), (0.05, 0.12, 0.012), neon, bevel=0.004)
+    box("deckNeon", (0, 0.08, 0.19), (0.02, 0.38, 0.01), neon, bevel=0.004)
+    for side in (-1, 1):
+        cyl(f"engineGlowRing{side}", (side * 0.12, -0.6, 0.02), 0.11, 0.03, orange,
+            rot=(math.radians(90), 0, 0), verts=24)
+
+    hit = [0.5, 0.5]
+    muzzle_w = (0.0, 0.9)
+    nozzle_w = (0.0, -0.67)
+    anchors = {"muzzle": anchor(*muzzle_w), "nozzle": anchor(*nozzle_w), "hit": hit}
+    render("player", 90, 4, anchors=anchors, extra={"bank": 0, "role": "player"})
+    for a in (-24, -12, 12, 24):
+        va = {
+            "muzzle": anchor(*rot2(*muzzle_w, a)),
+            "nozzle": anchor(*rot2(*nozzle_w, a)),
+            "hit": hit,
+        }
+        render_variant(f"player_{a}", 90, a, 4, anchors=va, extra={"bank": a, "role": "player"})
+
+
+# ---------------------------------------------------------------------------
+# Small enemy: oxidised copper delta wing (nose -Y)
+# ---------------------------------------------------------------------------
+def build_small():
+    setup_scene(ortho=1.8)
+    rust = materials.rust("rust")
+    steel = materials.steel("ssteel", color="#6E8A9A")
+    dark = materials.dark("dark2")
+    glass = materials.glass("glassS")
+    glow = materials.emissive_small("glowS", strength=0.9)
+    neon = materials.marking("stripeS")
+    neonPink = materials.marking("stripeS2", color=RUST)
+    cone("nose", (0, -0.45, 0), 0.13, 0.6, steel, rot=(math.radians(-90), 0, 0), radius2=0.06)
+    hull("body", (0, 0, 0), 0.18, 0.4, 0.1, rust)
+    prism("wingL", (-0.32, 0.08, 0), 0.26, 0.08, 0.68, 0.04, rust, side=-1, sweep=0.12)
+    prism("wingR", (0.32, 0.08, 0), 0.26, 0.08, 0.68, 0.04, rust, side=1, sweep=0.12)
+    box("wingTopL", (-0.34, 0.08, 0.045), (0.2, 0.09, 0.015), rust, rot=(0, 0, math.radians(10)))
+    box("wingTopR", (0.34, 0.08, 0.045), (0.2, 0.09, 0.015), rust, rot=(0, 0, math.radians(-10)))
+    box("wingStripe", (0, 0.08, 0.06), (0.36, 0.035, 0.018), dark, bevel=0.008)
+    box("notch", (0, 0.12, 0.065), (0.11, 0.075, 0.025), dark, bevel=0.012)
+    box("frameL", (-0.17, 0.1, 0.02), (0.035, 0.28, 0.03), dark, rot=(0, 0, math.radians(15)))
+    box("frameR", (0.17, 0.1, 0.02), (0.035, 0.28, 0.03), dark, rot=(0, 0, math.radians(-15)))
+    box("cockpit", (0, -0.14, 0.085), (0.09, 0.17, 0.035), glass, bevel=0.015)
+    box("finL", (-0.33, 0.23, 0), (0.07, 0.11, 0.04), steel, rot=(0, 0, math.radians(20)))
+    box("finR", (0.33, 0.23, 0), (0.07, 0.11, 0.04), steel, rot=(0, 0, math.radians(-20)))
+    box("panelL", (-0.14, 0, 0.06), (0.035, 0.28, 0.018), dark, bevel=0.008)
+    box("panelR", (0.14, 0, 0.06), (0.035, 0.28, 0.018), dark, bevel=0.008)
+    box("gun", (0, -0.74, 0.05), (0.03, 0.18, 0.03), steel)
+    cyl("engine", (0, 0.44, 0), 0.08, 0.12, glow, rot=(math.radians(90), 0, 0))
+    cyl("engineRing", (0, 0.42, 0), 0.1, 0.05, steel, rot=(math.radians(90), 0, 0))
+    cyl("glow", (0, 0.52, 0), 0.04, 0.06, glow, rot=(math.radians(90), 0, 0))
+    box("wingNeonL", (-0.34, 0.08, 0.06), (0.22, 0.018, 0.012), neonPink, rot=(0, 0, math.radians(10)))
+    box("wingNeonR", (0.34, 0.08, 0.06), (0.22, 0.018, 0.012), neon, rot=(0, 0, math.radians(-10)))
+    box("spineNeon", (0, 0.08, 0.11), (0.018, 0.3, 0.012), neon)
+    # Remake pass: raised wing plates, second neon layer, cockpit highlight
+    for side in (-1, 1):
+        box(f"wingPlateS{side}", (side * 0.34, 0.08, 0.055), (0.18, 0.07, 0.012), steel,
+            rot=(0, 0, math.radians(side * 10)), bevel=0.006)
+        box(f"wingNeon2S{side}", (side * 0.34, 0.08, 0.075), (0.18, 0.012, 0.01),
+            neonPink if side < 0 else neon, rot=(0, 0, math.radians(side * 10)), bevel=0.004)
+        cyl(f"rivetS{side}", (side * 0.34, 0.08, 0.065), 0.016, 0.02, dark,
+            rot=(math.radians(90), 0, 0), verts=12)
+    box("cockpitHiS", (0, -0.14, 0.115), (0.04, 0.1, 0.012), neon, bevel=0.004)
+    cyl("engineRingS", (0, 0.44, 0.02), 0.11, 0.03, steel, rot=(math.radians(90), 0, 0), verts=24)
+
+    hit = [0.5, 0.5]
+    muzzle_w = (0.0, -0.84)
+    anchors = {"muzzle": anchor(*muzzle_w), "hit": hit}
+    render("small", 64, 4, anchors=anchors, extra={"role": "small"})
+    for a in (-12, 12):
+        va = {"muzzle": anchor(*rot2(*muzzle_w, a)), "hit": hit}
+        render_variant(f"small_{a}", 64, a, 4, anchors=va, extra={"tilt": a, "role": "small"})
+
+
+# ---------------------------------------------------------------------------
+# Supply carrier: small airframe with yellow cargo band (rare, drops bomb)
+# ---------------------------------------------------------------------------
+def build_supply():
+    setup_scene(ortho=1.55)
+    rust = materials.rust("rustS")
+    ivory = materials.armor("ivoryS")
+    steel = materials.steel("steelS", color="#7E97A8")
+    dark = materials.dark("darkS")
+    yellow = materials.marking("yellowS", color="#8A6A1F")
+    glow = materials.emissive_small("glowSup", strength=0.9)
+    neon = materials.marking("stripeSup")
+    neonPink = materials.marking("stripeSup2", color=RUST)
+    cone("nose", (0, -0.42, 0), 0.16, 0.55, steel, rot=(math.radians(-90), 0, 0), radius2=0.07)
+    hull("body", (0, 0, 0), 0.23, 0.45, 0.13, rust)
+    box("cargoBand", (0, 0.02, 0.08), (0.24, 0.13, 0.06), yellow, bevel=0.02)
+    box("cargoBay", (0, 0.08, 0.11), (0.16, 0.2, 0.05), ivory, bevel=0.02)
+    box("bayLine", (0, 0.08, 0.15), (0.12, 0.02, 0.015), dark, bevel=0.006)
+    prism("wingL", (-0.42, 0.05, 0), 0.32, 0.12, 0.8, 0.05, rust, side=-1, sweep=0.12)
+    prism("wingR", (0.42, 0.05, 0), 0.32, 0.12, 0.8, 0.05, rust, side=1, sweep=0.12)
+    box("wingTopL", (-0.45, 0.05, 0.05), (0.26, 0.12, 0.018), ivory, rot=(0, 0, math.radians(8)))
+    box("wingTopR", (0.45, 0.05, 0.05), (0.26, 0.12, 0.018), ivory, rot=(0, 0, math.radians(-8)))
+    box("wingNeonL", (-0.45, 0.05, 0.065), (0.24, 0.018, 0.012), neonPink, rot=(0, 0, math.radians(8)))
+    box("wingNeonR", (0.45, 0.05, 0.065), (0.24, 0.018, 0.012), neon, rot=(0, 0, math.radians(-8)))
+    cyl("podL", (-0.48, 0.1, 0.02), 0.1, 0.5, steel, rot=(math.radians(90), 0, 0))
+    cyl("podR", (0.48, 0.1, 0.02), 0.1, 0.5, steel, rot=(math.radians(90), 0, 0))
+    box("podStripeL", (-0.48, 0.1, 0.11), (0.06, 0.2, 0.015), yellow, bevel=0.006)
+    box("podStripeR", (0.48, 0.1, 0.11), (0.06, 0.2, 0.015), yellow, bevel=0.006)
+    box("cockpit", (0, -0.2, 0.1), (0.09, 0.15, 0.04), dark, bevel=0.015)
+    box("finL", (-0.3, 0.34, 0.03), (0.06, 0.16, 0.04), steel, rot=(0, 0, math.radians(16)))
+    box("finR", (0.3, 0.34, 0.03), (0.06, 0.16, 0.04), steel, rot=(0, 0, math.radians(-16)))
+    cyl("engineL", (-0.12, 0.48, 0), 0.075, 0.12, glow, rot=(math.radians(90), 0, 0))
+    cyl("engineR", (0.12, 0.48, 0), 0.075, 0.12, glow, rot=(math.radians(90), 0, 0))
+    cyl("glowL", (-0.12, 0.56, 0), 0.045, 0.05, glow, rot=(math.radians(90), 0, 0))
+    cyl("glowR", (0.12, 0.56, 0), 0.045, 0.05, glow, rot=(math.radians(90), 0, 0))
+    # Remake pass: raised wing plates, second neon layer, engine rings
+    for side in (-1, 1):
+        box(f"wingPlateSup{side}", (side * 0.45, 0.05, 0.06), (0.22, 0.08, 0.012), ivory,
+            rot=(0, 0, math.radians(side * 8)), bevel=0.006)
+        box(f"wingNeon2Sup{side}", (side * 0.45, 0.05, 0.08), (0.22, 0.012, 0.01),
+            neonPink if side < 0 else neon, rot=(0, 0, math.radians(side * 8)), bevel=0.004)
+        cyl(f"engineRingSup{side}", (side * 0.12, 0.48, 0.02), 0.1, 0.03, steel,
+            rot=(math.radians(90), 0, 0), verts=24)
+    box("cargoNeon", (0, 0.02, 0.145), (0.18, 0.012, 0.01), neon, bevel=0.004)
+    render("supply", 64, 4, anchors={"hit": [0.5, 0.5], "muzzle": [0.5, 0.5]}, extra={"role": "supply"})
+
+
+# ---------------------------------------------------------------------------
+# Small wing debris pieces (spawned when a small enemy is shot down)
+# ---------------------------------------------------------------------------
+def build_debris():
+    for side, tag in ((-1, "l"), (1, "r")):
+        setup_scene(ortho=1.2)
+        rust = materials.rust(f"rustD{tag}")
+        steel = materials.steel(f"steelD{tag}", color="#7E97A8")
+        dark = materials.dark(f"darkD{tag}")
+        neonD = materials.marking(f"stripeD{tag}", color=RUST if side < 0 else YELLOW)
+        prism("wing", (side * 0.18, 0.0, 0), 0.34, 0.1, 0.6, 0.06, rust, side=side, sweep=0.1)
+        box("wingNeon", (side * 0.18, 0.0, 0.045), (0.22, 0.018, 0.012), neonD, rot=(0, 0, math.radians(side * -15)))
+        box("spar", (side * 0.18, 0.06, 0.04), (0.22, 0.025, 0.02), dark, rot=(0, 0, math.radians(side * -15)), bevel=0.008)
+        box("stub", (side * 0.04, -0.06, 0.02), (0.09, 0.09, 0.05), steel, bevel=0.015)
+        cyl("tip", (side * 0.42, 0.02, 0.03), 0.04, 0.12, rust, rot=(math.radians(90), 0, 0), verts=8)
+        render(f"debris_small_{tag}", 28, 4, anchors={"hit": [0.5, 0.5]}, extra={"role": "debris"})
+
+
+# ---------------------------------------------------------------------------
+# Turret: octagonal base + rotating turret + barrel (states for warning/fire/recoil)
+# ---------------------------------------------------------------------------
+def build_turret():
+    setup_scene(ortho=1.85)
+    steel = materials.steel("steel")
+    rust = materials.rust("rust2")
+    dark = materials.dark("dark3")
+    warn = materials.emissive_small("warn", color=AMBER, strength=0.9)
+    warnOff = mat("warnOff", "#5A1E22", 0.4, 0.1)
+    neon = materials.marking("stripeT")  # muted yellow panel line, not neon
+    neonPink = materials.marking("stripeT2", color=RUST)
+    # fixed octagonal emplacement
+    cyl("base", (0, 0, 0), 0.5, 0.25, steel, verts=8)
+    cyl("quayShadow", (0, 0, -0.18), 0.64, 0.04, dark, verts=24)
+    cyl("baseCollar", (0, 0, 0.05), 0.42, 0.08, steel)
+    for i in range(8):
+        ang = math.radians(22.5 + i * 45)
+        box(f"bolt{i}", (math.cos(ang) * 0.44, math.sin(ang) * 0.44, 0.08), (0.035, 0.035, 0.03), dark,
+            bevel=0.008)
+    box("shieldL", (-0.45, 0, 0.1), (0.12, 0.35, 0.12), steel)
+    box("shieldR", (0.45, 0, 0.1), (0.12, 0.35, 0.12), steel)
+    box("shieldStripeL", (-0.45, 0.1, 0.2), (0.04, 0.2, 0.02), dark, bevel=0.008)
+    box("shieldStripeR", (0.45, 0.1, 0.2), (0.04, 0.2, 0.02), dark, bevel=0.008)
+    box("shieldNeonL", (-0.45, 0.1, 0.215), (0.018, 0.22, 0.012), neonPink)
+    box("shieldNeonR", (0.45, 0.1, 0.215), (0.018, 0.22, 0.012), neon)
+    box("panelL", (-0.25, 0.15, 0.2), (0.08, 0.2, 0.03), rust)
+    box("panelR", (0.25, 0.15, 0.2), (0.08, 0.2, 0.03), rust)
+    box("rivetL", (-0.35, 0.2, 0.18), (0.04, 0.04, 0.03), dark, bevel=0.01)
+    box("rivetR", (0.35, 0.2, 0.18), (0.04, 0.04, 0.03), dark, bevel=0.01)
+    cyl("pipeL", (-0.55, -0.1, 0.1), 0.05, 0.35, dark, rot=(math.radians(90), 0, 0))
+    cyl("pipeR", (0.55, -0.1, 0.1), 0.05, 0.35, dark, rot=(math.radians(90), 0, 0))
+    # rotating assembly
+    cyl("turretRing", (0, 0.1, 0.12), 0.36, 0.06, dark, verts=16)
+    cyl("turret", (0, 0.1, 0.15), 0.3, 0.3, rust)
+    box("panel", (0, 0.25, 0.18), (0.2, 0.1, 0.04), rust)
+    box("warnLight", (0, 0.25, 0.25), (0.07, 0.07, 0.035), warnOff, bevel=0.012)
+    box("barrel", (0, -0.45, 0.15), (0.1, 0.5, 0.1), dark)
+    box("barrelRing", (0, -0.35, 0.15), (0.13, 0.06, 0.13), steel)
+    box("barrelNeon", (0, -0.35, 0.22), (0.02, 0.06, 0.012), neonPink)
+    for i, dy in enumerate((-0.28, -0.42, -0.56)):
+        cyl(f"barrelSeg{i}", (0, dy, 0.15), 0.11, 0.07, steel, rot=(math.radians(90), 0, 0))
+    cyl("muzzle", (0, -0.72, 0.15), 0.09, 0.12, dark, rot=(math.radians(90), 0, 0))
+    # Remake pass: base neon ring + second neon layer on panels
+    cyl("baseNeonRing", (0, 0, 0.1), 0.5, 0.03, neon, verts=24)
+    box("panelNeon2L", (-0.25, 0.15, 0.235), (0.018, 0.18, 0.012), neonPink, bevel=0.004)
+    box("panelNeon2R", (0.25, 0.15, 0.235), (0.018, 0.18, 0.012), neon, bevel=0.004)
+    box("turretNeon2", (0, 0.25, 0.22), (0.16, 0.018, 0.012), neonPink, bevel=0.004)
+    barrel_parts = ("barrel", "muzzle", "barrelRing")
+    barrel_prefix = ("barrelSeg",)
+
+    def is_barrel(o):
+        return o.name in barrel_parts or o.name.startswith(barrel_prefix) or o.name == "muzzleGlow"
+
+    def barrel_rot(a):
+        m = Matrix.Rotation(math.radians(a), 4, "Z")
+        for o in bpy.context.scene.objects:
+            if o.type == "MESH" and is_barrel(o):
+                o.matrix_world = m @ o.matrix_world
+
+    barrel_rot(0)
+    muzzle_w = (0.0, -0.78)
+    state_mat = mat("stateMat", IVORY, 0.4, 0.1)
+    render("turret", 90, 4, anchors={"muzzle": anchor(*muzzle_w), "hit": [0.5, 0.5]},
+           extra={"role": "turret", "state": "idle"})
+    for a, tag in ((-30, "aimL"), (30, "aimR")):
+        barrel_rot(a)
+        render(f"turret_{tag}", 90, 4,
+               anchors={"muzzle": anchor(*rot2(*muzzle_w, a)), "hit": [0.5, 0.5]},
+               extra={"barrel": tag, "role": "turret", "state": "aim"})
+        barrel_rot(-a)
+    # recoil: barrel shifts back (+Y) ~3px at display 90
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH" and is_barrel(o):
+            o.location += Vector((0, 0.08, 0))
+    render("turret_recoil", 90, 4, anchors={"muzzle": anchor(0.0, -0.70), "hit": [0.5, 0.5]},
+           extra={"barrel": "recoil", "role": "turret", "state": "recoil"})
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH" and is_barrel(o):
+            o.location -= Vector((0, 0.08, 0))
+    # opening warning glow (0.55s before firing)
+    glow = materials.emissive_small("muzzleGlow", color=AMBER, strength=1.0)
+    cyl("muzzleGlow", (0, -0.78, 0.15), 0.14, 0.06, glow, rot=(math.radians(90), 0, 0))
+    bpy.data.objects["warnLight"].data.materials[0] = warn
+    render("turret_open", 90, 4, anchors={"muzzle": anchor(*muzzle_w), "hit": [0.5, 0.5]},
+           extra={"barrel": "open", "role": "turret", "state": "warn"})
+    bpy.data.objects.remove(bpy.data.objects["muzzleGlow"], do_unlink=True)
+    # firing flash frame
+    flash = materials.emissive_small("muzzleFlash", color="#FFC24A", strength=1.6)
+    cyl("muzzleFlashCore", (0, -0.84, 0.16), 0.17, 0.05, flash, rot=(math.radians(90), 0, 0), verts=12)
+    cone("muzzleFlashSpike", (0, -0.96, 0.16), 0.11, 0.22, flash, rot=(math.radians(90), 0, 0), verts=12)
+    render("turret_fire", 90, 4, anchors={"muzzle": anchor(*muzzle_w), "hit": [0.5, 0.5]},
+           extra={"barrel": "fire", "role": "turret", "state": "fire"})
+    bpy.data.objects.remove(bpy.data.objects["muzzleFlashCore"], do_unlink=True)
+    bpy.data.objects.remove(bpy.data.objects["muzzleFlashSpike"], do_unlink=True)
+
+
+# ---------------------------------------------------------------------------
+# Interceptor: copper crescent-wing craft, 3 wing-open frames
+# ---------------------------------------------------------------------------
+def build_interceptor():
+    setup_scene(ortho=2.0)
+    rust = materials.rust("rust3")
+    steel = materials.steel("steelI", color="#7E97A8")
+    dark = materials.dark("dark4")
+    glow = materials.emissive_small("glowI", strength=0.9)
+    glass = materials.glass("glassI")
+    neon = materials.marking("stripeI")
+    neonPink = materials.marking("stripeI2", color=RUST)
+    cone("nose", (0, -0.5, 0), 0.15, 0.6, steel, rot=(math.radians(-90), 0, 0), radius2=0.05)
+    hull("body", (0, 0, 0), 0.2, 0.5, 0.12, rust)
+    box("cockpit", (0, -0.12, 0.12), (0.08, 0.2, 0.04), glass, bevel=0.015)
+    # crescent wings: inner blade + swept outer blade per side
+    for side in (-1, 1):
+        tag = "L" if side < 0 else "R"
+        prism(f"wing{tag}", (side * 0.42, 0.04, 0), 0.36, 0.12, 0.56, 0.05, rust, side=side, sweep=0.16)
+        prism(f"wingOuter{tag}", (side * 0.66, 0.16, 0), 0.2, 0.06, 0.42, 0.045, rust, side=side, sweep=0.14)
+        box(f"wingTop{tag}", (side * 0.42, 0.04, 0.045), (0.24, 0.11, 0.015), rust,
+            rot=(0, 0, math.radians(-side * 18)))
+        box(f"wingStripe{tag}", (side * 0.42, 0.04, 0.06), (0.24, 0.032, 0.015), dark,
+            rot=(0, 0, math.radians(-side * 18)), bevel=0.008)
+        box(f"wingNeon{tag}", (side * 0.42, 0.04, 0.075), (0.24, 0.018, 0.012), neonPink if side < 0 else neon,
+            rot=(0, 0, math.radians(-side * 18)))
+        box(f"panel{tag}", (side * 0.45, 0.04, 0.065), (0.035, 0.28, 0.018), dark, bevel=0.008)
+        box(f"tip{tag}", (side * 0.8, 0.02, 0.02), (0.05, 0.11, 0.035), steel, bevel=0.012)
+        box(f"fin{tag}", (side * 0.3, 0.34, 0.03), (0.07, 0.13, 0.04), steel,
+            rot=(0, 0, math.radians(-side * 16)))
+        box(f"frame{tag}", (side * 0.2, 0.02, 0.02), (0.035, 0.34, 0.03), dark,
+            rot=(0, 0, math.radians(-side * 12)))
+        cyl(f"gunUnder{tag}", (side * 0.12, -0.56, -0.06), 0.04, 0.26, dark,
+            rot=(math.radians(90), 0, 0))
+        cyl(f"gun{tag}", (side * 0.12, -0.72, 0.05), 0.04, 0.28, dark, rot=(math.radians(90), 0, 0))
+    box("cavityFrame", (0, 0, 0.1), (0.14, 0.24, 0.03), steel, bevel=0.015)
+    box("cavity", (0, 0, 0.115), (0.1, 0.28, 0.035), dark, bevel=0.015)
+    cyl("engine", (0, 0.5, 0), 0.09, 0.12, glow, rot=(math.radians(90), 0, 0))
+    cyl("engineRing", (0, 0.48, 0), 0.115, 0.05, steel, rot=(math.radians(90), 0, 0))
+    cyl("glow", (0, 0.58, 0), 0.05, 0.05, glow, rot=(math.radians(90), 0, 0))
+    box("tailL", (-0.18, -0.42, 0.05), (0.05, 0.18, 0.035), dark, rot=(0, 0, math.radians(-14)))
+    box("tailR", (0.18, -0.42, 0.05), (0.05, 0.18, 0.035), dark, rot=(0, 0, math.radians(14)))
+    # Remake pass: raised wing plates, second neon layer, cockpit highlight
+    for side in (-1, 1):
+        tag = "L" if side < 0 else "R"
+        box(f"wingPlateI{tag}", (side * 0.42, 0.04, 0.055), (0.2, 0.08, 0.012), steel,
+            rot=(0, 0, math.radians(-side * 18)), bevel=0.006)
+        box(f"wingNeon2I{tag}", (side * 0.42, 0.04, 0.085), (0.2, 0.012, 0.01),
+            neonPink if side < 0 else neon, rot=(0, 0, math.radians(-side * 18)), bevel=0.004)
+    box("cockpitHiI", (0, -0.12, 0.135), (0.04, 0.1, 0.012), neon, bevel=0.004)
+    cyl("engineRingI", (0, 0.5, 0.02), 0.115, 0.03, steel, rot=(math.radians(90), 0, 0), verts=24)
+
+    hit = [0.5, 0.5]
+    muzzle_w = (0.0, -0.86)
+    anchors = {"muzzle": anchor(*muzzle_w), "hit": hit}
+    render("interceptor", 90, 4, anchors=anchors, extra={"wings": "closed", "role": "interceptor"})
+
+    left_parts = ("wingL", "wingOuterL", "wingTopL", "wingStripeL", "panelL", "tipL", "finL", "frameL")
+    right_parts = ("wingR", "wingOuterR", "wingTopR", "wingStripeR", "panelR", "tipR", "finR", "frameR")
+    cur = 0
+
+    def set_open(deg):
+        nonlocal cur
+        dl = deg - cur
+        cur = deg
+        ml = Matrix.Rotation(math.radians(dl), 4, "Z")
+        mr = Matrix.Rotation(math.radians(-dl), 4, "Z")
+        for o in bpy.context.scene.objects:
+            if o.name in left_parts:
+                o.matrix_world = ml @ o.matrix_world
+            if o.name in right_parts:
+                o.matrix_world = mr @ o.matrix_world
+
+    set_open(6)
+    render("interceptor_open1", 90, 4, anchors=anchors, extra={"wings": "half", "wings_deg": 6, "role": "interceptor"})
+    set_open(12)
+    render("interceptor_open", 90, 4, anchors=anchors, extra={"wings": "open", "wings_deg": 12, "role": "interceptor"})
+
+
+# ---------------------------------------------------------------------------
+# Mid-boss "渡架": steel gantry with two side gun carriages + central core
+# ---------------------------------------------------------------------------
+def _build_midboss_scene(broken=None, core_open=False):
+    setup_scene(ortho=3.3)
+    steel = mat("steel2", "#7E97A8", 0.3, 0.6)
+    rust = mat("rust4", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
+    yellow = mat("yellowM", "#8A6A1F", 0.45, 0.1, emissive="#8A6A1F", e_strength=0.15)
+    dark = mat("darkM", "#050A0E", 0.35, 0.4)
+    coreGlow = mat("coreGlow", AMBER, 0.3, 0.2, emissive=AMBER, e_strength=1.4)
+    spark = mat("sparkM", "#FFD27A", 0.3, 0.1, emissive="#FFB04A", e_strength=1.2)
+    ivory = mat("ivoryM", IVORY, 0.4, 0.1)
+    # muted painted markings only (no emissive neon): steel-blue / rust tones
+    neon = mat("neonM", "#465E70", 0.45, 0.35)
+    neonPink = mat("neonPinkM", "#6B3A28", 0.55, 0.2)
+    # main girder + truss
+    box("girder", (0, 0, 0), (1.3, 0.2, 0.2), steel)
+    box("girderNeon", (0, 0, 0.11), (1.28, 0.03, 0.012), neonPink)
+    box("girderTop", (0, 0.16, 0.06), (1.3, 0.05, 0.1), steel, bevel=0.015)
+    for i, x in enumerate((-0.95, -0.6, -0.3, 0.3, 0.6, 0.95)):
+        box(f"rib{i}", (x, 0, 0.22), (0.06, 0.22, 0.05), dark, bevel=0.01)
+    for i, x in enumerate((-0.9, -0.45, 0.45, 0.9)):
+        cyl(f"pipeSeg{i}", (x, 0.0, 0.23), 0.085, 0.28, steel, rot=(math.radians(90), 0, 0))
+        box(f"pipeRivet{i}", (x, 0.12, 0.25), (0.045, 0.045, 0.03), dark, bevel=0.008)
+    # central control block
+    hull("center", (0, 0, 0.13), 0.4, 0.4, 0.24, steel)
+    box("centerDeck", (0, 0.05, 0.32), (0.3, 0.24, 0.05), ivory)
+    box("centerFrame", (0, -0.18, 0.34), (0.34, 0.08, 0.06), dark)
+    # shutter slats (yellow industrial shutters, slightly open when core_open)
+    for i, dy in enumerate((-0.08, 0.0, 0.08)):
+        box(f"shutter{i}", (0, dy - 0.42, 0.13), (0.3, 0.055, 0.045), rust,
+            rot=(0, 0, math.radians(4 if i % 2 else -4)), bevel=0.012)
+    hull("coreRing", (0, 0, 0.3), 0.27, 0.27, 0.06, dark)
+    hull("coreNeonRing", (0, 0, 0.38), 0.22, 0.22, 0.03, neon)
+    hull("core", (0, 0, 0.34), 0.17, 0.17, 0.07, coreGlow)
+
+    def carriage(tag, x, ruined=False):
+        if ruined:
+            # wrecked carriage: tilted torn hull, exposed frame, severed pipe, sparks
+            hull(f"{tag}Hull", (x, 0.06, 0.02), 0.24, 0.2, 0.08, dark)
+            box(f"{tag}Struct", (x, 0.1, 0.08), (0.2, 0.16, 0.06), rust,
+                rot=(0, 0, math.radians(18 if x < 0 else -18)))
+            box(f"{tag}Rip", (x * 0.86, 0.16, 0.1), (0.1, 0.24, 0.05), steel,
+                rot=(0, 0, math.radians(35 if x < 0 else -35)))
+            cyl(f"{tag}Spark", (x * 0.72, -0.1, 0.16), 0.08, 0.06, spark, rot=(math.radians(75), 0, 0), verts=12)
+            box(f"{tag}Crack", (x, -0.02, 0.14), (0.03, 0.22, 0.03), spark, rot=(0, 0, math.radians(24)))
+            return
+        hull(f"{tag}Hull", (x, 0, 0.05), 0.3, 0.3, 0.13, rust)
+        box(f"{tag}Deck", (x, 0.02, 0.16), (0.24, 0.2, 0.04), steel)
+        box(f"{tag}Stripe", (x, 0.02, 0.2), (0.2, 0.04, 0.02), yellow, bevel=0.008)
+        box(f"{tag}Neon", (x, 0.02, 0.215), (0.22, 0.018, 0.012), neonPink if x < 0 else neon)
+        cyl(f"{tag}Turret", (x, -0.06, 0.2), 0.14, 0.14, steel)
+        cyl(f"{tag}Barrel", (x, -0.45, 0.2), 0.07, 0.46, steel, rot=(math.radians(75), 0, 0))
+        cyl(f"{tag}Muzzle", (x, -0.68, 0.2), 0.09, 0.12, dark, rot=(math.radians(75), 0, 0))
+        cyl(f"{tag}MuzzleRing", (x, -0.52, 0.2), 0.105, 0.05, steel, rot=(math.radians(75), 0, 0))
+        box(f"{tag}Skirt", (x * 1.12, 0, 0.02), (0.1, 0.26, 0.1), dark)
+
+    # Remake pass: raised deck plates + second neon layer on carriages
+    for side, tag in ((-1, "left"), (1, "right")):
+        if broken != tag:
+            box(f"{tag}DeckPlate", (side * 1.1, 0.02, 0.22), (0.26, 0.22, 0.012), steel, bevel=0.006)
+            box(f"{tag}Neon2", (side * 1.1, 0.02, 0.24), (0.24, 0.012, 0.01),
+                neon if side < 0 else neonPink, bevel=0.004)
+    box("girderNeon2", (0, 0, 0.135), (1.28, 0.012, 0.01), neon, bevel=0.004)
+    carriage("left", -1.1, ruined=(broken == "left"))
+    carriage("right", 1.1, ruined=(broken == "right"))
+    # fins
+    prism("finL", (-0.65, 0.28, 0.02), 0.24, 0.08, 0.58, 0.05, rust, side=-1, sweep=0.1)
+    prism("finR", (0.65, 0.28, 0.02), 0.24, 0.08, 0.58, 0.05, rust, side=1, sweep=0.1)
+    if core_open:
+        for i in range(3):
+            bpy.data.objects[f"shutter{i}"].location.y += 0.14 * (i - 1) * 2
+        cyl("coreBurst", (0, 0, 0.42), 0.2, 0.03, coreGlow, rot=(0, 0, 0), verts=24)
+
+
+def build_midboss():
+    _build_midboss_scene()
+    render("midboss", 300, 3, anchors={"hit": [0.5, 0.5], "core": [0.5, 0.5],
+                                       "muzzleL": anchor(-1.1, -0.74), "muzzleR": anchor(1.1, -0.74)},
+           extra={"role": "midboss", "state": "base"})
+    _build_midboss_scene(broken="left")
+    render("midboss_left_destroyed", 300, 3, anchors={"hit": [0.5, 0.5], "core": [0.5, 0.5]},
+           extra={"role": "midboss", "state": "left_destroyed"})
+    _build_midboss_scene(broken="right")
+    render("midboss_right_destroyed", 300, 3, anchors={"hit": [0.5, 0.5], "core": [0.5, 0.5]},
+           extra={"role": "midboss", "state": "right_destroyed"})
+    _build_midboss_scene(core_open=True)
+    render("midboss_core_open", 300, 3, anchors={"hit": [0.5, 0.5], "core": [0.5, 0.5]},
+           extra={"role": "midboss", "state": "core_open"})
+
+
+# ---------------------------------------------------------------------------
+# Boss "潮壁E: gate-fortress, phase variants (damaged / phase2 / phase3)
+# ---------------------------------------------------------------------------
+def _boss_scene(mode="base"):
+    # ortho 4.5 keeps every phase inside the 8% margin even with plates retracted.
+    setup_scene(ortho=4.5)
+    steel = mat("steel3", "#4A5E6A", 0.5, 0.45)
+    steelLt = mat("steelLt", "#5E7482", 0.4, 0.45)
+    rust = mat("rust5", "#5A2410", 0.4, 0.3, emissive=RUST, e_strength=0.15)
+    # muted painted markings only (no emissive neon): steel-blue / rust tones
+    neon = mat("neonB", "#465E70", 0.45, 0.35)
+    neonPink = mat("neonPinkB", "#6B3A28", 0.55, 0.2)
+    dark = mat("dark5", "#050A0E", 0.35, 0.4)
+    yellow = mat("yellowB", "#8A6A1F", 0.45, 0.2, emissive="#8A6A1F", e_strength=0.15)
+    ivory = mat("ivoryB", IVORY, 0.4, 0.1)
+    coreGlow = mat("coreGlowB", "#C85A1A", 0.3, 0.15, emissive="#FF8A2A", e_strength=1.0)
+    spark = mat("spark", "#FFD27A", 0.3, 0.1, emissive="#FFB04A", e_strength=1.2)
+
+    plate_dx = 0.0
+    damaged = mode in ("damaged",)
+    if mode in ("phase2", "phase3"):
+        plate_dx = 0.28
+    if mode == "phase3":
+        plate_dx = 0.3
+    core_dy = -0.16 if mode == "phase3" else 0.0
+
+    # rear frame / gate body
+    hull("frame", (0, 0, 0), 1.66, 0.44, 0.28, steel)
+    box("frameBeam", (0, 0.3, -0.05), (1.5, 0.14, 0.16), dark)
+    box("frameBeamTop", (0, -0.36, -0.02), (1.35, 0.1, 0.14), steelLt)
+    for i, x in enumerate((-1.15, -0.75, -0.35, 0.35, 0.75, 1.15)):
+        box(f"ribB{i}", (x, 0.34, 0.06), (0.055, 0.16, 0.16), dark, bevel=0.01)
+    for i, x in enumerate((-1.0, -0.5, 0.5, 1.0)):
+        box(f"hatchB{i}", (x, 0.14, 0.25), (0.16, 0.2, 0.035), steelLt, bevel=0.012)
+        box(f"hatchLine{i}", (x, 0.14, 0.29), (0.12, 0.025, 0.012), dark, bevel=0.006)
+    # back struts
+    box("strutL", (-0.6, 0.34, -0.14), (0.08, 0.28, 0.08), dark, rot=(0, 0, math.radians(20)))
+    box("strutR", (0.6, 0.34, -0.14), (0.08, 0.28, 0.08), dark, rot=(0, 0, math.radians(-20)))
+    # side vents
+    cyl("ventL", (-1.56, 0.3, 0.1), 0.12, 0.2, dark, rot=(math.radians(90), 0, 0))
+    cyl("ventR", (1.56, 0.3, 0.1), 0.12, 0.2, dark, rot=(math.radians(90), 0, 0))
+    box("ventFinL", (-1.56, 0.42, 0.1), (0.1, 0.03, 0.14), steelLt, bevel=0.008)
+    box("ventFinR", (1.56, 0.42, 0.1), (0.1, 0.03, 0.14), steelLt, bevel=0.008)
+
+    # outer flood plates (left/right) - move outward in phase 2/3
+    for side, tag in ((-1, "L"), (1, "R")):
+        px = side * (1.32 + plate_dx)
+        hull(f"plate{tag}", (px, 0, 0.14), 0.33, 0.48, 0.28, steelLt)
+        box(f"plateStripe{tag}", (px, 0, 0.37), (0.26, 0.07, 0.025), dark, bevel=0.008)
+        box(f"plateNeon{tag}", (px, 0.14, 0.385), (0.28, 0.025, 0.012), neonPink if tag == "L" else neon, bevel=0.006)
+        box(f"plateNeon2{tag}", (px, -0.14, 0.385), (0.28, 0.025, 0.012), neon if tag == "L" else neonPink, bevel=0.006)
+        box(f"plateStripe2{tag}", (px, 0.26, 0.36), (0.24, 0.04, 0.02), yellow, bevel=0.008)
+        box(f"plateRust{tag}", (px, -0.24, 0.36), (0.27, 0.13, 0.035), rust,
+            rot=(0, 0, math.radians(side * 6)), bevel=0.015)
+        box(f"plateCrack{tag}", (px, 0.02, 0.39), (0.05, 0.28, 0.025), dark,
+            rot=(0, 0, math.radians(side * -12)), bevel=0.008)
+        for j, dy in enumerate((-0.32, 0.0, 0.32)):
+            cyl(f"plateRivet{tag}{j}", (px - side * 0.2, dy, 0.4), 0.04, 0.04, dark,
+                rot=(math.radians(90), 0, 0), verts=12)
+        # inner exposed frame behind the retracted plate
+        if mode in ("phase2", "phase3"):
+            box(f"plateGap{tag}", (side * 0.98, 0, 0.12), (0.14, 0.4, 0.08), dark, bevel=0.01)
+            box(f"platePiston{tag}", (side * 0.86, -0.12, 0.16), (0.24, 0.05, 0.05), steelLt, bevel=0.01)
+
+    # gate-mounted turrets: present in base/damaged, removed in phase2/phase3
+    if mode in ("base", "damaged"):
+        for side, tag in ((-1, "L"), (1, "R")):
+            tx = side * 0.86
+            cyl(f"turretBase{tag}", (tx, 0, 0.16), 0.3, 0.24, rust)
+            cyl(f"turret{tag}", (tx, 0, 0.3), 0.21, 0.2, steelLt)
+            cyl(f"turretCap{tag}", (tx, 0, 0.42), 0.09, 0.04, dark, rot=(math.radians(90), 0, 0), verts=16)
+            box(f"turretTop{tag}", (tx, 0.08, 0.4), (0.15, 0.1, 0.02), dark, bevel=0.008)
+            cyl(f"barrel{tag}", (tx, -0.42, 0.3), 0.07, 0.48, dark, rot=(math.radians(78), 0, 0))
+            cyl(f"muzzle{tag}", (tx, -0.66, 0.3), 0.09, 0.12, steelLt, rot=(math.radians(78), 0, 0))
+            cyl(f"muzzleRing{tag}", (tx, -0.5, 0.3), 0.105, 0.05, steelLt, rot=(math.radians(78), 0, 0))
+            box(f"turretNeon{tag}", (tx, 0.22, 0.42), (0.22, 0.018, 0.012), neonPink if tag == "L" else neon, bevel=0.006)
+    else:
+        # exposed turret sockets
+        for side, tag in ((-1, "L"), (1, "R")):
+            tx = side * 0.86
+            cyl(f"socket{tag}", (tx, 0, 0.2), 0.26, 0.12, dark)
+            cyl(f"socketRing{tag}", (tx, 0, 0.25), 0.3, 0.05, steelLt)
+            cyl(f"socketSpark{tag}", (tx, 0, 0.28), 0.1, 0.05, coreGlow if mode == "phase3" else spark, verts=12)
+            box(f"socketNeon{tag}", (tx, 0.22, 0.28), (0.22, 0.018, 0.012), neonPink if tag == "L" else neon, bevel=0.006)
+
+    # core assembly (shutters + ring + glowing core)
+    cx = 0.0
+    cy = core_dy
+    hull("coreRing", (cx, cy, 0.3), 0.56, 0.56, 0.07, steelLt)
+    hull("coreNeonRing", (cx, cy, 0.38), 0.62, 0.62, 0.03, neonPink)
+    hull("coreHousing", (cx, cy, 0.36), 0.46, 0.46, 0.12, dark)
+    if mode == "phase3":
+        # shutters slid fully open, exposed glowing core pushed forward
+        for i, dx in enumerate((-0.5, 0.5)):
+            box(f"shutterOpen{i}", (cx + dx, cy, 0.44), (0.12, 0.44, 0.05), rust,
+                rot=(0, 0, math.radians(8 if dx > 0 else -8)), bevel=0.015)
+        hull("coreGlow", (cx, cy, 0.46), 0.18, 0.18, 0.09, coreGlow)
+        hull("coreHot", (cx, cy, 0.53), 0.09, 0.09, 0.04, mat("coreHotB", "#FFE4B0", 0.2, 0.1,
+                                                               emissive="#FFD27A", e_strength=1.6))
+    else:
+        for i, dy in enumerate((-0.18, 0.0, 0.18)):
+            box(f"shutter{i}", (cx, cy + dy, 0.44), (0.5, 0.09, 0.045), rust,
+                rot=(0, 0, math.radians(4 if i % 2 else -4)), bevel=0.015)
+        hull("core", (cx, cy, 0.45), 0.13, 0.13, 0.07, coreGlow)
+        hull("corePanel", (cx, cy, 0.5), 0.07, 0.07, 0.03, dark)
+
+    # forward armor lip
+    box("chin", (0, -0.42, 0.18), (0.72, 0.1, 0.14), steelLt, bevel=0.025)
+    box("chinMark", (0, -0.47, 0.29), (0.3, 0.04, 0.02), yellow, bevel=0.008)
+    box("chinNeon", (0, -0.42, 0.27), (0.6, 0.018, 0.012), neon, bevel=0.006)
+    box("chinMarkL", (-0.5, -0.42, 0.26), (0.08, 0.06, 0.02), ivory, bevel=0.008)
+    box("chinMarkR", (0.5, -0.42, 0.26), (0.08, 0.06, 0.02), ivory, bevel=0.008)
+    # Remake pass: raised frame plates + second neon layer
+    for side, tag in ((-1, "L"), (1, "R")):
+        box(f"framePlate{tag}", (side * 0.55, 0.34, 0.1), (0.3, 0.1, 0.012), steelLt,
+            rot=(0, 0, math.radians(side * 8)), bevel=0.006)
+        box(f"frameNeon2{tag}", (side * 0.55, 0.34, 0.115), (0.28, 0.012, 0.01),
+            neonPink if tag == "L" else neon, rot=(0, 0, math.radians(side * 8)), bevel=0.004)
+    box("chinNeon2", (0, -0.42, 0.285), (0.6, 0.012, 0.01), neonPink, bevel=0.004)
+
+    if damaged or mode == "phase3":
+        # battle damage decals
+        for nm, loc, rot in [
+            ("dmgCrackL", (-1.32 - plate_dx, 0.24, 0.39), 18),
+            ("dmgCrackR", (1.32 + plate_dx, 0.24, 0.39), -18),
+            ("dmgCrackC", (0, 0.32, 0.4), 10),
+        ]:
+            box(nm, loc, (0.05, 0.32, 0.03), dark, rot=(0, 0, math.radians(rot)), bevel=0.008)
+        box("dmgPlateL", (-1.32 - plate_dx, -0.3, 0.38), (0.26, 0.1, 0.035), rust,
+            rot=(0, 0, math.radians(14)), bevel=0.012)
+        box("dmgPlateR", (1.32 + plate_dx, -0.3, 0.38), (0.26, 0.1, 0.035), rust,
+            rot=(0, 0, math.radians(-14)), bevel=0.012)
+    if damaged:
+        for side, tag in ((-1, "L"), (1, "R")):
+            cyl(f"dmgSpark{tag}", (side * 0.86, -0.56, 0.32), 0.1, 0.06, spark,
+                rot=(math.radians(78), 0, 0), verts=12)
+
+
+def build_boss():
+    hit = [0.5, 0.5]
+    core = [0.5, 0.5]
+    for mode, name, extra in [
+        ("base", "boss", {"phase": 0, "state": "base"}),
+        ("damaged", "boss_damaged", {"phase": 1, "state": "damaged"}),
+        ("phase2", "boss_phase2", {"phase": 2, "state": "plates_retracted"}),
+        ("phase3", "boss_phase3", {"phase": 3, "state": "core_exposed"}),
+    ]:
+        _boss_scene(mode)
+        # compute anchors AFTER the scene exists so anchor() uses this scene's ortho scale (4.8)
+        muzzleL = anchor(-0.86, -0.72)
+        muzzleR = anchor(0.86, -0.72)
+        if mode == "phase3":
+            anchors = {"hit": [0.5, 0.5], "core": anchor(0, -0.16), "muzzleL": muzzleL, "muzzleR": muzzleR}
+        else:
+            anchors = {"hit": hit, "core": core, "muzzleL": muzzleL, "muzzleR": muzzleR}
+        render(name, 336, 3, anchors=anchors, extra={"role": "boss", **extra})
+

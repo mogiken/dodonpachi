@@ -2,7 +2,7 @@ var last=performance.now(),acc=0;
 function loop(now){requestAnimationFrame(loop);const rawDt=Math.min(0.1,(now-last)/1000);last=now;
   // fixed timestep 60Hz with accumulator, max 5 catch-up steps (no double-speed at 120Hz+ displays)
   acc+=rawDt;let steps=Math.min(5,Math.floor(acc*60));acc-=steps/60;if(steps>=5)acc=0;const dt=1/60;
-  for(let s=0;s<steps;s++){time+=dt;updateStreaks(dt);seaTex.offset.y+=dt*bgSpeed()/H*3;for(const s of [shoreL,shoreR])if(s.userData.tex)s.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(sea.userData.tex)sea.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(bgModule.userData.tex)bgModule.userData.tex.offset.y+=dt*bgSpeed()/H*3;updateBgModule();if(state==='intro'){player.y+=300*dt;if(player.y>=90){player.y=90;state='stage';}if(player.mesh)player.mesh.position.copy(V(player.x,player.y));}
+  for(let s=0;s<steps;s++){time+=dt;updateStreaks(dt);seaTex.offset.y+=dt*bgSpeed()/H*3;for(const s of [shoreL,shoreR])if(s.userData.tex)s.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(sea.userData.tex)sea.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(bgModule.userData.tex)bgModule.userData.tex.offset.y+=dt*bgSpeed()/H*3;updateBgModule();if(state==='intro'){player.y+=300*dt;if(player.y>=90){player.y=90;state='stage';}if(player.mesh)player.mesh.position.set(player.x-W/2,player.y-H/2,0);}
     if((state==='stage'||state==='boss')&&!paused){
       stageT+=dt;
       for(const e of timeline)if(!e.done&&stageT>=e.t){e.done=true;e.fn();}
@@ -16,28 +16,29 @@ function loop(now){requestAnimationFrame(loop);const rawDt=Math.min(0.1,(now-las
       if(player.inv>0)player.inv-=dt;
       if(!player.alive){player.respawn-=dt;if(player.respawn<=0&&lives>=0){player.alive=true;player.x=W/2;player.y=90;player.inv=2;}}
       setPlayerBank(mx);
-      if(player.mesh){player.mesh.position.copy(V(player.x,player.y));player.mesh.visible=player.alive&&(player.inv<=0||Math.floor(time*12)%2===0);}
-      if(player.hitRing){player.hitRing.visible=player.alive;player.hitRing.position.copy(V(player.x,player.y));player.hitCore.visible=player.alive;player.hitCore.position.copy(V(player.x,player.y));}
+      if(player.mesh){player.mesh.position.set(player.x-W/2,player.y-H/2,0);player.mesh.visible=player.alive&&(player.inv<=0||Math.floor(time*12)%2===0);}
+      if(player.hitRing){player.hitRing.visible=player.alive;player.hitRing.position.set(player.x-W/2,player.y-H/2,0);player.hitCore.visible=player.alive;player.hitCore.position.set(player.x-W/2,player.y-H/2,0);}
       if(player.alive){shotT-=dt;if(shotT<=0){shotT=player.focus?0.05:0.10;fire();}}
       if(bombCd>0)bombCd-=dt;
       if(chainTimer>0){chainTimer-=dt;if(chainTimer<=0){chain=0;mult=1;}}
       // enemies
       if(bossTrans>0)bossTrans-=dt;
-      for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.wreckT>0){e.wreckT-=dt;if(e.wreckT<=0){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);}continue;}if(e.dead){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);continue;}if(!(bossTrans>0&&e.kind==='boss'))enemyUpdate(e,dt);if(e.dead&&!e.wreckT){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);continue;}if(e.mesh)e.mesh.position.copy(V(e.x,e.y));}
+      for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.wreckT>0){e.wreckT-=dt;if(e.wreckT<=0){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);}continue;}if(e.dead){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);continue;}if(!(bossTrans>0&&e.kind==='boss'))enemyUpdate(e,dt);if(e.dead&&!e.wreckT){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);continue;}if(e.mesh)e.mesh.position.set(e.x-W/2,e.y-H/2,0);}
       // Phase 1 advances only on core destruction or 30s timeout (plan §6: both sides destroyed leaves core shooting)
       // player bullets: segment vs enemy circle, no bullet cancellation
       const segHit=(x1,y1,x2,y2,cx,cy,r)=>{const dx=x2-x1,dy=y2-y1;const len2=dx*dx+dy*dy||1;let t=((cx-x1)*dx+(cy-y1)*dy)/len2;t=Math.max(0,Math.min(1,t));const px=x1+t*dx,py=y1+t*dy;return (px-cx)*(px-cx)+(py-cy)*(py-cy)<r*r;};
-      for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];if(!b)continue;const ox=b.x,oy=b.y;b.x+=b.dx*dt;b.y+=b.dy*dt;b.mesh.position.copy(V(b.x,b.y));if(b.y>H+20){scene.remove(b.mesh);bullets.splice(i,1);continue;}
-        let targets=enemies.filter(e=>!e.dead&&!(bossTrans>0&&e.kind==='boss'));
+      const targetsAll=enemies.filter(e=>!e.dead&&!(bossTrans>0&&e.kind==='boss'));
+      for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];if(!b)continue;const ox=b.x,oy=b.y;b.x+=b.dx*dt;b.y+=b.dy*dt;b.mesh.position.set(b.x-W/2,b.y-H/2,0);if(b.y>H+20){scene.remove(b.mesh);bullets.splice(i,1);continue;}
+        let targets=targetsAll;
         if(b.laser){const front=targets.filter(e=>e.y>player.y).sort((a,c)=>a.y-c.y)[0];targets=front?[front]:[];}
         for(const e of targets){if(segHit(ox,oy,b.x,b.y,e.x,e.y,e.r+6)){e.hp-=b.dmg;hitFlash(b.x,b.y);se('hit');if(player.focus&&['interceptor','turret','midboss','boss'].includes(e.kind))chainTimer=Math.max(chainTimer,0.6);if(e.hp<=0)killEnemy(e);scene.remove(b.mesh);bullets.splice(i,1);break;}}}
       // enemy bullets
-      for(let i=ebullets.length-1;i>=0;i--){const b=ebullets[i];if(!b)continue;b.age=(b.age||0)+dt;const ox=b.x,oy=b.y;if(b.turn){const c=Math.cos(b.turn*dt),s=Math.sin(b.turn*dt);const ndx=b.dx*c-b.dy*s,ndy=b.dx*s+b.dy*c;b.dx=ndx;b.dy=ndy;}b.x+=b.dx*dt;b.y+=b.dy*dt;b.mesh.position.copy(V(b.x,b.y));const pulse=1+0.12*Math.sin(b.age*10);b.mesh.scale.set((b.size||36)*pulse,(b.size||36)*pulse,1);if(b.type==='needle')b.mesh.rotation.z=Math.atan2(b.dy,b.dx)+Math.PI/2;if(b.y<-20||b.y>H+20||b.x<-20||b.x>W+20){scene.remove(b.mesh);ebullets.splice(i,1);continue;}
+      for(let i=ebullets.length-1;i>=0;i--){const b=ebullets[i];if(!b)continue;b.age=(b.age||0)+dt;const ox=b.x,oy=b.y;if(b.turn){const c=Math.cos(b.turn*dt),s=Math.sin(b.turn*dt);const ndx=b.dx*c-b.dy*s,ndy=b.dx*s+b.dy*c;b.dx=ndx;b.dy=ndy;}b.x+=b.dx*dt;b.y+=b.dy*dt;b.mesh.position.set(b.x-W/2,b.y-H/2,0);const pulse=1+0.12*Math.sin(b.age*10);b.mesh.scale.set((b.size||36)*pulse,(b.size||36)*pulse,1);if(b.type==='needle')b.mesh.rotation.z=Math.atan2(b.dy,b.dx)+Math.PI/2;if(b.y<-20||b.y>H+20||b.x<-20||b.x>W+20){scene.remove(b.mesh);ebullets.splice(i,1);continue;}
         if(player.alive&&player.inv<=0&&!debugInv){if(segHit(ox,oy,b.x,b.y,player.x,player.y,4+b.hitR)){playerDie();scene.remove(b.mesh);ebullets.splice(i,1);continue;}const d=Math.hypot(b.x-player.x,b.y-player.y);if(!b.grazed&&d<4+b.hitR+14){b.grazed=true;graze++;addScore(50);hitFlash(b.x,b.y,'#33ccff');se('graze');}}}
       // pickups: gold fragments, auto-collect 20pt
-      for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.y-=60*dt;p.mesh.position.copy(V(p.x,p.y));if(p.y<-20){scene.remove(p.mesh);pickups.splice(i,1);continue;}if(player.alive&&Math.hypot(p.x-player.x,p.y-player.y)<20){addScore(20);se('pickup');scene.remove(p.mesh);pickups.splice(i,1);}}
+      for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.y-=60*dt;p.mesh.position.set(p.x-W/2,p.y-H/2,0);if(p.y<-20){scene.remove(p.mesh);pickups.splice(i,1);continue;}if(player.alive&&Math.hypot(p.x-player.x,p.y-player.y)<20){addScore(20);se('pickup');scene.remove(p.mesh);pickups.splice(i,1);}}
       // particles
-      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.life<=0){scene.remove(p.mesh);particles.splice(i,1);continue;}p.x+=p.dx*dt;p.y+=p.dy*dt;p.mesh.position.copy(V(p.x,p.y));if(p.grow){const k=1+(1-p.life/p.max)*(p.grow-1);p.mesh.scale.set(k*30,k*30,1);}}
+      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.life<=0){scene.remove(p.mesh);particles.splice(i,1);continue;}p.x+=p.dx*dt;p.y+=p.dy*dt;p.mesh.position.set(p.x-W/2,p.y-H/2,0);if(p.grow){const k=1+(1-p.life/p.max)*(p.grow-1);p.mesh.scale.set(k*30,k*30,1);}}
       updateHUD();
     }
     if(state==='finish'){finishT+=dt;if(finishT>2.8){if(!breakthrough){score+=lives*5000+bombs*1000;}saveHi();showResult(!breakthrough);}}
