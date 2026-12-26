@@ -339,6 +339,20 @@ def build_player():
     box("gunR", (0.08, 0.72, 0.055), (0.03, 0.28, 0.03), steel)
     box("gunTipL", (-0.08, 0.9, 0.055), (0.036, 0.035, 0.036), dark, bevel=0.008)
     box("gunTipR", (0.08, 0.9, 0.055), (0.036, 0.035, 0.036), dark, bevel=0.008)
+    # Remake pass: raised panel plates, second neon layer, cockpit highlight
+    for side in (-1, 1):
+        box(f"wingPlate{side}", (side * 0.45, -0.15, 0.055), (0.26, 0.09, 0.012), steel,
+            rot=(0, 0, math.radians(side * 18)), bevel=0.006)
+        box(f"wingNeon2_{side}", (side * 0.45, -0.15, 0.105), (0.26, 0.012, 0.01),
+            neon, rot=(0, 0, math.radians(side * 18)), bevel=0.004)
+        box(f"panelNeon{side}", (side * 0.21, 0.05, 0.145), (0.012, 0.3, 0.01), neon, bevel=0.004)
+        cyl(f"rivet{side}", (side * 0.45, -0.15, 0.07), 0.018, 0.02, dark,
+            rot=(math.radians(90), 0, 0), verts=12)
+    box("cockpitHi", (0, 0.32, 0.185), (0.05, 0.12, 0.012), neon, bevel=0.004)
+    box("deckNeon", (0, 0.08, 0.19), (0.02, 0.38, 0.01), neon, bevel=0.004)
+    for side in (-1, 1):
+        cyl(f"engineGlowRing{side}", (side * 0.12, -0.6, 0.02), 0.11, 0.03, orange,
+            rot=(math.radians(90), 0, 0), verts=24)
 
     hit = [0.5, 0.5]
     muzzle_w = (0.0, 0.9)
@@ -388,6 +402,16 @@ def build_small():
     box("wingNeonL", (-0.34, 0.08, 0.06), (0.22, 0.018, 0.012), neonPink, rot=(0, 0, math.radians(10)))
     box("wingNeonR", (0.34, 0.08, 0.06), (0.22, 0.018, 0.012), neon, rot=(0, 0, math.radians(-10)))
     box("spineNeon", (0, 0.08, 0.11), (0.018, 0.3, 0.012), neon)
+    # Remake pass: raised wing plates, second neon layer, cockpit highlight
+    for side in (-1, 1):
+        box(f"wingPlateS{side}", (side * 0.34, 0.08, 0.055), (0.18, 0.07, 0.012), steel,
+            rot=(0, 0, math.radians(side * 10)), bevel=0.006)
+        box(f"wingNeon2S{side}", (side * 0.34, 0.08, 0.075), (0.18, 0.012, 0.01),
+            neonPink if side < 0 else neon, rot=(0, 0, math.radians(side * 10)), bevel=0.004)
+        cyl(f"rivetS{side}", (side * 0.34, 0.08, 0.065), 0.016, 0.02, dark,
+            rot=(math.radians(90), 0, 0), verts=12)
+    box("cockpitHiS", (0, -0.14, 0.115), (0.04, 0.1, 0.012), neon, bevel=0.004)
+    cyl("engineRingS", (0, 0.44, 0.02), 0.11, 0.03, steel, rot=(math.radians(90), 0, 0), verts=24)
 
     hit = [0.5, 0.5]
     muzzle_w = (0.0, -0.84)
@@ -433,6 +457,15 @@ def build_supply():
     cyl("engineR", (0.12, 0.48, 0), 0.075, 0.12, glow, rot=(math.radians(90), 0, 0))
     cyl("glowL", (-0.12, 0.56, 0), 0.045, 0.05, glow, rot=(math.radians(90), 0, 0))
     cyl("glowR", (0.12, 0.56, 0), 0.045, 0.05, glow, rot=(math.radians(90), 0, 0))
+    # Remake pass: raised wing plates, second neon layer, engine rings
+    for side in (-1, 1):
+        box(f"wingPlateSup{side}", (side * 0.45, 0.05, 0.06), (0.22, 0.08, 0.012), ivory,
+            rot=(0, 0, math.radians(side * 8)), bevel=0.006)
+        box(f"wingNeon2Sup{side}", (side * 0.45, 0.05, 0.08), (0.22, 0.012, 0.01),
+            neonPink if side < 0 else neon, rot=(0, 0, math.radians(side * 8)), bevel=0.004)
+        cyl(f"engineRingSup{side}", (side * 0.12, 0.48, 0.02), 0.1, 0.03, steel,
+            rot=(math.radians(90), 0, 0), verts=24)
+    box("cargoNeon", (0, 0.02, 0.145), (0.18, 0.012, 0.01), neon, bevel=0.004)
     render("supply", 64, 4, anchors={"hit": [0.5, 0.5], "muzzle": [0.5, 0.5]}, extra={"role": "supply"})
 
 
@@ -497,6 +530,11 @@ def build_turret():
     for i, dy in enumerate((-0.28, -0.42, -0.56)):
         cyl(f"barrelSeg{i}", (0, dy, 0.15), 0.11, 0.07, steel, rot=(math.radians(90), 0, 0))
     cyl("muzzle", (0, -0.72, 0.15), 0.09, 0.12, dark, rot=(math.radians(90), 0, 0))
+    # Remake pass: base neon ring + second neon layer on panels
+    cyl("baseNeonRing", (0, 0, 0.1), 0.5, 0.03, neon, verts=24)
+    box("panelNeon2L", (-0.25, 0.15, 0.235), (0.018, 0.18, 0.012), neonPink, bevel=0.004)
+    box("panelNeon2R", (0.25, 0.15, 0.235), (0.018, 0.18, 0.012), neon, bevel=0.004)
+    box("turretNeon2", (0, 0.25, 0.22), (0.16, 0.018, 0.012), neonPink, bevel=0.004)
     barrel_parts = ("barrel", "muzzle", "barrelRing")
     barrel_prefix = ("barrelSeg",)
 
@@ -588,6 +626,15 @@ def build_interceptor():
     cyl("glow", (0, 0.58, 0), 0.05, 0.05, glow, rot=(math.radians(90), 0, 0))
     box("tailL", (-0.18, -0.42, 0.05), (0.05, 0.18, 0.035), dark, rot=(0, 0, math.radians(-14)))
     box("tailR", (0.18, -0.42, 0.05), (0.05, 0.18, 0.035), dark, rot=(0, 0, math.radians(14)))
+    # Remake pass: raised wing plates, second neon layer, cockpit highlight
+    for side in (-1, 1):
+        tag = "L" if side < 0 else "R"
+        box(f"wingPlateI{tag}", (side * 0.42, 0.04, 0.055), (0.2, 0.08, 0.012), steel,
+            rot=(0, 0, math.radians(-side * 18)), bevel=0.006)
+        box(f"wingNeon2I{tag}", (side * 0.42, 0.04, 0.085), (0.2, 0.012, 0.01),
+            neonPink if side < 0 else neon, rot=(0, 0, math.radians(-side * 18)), bevel=0.004)
+    box("cockpitHiI", (0, -0.12, 0.135), (0.04, 0.1, 0.012), neon, bevel=0.004)
+    cyl("engineRingI", (0, 0.5, 0.02), 0.115, 0.03, steel, rot=(math.radians(90), 0, 0), verts=24)
 
     hit = [0.5, 0.5]
     muzzle_w = (0.0, -0.86)
@@ -672,6 +719,13 @@ def _build_midboss_scene(broken=None, core_open=False):
         cyl(f"{tag}MuzzleRing", (x, -0.52, 0.2), 0.105, 0.05, steel, rot=(math.radians(75), 0, 0))
         box(f"{tag}Skirt", (x * 1.12, 0, 0.02), (0.1, 0.26, 0.1), dark)
 
+    # Remake pass: raised deck plates + second neon layer on carriages
+    for side, tag in ((-1, "left"), (1, "right")):
+        if broken != tag:
+            box(f"{tag}DeckPlate", (side * 1.1, 0.02, 0.22), (0.26, 0.22, 0.012), steel, bevel=0.006)
+            box(f"{tag}Neon2", (side * 1.1, 0.02, 0.24), (0.24, 0.012, 0.01),
+                neon if side < 0 else neonPink, bevel=0.004)
+    box("girderNeon2", (0, 0, 0.135), (1.28, 0.012, 0.01), neon, bevel=0.004)
     carriage("left", -1.1, ruined=(broken == "left"))
     carriage("right", 1.1, ruined=(broken == "right"))
     # fins
@@ -810,6 +864,13 @@ def _boss_scene(mode="base"):
     box("chinNeon", (0, -0.42, 0.27), (0.6, 0.018, 0.012), neon, bevel=0.006)
     box("chinMarkL", (-0.5, -0.42, 0.26), (0.08, 0.06, 0.02), ivory, bevel=0.008)
     box("chinMarkR", (0.5, -0.42, 0.26), (0.08, 0.06, 0.02), ivory, bevel=0.008)
+    # Remake pass: raised frame plates + second neon layer
+    for side, tag in ((-1, "L"), (1, "R")):
+        box(f"framePlate{tag}", (side * 0.55, 0.34, 0.1), (0.3, 0.1, 0.012), steelLt,
+            rot=(0, 0, math.radians(side * 8)), bevel=0.006)
+        box(f"frameNeon2{tag}", (side * 0.55, 0.34, 0.115), (0.28, 0.012, 0.01),
+            neonPink if tag == "L" else neon, rot=(0, 0, math.radians(side * 8)), bevel=0.004)
+    box("chinNeon2", (0, -0.42, 0.285), (0.6, 0.012, 0.01), neonPink, bevel=0.004)
 
     if damaged or mode == "phase3":
         # battle damage decals
