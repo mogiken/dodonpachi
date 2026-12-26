@@ -20,6 +20,8 @@ node tests/verify.mjs 18091   # ヘッドレスE2E（自動開始→ステージ
 node tests/visual.mjs  # スクリーンショット（ステージ/中ボス/ボス3段階）
 ```
 
+ブラウザを使う検証（`tests/*.mjs`）はすべて Puppeteer の `headless: true` で実行し、画面付きブラウザは起動しません。手動確認でサーバーだけ立てる場合は `node serve.mjs 18091 --no-open` を使ってください。
+
 ## スプライト刷新（Phase 0-5 完了）
 - 仕様パレット＋PBR（AO/摩耗/パネル線/汚れ/濡れ）＋朝の斜光3点照明。ネオン・虹背景・白飛び・発光敵を撤廃。
 - 全36種を再設計。非タイル `MARGIN_WARN=0`（余白>=8%）、背景は1x3継ぎ目ゼロ。
@@ -29,7 +31,7 @@ node tests/visual.mjs  # スクリーンショット（ステージ/中ボス/�
 - 静的 `buildTimeline()` で動的 `ev()` 増殖を根絶。弾幕は封印・上限・ボス3段階・決着演出付きに調整。
 - 集中射撃は幅10px正面直線レーザー、線分-円連続判定、タッチ減速、命中50ms白閃、段階爆発・揺れ上限・スプライトプール化。
 - 優先度SE・`currentTime` 先読みBGM・コンプレッサー・個別音量UI。HUD は MULT 化・DOM差分更新、結果画面は撃破率/クリア種別/ベスト差/即リトライ（Enter/R）。
-- 検証: `npm run check` / `logic.mjs` / `verify.mjs 18091` / `retry10.mjs`（10回リトライ全PASS、spriteCacheリークなし）/ `viewports.mjs`（360x800・390x844・1366x768 PASS）/ `audio_measure.mjs` PASS。性能: median 16.70ms（59.9fps）、p95 17.20ms（表示同期の量子化で 17.1ms 閾値を僅かに超過、安定再現）。
+- 検証: `npm run check` / `logic.mjs` / `verify.mjs 18091` / `retry10.mjs`（10回リトライ全PASS、spriteCacheリークなし）/ `viewports.mjs`（360x800・390x844・1366x768 PASS）/ `audio_measure.mjs` PASS。性能: JS フレームコスト p95=0.70ms（目標16.7ms以内）。rAF 間隔は headless Chrome の vsync 量子化で p95=17.20ms（ゲーム未起動の空ページでも同じ値）。
 
 ## スプライト再生成（Blender 5.3.1）
 `tools/blender/build_stage1.py` が `assets/stage1/` に PNG と `manifest.json` を出力します（EEVEE 正投影 / 透過 RGBA / 余白 8% 以上を自動チェック）。
