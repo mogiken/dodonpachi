@@ -864,6 +864,8 @@ def _bg_materials(prefix):
         "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=0.5),
         "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=0.5),
         "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.5),
+        "neonGreen": mat(prefix + "NeonGreen", "#000000", 0.3, 0.0, emissive="#39FF6A", e_strength=0.5),
+        "neonOrange": mat(prefix + "NeonOrange", "#000000", 0.3, 0.0, emissive="#FF8A2E", e_strength=0.5),
     }
 
 
@@ -876,7 +878,7 @@ def build_quay(side=1):
         y = -1.1 + i * 0.72
         box(f"quayPanel{i}", (side * 0.55, y, 0.06), (0.28, 0.3, 0.04), m["dark"])
         # alternating bright neon / dark band so the quay reads as a light field
-        band = (m["neonPink"], m["neonYellow"], m["neonCyan"], m["dark"])[i % 4]
+        band = (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"], m["dark"])[i % 6]
         box(f"quayStripe{i}", (side * 0.55, y, 0.09), (0.28, 0.055, 0.02), band, bevel=0.01)
         box(f"quaySeam{i}", (side * 0.2, y + 0.34, 0.07), (0.5, 0.02, 0.02), m["dark"], bevel=0.006)
     box("quayEdge", (side * 0.95, 0, 0.05), (0.12, 1.5, 0.04), m["rust"])
@@ -905,7 +907,7 @@ def build_quay_mid():
     box("midHazardR", (0.48, 0, 0.1), (0.05, 1.5, 0.025), m["neonCyan"], bevel=0.008)
     for i in range(4):
         y = -0.9 + i * 0.6
-        box(f"midNeon{i}", (0, y, 0.12), (0.34, 0.03, 0.015), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["dark"])[i % 4], bevel=0.006)
+        box(f"midNeon{i}", (0, y, 0.12), (0.34, 0.03, 0.015), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"], m["dark"])[i % 6], bevel=0.006)
     box("midRust", (0.4, 0.4, 0.09), (0.08, 0.36, 0.03), m["rust"], bevel=0.01)
     render("quayMid", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "quay"}, tile=True)
 
@@ -920,7 +922,7 @@ def build_bridge():
     box("railBottom", (0, -0.24, 0.08), (1.5, 0.025, 0.03), m["dark"], bevel=0.008)
     for i, x in enumerate((-1.2, -0.6, 0.0, 0.6, 1.2)):
         box(f"post{i}", (x, 0, 0.1), (0.045, 0.24, 0.05), m["dark"], bevel=0.01)
-        box(f"lane{i}", (x + 0.3, 0, 0.12), (0.18, 0.025, 0.012), (m["neonPink"], m["neonYellow"], m["neonCyan"])[i % 3], bevel=0.006)
+        box(f"lane{i}", (x + 0.3, 0, 0.12), (0.18, 0.025, 0.012), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"])[i % 5], bevel=0.006)
     for side, tag in ((-1, "L"), (1, "R")):
         box(f"pier{tag}", (side * 1.15, 0, -0.32), (0.14, 0.3, 0.42), m["steel"])
         box(f"pierCap{tag}", (side * 1.15, 0, 0.02), (0.22, 0.34, 0.06), m["steelLt"], bevel=0.012)
@@ -943,7 +945,7 @@ def build_pipe():
     box("pipeFlange2", (0, -1.35, 0.1), (0.5, 0.12, 0.3), m["rust"])
     box("pipeRustPatch", (0.22, 0.3, 0.25), (0.06, 0.4, 0.04), m["rust"], rot=(0, 0, math.radians(12)))
     for i in range(4):
-        box(f"pipeNeon{i}", (0, -1.0 + i * 0.66, 0.38), (0.22, 0.02, 0.012), (m["neonPink"], m["neonYellow"], m["neonCyan"])[i % 3], bevel=0.006)
+        box(f"pipeNeon{i}", (0, -1.0 + i * 0.66, 0.38), (0.22, 0.02, 0.012), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"])[i % 5], bevel=0.006)
     render("pipe", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "pipe"}, tile=True)
 
 
@@ -974,7 +976,7 @@ def build_shutter():
         box(f"shutterSlatLine{i}", (x, 0, 0.14), (0.4, 0.03, 0.02), m["dark"],
             rot=(0, 0, math.radians(4 if i % 2 else -4)), bevel=0.006)
     for i in range(3):
-        box(f"shutterHazard{i}", (0, -0.9 + i * 0.9, 0.15), (0.5, 0.05, 0.02), (m["neonPink"], m["neonYellow"], m["neonCyan"])[i % 3], bevel=0.008)
+        box(f"shutterHazard{i}", (0, -0.9 + i * 0.9, 0.15), (0.5, 0.05, 0.02), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"])[i % 5], bevel=0.008)
     box("shutterMark", (0, 0.2, 0.15), (0.42, 0.08, 0.02), m["rust"], bevel=0.008)
     render("shutter", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "shutter"}, tile=True)
 
@@ -988,6 +990,8 @@ def build_sea():
     neonPink = mat("neonPink", "#000000", 0.35, 0.0, emissive="#FF4FA8", e_strength=0.5)
     neonYellow = mat("neonYellow", "#000000", 0.35, 0.0, emissive="#FFD84D", e_strength=0.5)
     neonCyan = mat("neonCyan", "#000000", 0.35, 0.0, emissive="#22D8FF", e_strength=0.5)
+    neonGreen = mat("neonGreen", "#000000", 0.35, 0.0, emissive="#39FF6A", e_strength=0.5)
+    neonOrange = mat("neonOrange", "#000000", 0.35, 0.0, emissive="#FF8A2E", e_strength=0.5)
     box("sea", (0, 0, 0), (2.4, 3.2, 0.05), sea)
     for i, y in enumerate((-2.2, -1.4, -0.5, 0.4, 1.3, 2.1)):
         box(f"wave{i}", ((-1 if i % 2 else 1) * 0.7, y, 0.07), (0.9, 0.05 + (i % 3) * 0.02, 0.02),
@@ -996,7 +1000,7 @@ def build_sea():
         box(f"waveDiag{i}", (0.0, y + 0.1, 0.08), (0.7 + (i % 3) * 0.25, 0.03, 0.015), waveLt,
             rot=(0, 0, math.radians((14 + (i % 3) * 8) if i % 2 else -(14 + (i % 3) * 8))))
         # varied accents inside the 2.4-wide tile (x in [-1.2, 1.2])
-        accent = (neonPink, neonYellow, neonCyan)[i % 3]
+        accent = (neonPink, neonYellow, neonCyan, neonGreen, neonOrange)[i % 5]
         box(f"accent{i}", ((-1 if i % 2 else 1) * 0.95, y - 0.35, 0.09), (0.28, 0.025, 0.015), accent,
             rot=(0, 0, math.radians(-32 if i % 2 else 32)))
         box(f"accentV{i}", ((-1 if i % 2 else 1) * 0.72, y + 0.45, 0.09), (0.025, 0.22 + (i % 3) * 0.08, 0.015), accent)
