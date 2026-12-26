@@ -1,5 +1,5 @@
 var last=performance.now(),acc=0;
-function loop(now){requestAnimationFrame(loop);const rawDt=Math.min(0.1,(now-last)/1000);last=now;
+var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performance.now();const rawDt=Math.min(0.1,(now-last)/1000);last=now;
   // fixed timestep 60Hz with accumulator, max 5 catch-up steps (no double-speed at 120Hz+ displays)
   acc+=rawDt;let steps=Math.min(5,Math.floor(acc*60));acc-=steps/60;if(steps>=5)acc=0;const dt=1/60;
   for(let s=0;s<steps;s++){time+=dt;updateStreaks(dt);seaTex.offset.y+=dt*bgSpeed()/H*3;for(const s of [shoreL,shoreR])if(s.userData.tex)s.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(sea.userData.tex)sea.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(bgModule.userData.tex)bgModule.userData.tex.offset.y+=dt*bgSpeed()/H*3;updateBgModule();if(state==='intro'){player.y+=300*dt;if(player.y>=90){player.y=90;state='stage';}if(player.mesh)player.mesh.position.set(player.x-W/2,player.y-H/2,0);}
@@ -45,5 +45,6 @@ function loop(now){requestAnimationFrame(loop);const rawDt=Math.min(0.1,(now-las
   }
   if(shake>0){shake=Math.max(0,shake-rawDt*30);camera.position.x=(Math.random()-0.5)*shake;camera.position.y=(Math.random()-0.5)*shake;}else{camera.position.x=0;camera.position.y=0;}
   renderer.render(scene,camera);
+  frameMs.push(performance.now()-t0);if(frameMs.length>3600)frameMs.splice(0,frameMs.length-3600);
 }
 requestAnimationFrame(loop);
