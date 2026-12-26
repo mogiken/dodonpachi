@@ -1,4 +1,4 @@
-function spawnEnemy(kind,x,y,hp,scoreVal,opts={}){let mesh,r=16;const scale=opts.scale||1;
+function spawnEnemy(kind,x,y,hp,scoreVal,opts={}){spawned++;let mesh,r=16;const scale=opts.scale||1;
   if(kind==='small'){if(opts.owner==='supply'){mesh=blenderSprite('supply',drawSmall,110);}else{mesh=blenderSprite('small',drawSmall,110);}r=20;}
   else if(kind==='interceptor'){mesh=blenderSprite('interceptor',drawInterceptor,140);r=30;}
   else if(kind==='turret'){mesh=blenderSprite('turret',drawTurret,124);r=36;}

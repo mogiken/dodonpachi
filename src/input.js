@@ -1,6 +1,6 @@
 // input
 var keys={};let touchActive=false,touchId=null,touchStartX=0,touchStartY=0,touchBaseX=0,touchBaseY=0,curX=0,curY=0,bombHeld=false;
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='p')togglePause();if(k==='m'){muted=!muted;try{localStorage.setItem('tb_mute',muted?'1':'0');}catch(e){}if(master)master.gain.value=muted?0:vol;banner(muted?'MUTE':'SOUND');}if((k==='x'||k===' ')&&!bombHeld){bombHeld=true;doBomb();}if(k==='shift'&&!player.focus){player.focus=true;se('focus');}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k==='enter'||k==='r')&&state==='result'){startGame();return;}keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='p')togglePause();if(k==='m'){muted=!muted;try{localStorage.setItem('tb_mute',muted?'1':'0');}catch(e){}if(master)master.gain.value=muted?0:vol;banner(muted?'MUTE':'SOUND');}if((k==='x'||k===' ')&&!bombHeld){bombHeld=true;doBomb();}if(k==='shift'&&!player.focus){player.focus=true;se('focus');}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='x'||k===' ')bombHeld=false;if(k==='shift'&&player.focus){player.focus=false;se('focusOff');}});
 var wrapEl=$('wrap');
 wrapEl.addEventListener('pointerdown',e=>{if(state!=='stage'&&state!=='boss')return;if(touchActive)return;touchActive=true;touchId=e.pointerId;touchStartX=e.clientX;touchStartY=e.clientY;touchBaseX=player.x;touchBaseY=player.y;});

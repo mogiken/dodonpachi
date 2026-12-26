@@ -62,7 +62,7 @@ var bgSpeed=()=>state==='boss'?32:(stageT<32?32:(stageT<66?65:95));
 function updateStreaks(){}
 
 // --- Game state ---
-var state='title',paused=false,stageT=0,time=0,score=0,chain=0,chainTimer=0,maxChain=0,mult=1,graze=0,kills=0,deaths=0,lives=3,bombs=2,maxBombs=3,shotT=0,shake=0,finishT=0,warningT=0,bossPhase=0,bossPhaseT=0,bossTrans=0,bossActive=false,midActive=false,midT=0,sectionStart=0,debugInv=false,warned=false,bombCd=0,breakthrough=false;
+var state='title',paused=false,stageT=0,time=0,score=0,chain=0,chainTimer=0,maxChain=0,mult=1,graze=0,kills=0,deaths=0,lives=3,bombs=2,maxBombs=3,shotT=0,shake=0,finishT=0,warningT=0,bossPhase=0,bossPhaseT=0,bossTrans=0,bossActive=false,midActive=false,midT=0,sectionStart=0,debugInv=false,warned=false,bombCd=0,breakthrough=false,spawned=0;
 var player={x:W/2,y:-40,alive:true,inv:0,respawn:0,focus:false,mesh:null,hitRing:null,hitCore:null};
 function makePlayer(){const g=new THREE.Group();g.add(blenderSprite('player',drawPlayer,130));g.position.copy(V(player.x,player.y));scene.add(g);player.mesh=g;
   const ring=makeKeyedSprite('hitRing',(gg,S)=>{gg.translate(S/2,S/2);gg.strokeStyle='#fff';gg.lineWidth=4;gg.beginPath();gg.arc(0,0,18,0,7);gg.stroke();gg.fillStyle='#fff';gg.beginPath();gg.arc(0,0,4,0,7);gg.fill();},60);ring.position.z=5;ring.renderOrder=10;scene.add(ring);player.hitRing=ring;
