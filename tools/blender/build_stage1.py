@@ -620,7 +620,7 @@ def build_interceptor():
 # Mid-boss "渡架": steel gantry with two side gun carriages + central core
 # ---------------------------------------------------------------------------
 def _build_midboss_scene(broken=None, core_open=False):
-    setup_scene(ortho=3.5)
+    setup_scene(ortho=3.3)
     steel = mat("steel2", "#7E97A8", 0.3, 0.6)
     rust = mat("rust4", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
     yellow = mat("yellowM", "#8A6A1F", 0.45, 0.1, emissive="#8A6A1F", e_strength=0.15)
@@ -703,8 +703,8 @@ def build_midboss():
 # Boss "潮壁E: gate-fortress, phase variants (damaged / phase2 / phase3)
 # ---------------------------------------------------------------------------
 def _boss_scene(mode="base"):
-    # ortho 4.8 keeps every phase inside the 8% margin even with plates retracted.
-    setup_scene(ortho=4.8)
+    # ortho 4.5 keeps every phase inside the 8% margin even with plates retracted.
+    setup_scene(ortho=4.5)
     steel = mat("steel3", "#8FA8B8", 0.5, 0.45)
     steelLt = mat("steelLt", "#A8C2D0", 0.4, 0.45)
     rust = mat("rust5", "#7A3418", 0.4, 0.3, emissive=RUST, e_strength=0.35)
