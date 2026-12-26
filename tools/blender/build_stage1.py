@@ -274,7 +274,7 @@ def render_variant(name, display, deg, scale=4, anchors=None, extra=None, tile=F
 # Player: ivory twin-engine interceptor (nose +Y)
 # ---------------------------------------------------------------------------
 def build_player():
-    setup_scene(ortho=2.4)
+    setup_scene(ortho=1.9)
     ivory = mat("ivory", IVORY, 0.35, 0.05)
     steel = mat("psteel", "#6E8A9A", 0.25, 0.6)
     dark = mat("pdark", "#050A0E", 0.35, 0.4)
@@ -358,7 +358,7 @@ def build_player():
 # Small enemy: oxidised copper delta wing (nose -Y)
 # ---------------------------------------------------------------------------
 def build_small():
-    setup_scene(ortho=2.4)
+    setup_scene(ortho=1.8)
     rust = mat("rust", RUST, 0.4, 0.25, emissive=RUST, e_strength=0.35)
     steel = mat("ssteel", "#6E8A9A", 0.3, 0.55)
     dark = mat("dark2", "#050A0E", 0.35, 0.4)
@@ -402,7 +402,7 @@ def build_small():
 # Supply carrier: small airframe with yellow cargo band (rare, drops bomb)
 # ---------------------------------------------------------------------------
 def build_supply():
-    setup_scene(ortho=2.4)
+    setup_scene(ortho=1.55)
     rust = mat("rustS", RUST, 0.45, 0.25, emissive=RUST, e_strength=0.35)
     ivory = mat("ivoryS", IVORY, 0.4, 0.05)
     steel = mat("steelS", "#7E97A8", 0.3, 0.55)
@@ -458,7 +458,7 @@ def build_debris():
 # Turret: octagonal base + rotating turret + barrel (states for warning/fire/recoil)
 # ---------------------------------------------------------------------------
 def build_turret():
-    setup_scene(ortho=2.6)
+    setup_scene(ortho=1.85)
     steel = mat("steel", "#7E97A8", 0.3, 0.6)
     rust = mat("rust2", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
     dark = mat("dark3", "#050A0E", 0.35, 0.4)
@@ -550,7 +550,7 @@ def build_turret():
 # Interceptor: copper crescent-wing craft, 3 wing-open frames
 # ---------------------------------------------------------------------------
 def build_interceptor():
-    setup_scene(ortho=2.5)
+    setup_scene(ortho=2.0)
     rust = mat("rust3", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
     steel = mat("steelI", "#7E97A8", 0.3, 0.55)
     dark = mat("dark4", "#050A0E", 0.35, 0.4)
@@ -700,7 +700,7 @@ def build_midboss():
 
 
 # ---------------------------------------------------------------------------
-# Boss "潮壁": gate-fortress, phase variants (damaged / phase2 / phase3)
+# Boss "潮壁E: gate-fortress, phase variants (damaged / phase2 / phase3)
 # ---------------------------------------------------------------------------
 def _boss_scene(mode="base"):
     # ortho 4.8 keeps every phase inside the 8% margin even with plates retracted.
