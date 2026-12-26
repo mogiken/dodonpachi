@@ -18,7 +18,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
       setPlayerBank(mx);
       if(player.mesh){player.mesh.position.set(player.x-W/2,player.y-H/2,0);player.mesh.visible=player.alive&&(player.inv<=0||Math.floor(time*12)%2===0);}
       if(player.hitRing){player.hitRing.visible=player.alive;player.hitRing.position.set(player.x-W/2,player.y-H/2,0);player.hitCore.visible=player.alive;player.hitCore.position.set(player.x-W/2,player.y-H/2,0);}
-      if(player.alive){shotT-=dt;if(shotT<=0){shotT=player.focus?0.05:0.10;fire();}}
+      if(player.alive){shotT-=dt;if(shotT<=0){shotT=player.focus?0.05:0.08;if(player.focus)laserTick();else fire();}}
       if(bombCd>0)bombCd-=dt;
       if(chainTimer>0){chainTimer-=dt;if(chainTimer<=0){chain=0;mult=1;}}
       // enemies
@@ -37,11 +37,12 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
         if(player.alive&&player.inv<=0&&!debugInv){if(segHit(ox,oy,b.x,b.y,player.x,player.y,4+b.hitR)){releaseSprite(b.mesh);ebullets.splice(i,1);pendingPlayerDie=true;continue;}const d=Math.hypot(b.x-player.x,b.y-player.y);if(!b.grazed&&d<4+b.hitR+14){b.grazed=true;graze++;addScore(50);hitFlash(b.x,b.y,'#33ccff');se('graze');}}}
       if(pendingPlayerDie){pendingPlayerDie=false;playerDie();}
       // pickups: gold fragments, auto-collect 20pt
-      for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.y-=60*dt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.y<-20){releaseSprite(p.mesh);pickups.splice(i,1);continue;}if(player.alive&&Math.hypot(p.x-player.x,p.y-player.y)<20){addScore(20);se('pickup');releaseSprite(p.mesh);pickups.splice(i,1);}}
+      for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.y-=60*dt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.y<-20){releaseSprite(p.mesh);pickups.splice(i,1);continue;}if(player.alive&&Math.hypot(p.x-player.x,p.y-player.y)<20){collectPickup(p);releaseSprite(p.mesh);pickups.splice(i,1);}}
       // particles
       for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.life<=0){releaseSprite(p.mesh);particles.splice(i,1);continue;}p.x+=p.dx*dt;p.y+=p.dy*dt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.grow){const k=1+(1-p.life/p.max)*(p.grow-1);const bs=p.baseScale||30;p.mesh.scale.set(k*bs,k*bs,1);}}
       updateHUD();
     }
+    updateOptions();updateLaserVisual();
     if(state==='finish'){finishT+=dt;if(finishT>2.8){if(!breakthrough){score+=lives*5000+bombs*1000;}saveHi();showResult(!breakthrough);}}
   }
   if(shake>0){shake=Math.max(0,shake-rawDt*30);camera.position.x=(Math.random()-0.5)*shake;camera.position.y=(Math.random()-0.5)*shake;}else{camera.position.x=0;camera.position.y=0;}

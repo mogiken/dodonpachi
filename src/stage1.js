@@ -11,7 +11,8 @@ function buildTimeline(){
   ev(3.3,()=>{for(let i=0;i<5;i++)spawnEnemy('small',420-i*24,680,10,100,{path:{p0:{x:420-i*24,y:680},p1:{x:360,y:420},p2:{x:240,y:-40},dur:3.5},shootAt:3.8});});
   formation(5.5,120,680,36,0,6,{dur:3.0,curve:80,shootAt:6.7});
   ev(6,()=>spawnEnemy('turret',345,680,240,800,{fireInterval:1.2}));
-  ev(10,()=>spawnEnemy('turret',135,680,240,800,{fireInterval:1.2}));
+  ev(10,()=>spawnEnemy('turret',135,680,240,800,{fireInterval:1.2,powerDrop:true}));
+  ev(26,()=>spawnEnemy('small',240,680,30,100,{owner:'supply',powerDrop:true}));
   formation(10.5,60,680,40,0,6,{dur:3.0,curve:60});
   // 15-32 pipe shore
   for(let i=0;i<4;i++){const t=15+i*4,dir=i%2?1:-1;ev(t,()=>{for(let j=0;j<6;j++)spawnEnemy('small',dir>0?60:420,680,10,100,{path:{p0:{x:dir>0?60:420,y:680},p1:{x:dir>0?200:280,y:420},p2:{x:240,y:-40},dur:3.2},shootAt:t+1.2});});ev(t+2,()=>spawnEnemy('turret',dir>0?345:135,680,240,800,{fireInterval:1.2}));}
@@ -21,8 +22,9 @@ function buildTimeline(){
   ev(48,()=>{midBonusActive=false;});
   // 48-66 reservoir
   for(let i=0;i<3;i++){const t=48+i*6;ev(t,()=>{spawnEnemy('interceptor',60,680,140,300,{});spawnEnemy('interceptor',420,680,140,300,{});});formation(t+2,240,680,0,-30,7,{dur:3.0});}
+  ev(54,()=>spawnEnemy('turret',240,680,240,800,{fireInterval:1.2,powerDrop:true}));
   // 66-86 flood
-  for(let i=0;i<4;i++){const t=66+i*5,side=[135,345,345,135][i];ev(t,()=>spawnEnemy('turret',side,680,240,800,{fireInterval:1.2}));formation(t,side===135?60:420,680,36,0,8,{dur:3.2,curve:60});if(i>=2)ev(t+1,()=>spawnEnemy('interceptor',240,680,140,300,{}));}
+  for(let i=0;i<4;i++){const t=66+i*5,side=[135,345,345,135][i];ev(t,()=>spawnEnemy('turret',side,680,240,800,{fireInterval:1.2,powerDrop:i===2}));formation(t,side===135?60:420,680,36,0,8,{dur:3.2,curve:60});if(i>=2)ev(t+1,()=>spawnEnemy('interceptor',240,680,140,300,{}));}
   // 86-96 final
   for(let i=0;i<4;i++){const t=86+i*2,dir=i%2?1:-1;ev(t,()=>{for(let j=0;j<8;j++)spawnEnemy('small',dir>0?60:420,680,10,100,{path:{p0:{x:dir>0?60:420,y:680},p1:{x:dir>0?180:300,y:420},p2:{x:240,y:-40},dur:3.2},shootAt:t+1.2});});}
   ev(94,()=>{noFire=true;enemies.forEach(e=>e.shootAt=null);});
