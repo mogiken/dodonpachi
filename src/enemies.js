@@ -5,7 +5,7 @@ function spawnEnemy(kind,x,y,hp,scoreVal,opts={}){spawned++;let mesh,r=16;const 
   else if(kind==='midboss'){if(opts.part==='core'){mesh=blenderSprite('midboss',drawMid,340);r=64;}else{r=44;mesh=null;}}
   else if(kind==='boss'){if(opts.part==='core'){mesh=blenderSprite('boss',drawBoss,460);r=68;}else{r=44;mesh=null;}}
   if(mesh){mesh.position.copy(V(x,y));scene.add(mesh);}
-  const e={mesh,kind,x,y,hp,maxHp:hp,r,score:scoreVal,fireT:opts.fireT??1.2,phase:Math.random()*6,dead:false,path:opts.path||null,pathT:0,shootAt:opts.shootAt??null,owner:opts.owner||null,part:opts.part||null,fireInterval:opts.fireInterval||1.5,lastFire:0,entered:false,attackT:0};
+  const e={mesh,kind,x,y,hp,maxHp:hp,r,score:scoreVal,fireT:opts.fireT??1.2,phase:Math.random()*6,dead:false,path:opts.path||null,pathT:0,shootAt:opts.shootAt??null,owner:opts.owner||null,part:opts.part||null,fireInterval:opts.fireInterval||1.5,lastFire:0,entered:false,attackT:0,flashT:0};
   enemies.push(e);return e;}
 function bezier(p0,p1,p2,t){const u=1-t;return{x:u*u*p0.x+2*u*t*p1.x+t*t*p2.x,y:u*u*p0.y+2*u*t*p1.y+t*t*p2.y};}
 // Sealing: no fire from off-screen, below player, or within 80px; global noFire at 94s.
@@ -18,6 +18,7 @@ function ring(e,spd,count,offset=0,turn=0){if(!canFire(e))return;e.lastFire=time
 function aimedFan(e,spd,count,spreadDeg){fan(e,spd,count,spreadDeg);}
 function spiral(e,spd,count,offset,turn){ring(e,spd,count,offset,turn);}
 function enemyUpdate(e,dt){
+  if(e.flashT>0){e.flashT-=dt;if(e.flashT>0)hitFlash(e.x,e.y,'#ffffff',e.r);}
   const px=e.x;
   if(e.path){e.pathT+=dt/e.path.dur;const t=clamp(e.pathT,0,1);const p=bezier(e.path.p0,e.path.p1,e.path.p2,t);e.x=p.x;e.y=p.y;if(t>=1)e.dead=true;}
   if(e.kind==='small'&&e.shootAt!==null&&stageT>=e.shootAt&&canFire(e)&&tryFire(e)){e.shootAt=null;aimed(e,105);}

@@ -17,9 +17,15 @@ function srgbTex(t){t.colorSpace=THREE.SRGBColorSpace;return t;}
 var texCache=new Map();function tex(draw){if(texCache.has(draw))return texCache.get(draw);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);const t=srgbTex(new THREE.CanvasTexture(c));texCache.set(draw,t);return t;}
 var matCache=new Map();
 function spriteMat(t){if(!matCache.has(t))matCache.set(t,new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));return matCache.get(t);}
+var additiveMatCache=new Map();
+function spriteMatAdditive(t){if(!additiveMatCache.has(t))additiveMatCache.set(t,new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));return additiveMatCache.get(t);}
+var spritePool=[];
+function acquireSprite(mat,scaleX,scaleY,z,renderOrder){var m=spritePool.length?spritePool.pop():new THREE.Sprite(mat);m.material=mat;m.scale.set(scaleX,scaleY??scaleX,1);m.position.z=z;m.renderOrder=renderOrder;m.visible=true;m.rotation.z=0;m.userData._pooled=false;scene.add(m);return m;}
+function releaseSprite(m){if(!m||m.userData._pooled)return;m.userData._pooled=true;m.visible=false;scene.remove(m);if(spritePool.length<600)spritePool.push(m);}
 function makeSprite(draw,scale){const m=new THREE.Sprite(spriteMat(tex(draw)));m.scale.set(scale,scale,1);return m;}
 var texKeyCache=new Map();
 function makeKeyedSprite(key,draw,scale){if(!texKeyCache.has(key)){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);texKeyCache.set(key,srgbTex(new THREE.CanvasTexture(c)));}const m=new THREE.Sprite(spriteMat(texKeyCache.get(key)));m.scale.set(scale,scale,1);return m;}
+function keyedTex(key,draw){if(!texKeyCache.has(key)){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);texKeyCache.set(key,srgbTex(new THREE.CanvasTexture(c)));}return texKeyCache.get(key);}
 var drawPlayer=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#e7f0ed';g.beginPath();g.moveTo(0,-34);g.lineTo(9,-8);g.lineTo(20,18);g.lineTo(8,26);g.lineTo(-8,26);g.lineTo(-20,18);g.lineTo(-9,-8);g.closePath();g.fill();g.fillStyle='#384956';g.fillRect(-4,24,8,6);g.fillStyle='#102532';g.beginPath();g.arc(0,-2,5,0,7);g.fill();};
 var drawSmall=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#a34e35';g.beginPath();g.moveTo(0,34);g.lineTo(12,4);g.lineTo(26,-18);g.lineTo(8,-10);g.lineTo(-8,-10);g.lineTo(-26,-18);g.lineTo(-12,4);g.closePath();g.fill();g.fillStyle='#111';g.beginPath();g.arc(0,-4,6,0,7);g.fill();};
 var drawTurret=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#384956';g.fillRect(-30,-16,60,32);g.fillStyle='#a34e35';g.fillRect(-24,-10,48,10);g.fillStyle='#222';g.fillRect(-6,-26,12,12);};
@@ -62,7 +68,7 @@ var bgSpeed=()=>state==='boss'?32:(stageT<32?32:(stageT<66?65:95));
 function updateStreaks(){}
 
 // --- Game state ---
-var state='title',paused=false,stageT=0,time=0,score=0,chain=0,chainTimer=0,maxChain=0,mult=1,graze=0,kills=0,deaths=0,lives=3,bombs=2,maxBombs=3,shotT=0,shake=0,finishT=0,warningT=0,bossPhase=0,bossPhaseT=0,bossTrans=0,bossActive=false,midActive=false,midT=0,sectionStart=0,debugInv=false,warned=false,bombCd=0,breakthrough=false,spawned=0;
+var state='title',paused=false,stageT=0,time=0,score=0,chain=0,chainTimer=0,maxChain=0,mult=1,graze=0,kills=0,deaths=0,lives=3,bombs=2,maxBombs=3,shotT=0,shake=0,finishT=0,warningT=0,bossPhase=0,bossPhaseT=0,bossTrans=0,bossActive=false,midActive=false,midT=0,sectionStart=0,debugInv=false,warned=false,bombCd=0,breakthrough=false,spawned=0,hitStopT=0;
 var player={x:W/2,y:-40,alive:true,inv:0,respawn:0,focus:false,mesh:null,hitRing:null,hitCore:null};
 function makePlayer(){const g=new THREE.Group();g.add(blenderSprite('player',drawPlayer,130));g.position.copy(V(player.x,player.y));scene.add(g);player.mesh=g;
   const ring=makeKeyedSprite('hitRing',(gg,S)=>{gg.translate(S/2,S/2);gg.strokeStyle='#fff';gg.lineWidth=4;gg.beginPath();gg.arc(0,0,18,0,7);gg.stroke();gg.fillStyle='#fff';gg.beginPath();gg.arc(0,0,4,0,7);gg.fill();},60);ring.position.z=5;ring.renderOrder=10;scene.add(ring);player.hitRing=ring;

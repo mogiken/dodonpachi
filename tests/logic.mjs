@@ -18,13 +18,19 @@ ctx.makeSprite = () => ({ position: { copy(){}, set(){} }, scale: { set(){} } })
 ctx.makeKeyedSprite = () => ({ position: { copy(){}, set(){} }, scale: { set(){} } });
 ctx.blenderSprite = () => ({ position: { copy(){}, set(){} }, scale: { set(){} } });
 ctx.se = () => {}; ctx.audio = () => {}; ctx.startBGM = () => {}; ctx.stopBGM = () => {}; ctx.bgmTick = () => {};
+ctx.spritePool = []; ctx.texKeyCache = new Map();
+const dummySprite = () => ({ position: { copy(){}, set(){} }, scale: { set(){} }, rotation: { z: 0 }, visible: true, material: null, renderOrder: 0, userData: { _pooled: false } });
+// Faithful mirror of src/render.js acquire/release (incl. _pooled idempotency)
+ctx.acquireSprite = (mat, sx, sy, z, ro) => { const m = ctx.spritePool.length ? ctx.spritePool.pop() : dummySprite(); m.material = mat; m.renderOrder = ro; m.visible = true; m.userData._pooled = false; return m; };
+ctx.releaseSprite = (m) => { if (!m || m.userData._pooled) return; m.userData._pooled = true; m.visible = false; if (ctx.spritePool.length < 600) ctx.spritePool.push(m); };
+ctx.spriteMat = () => ({}); ctx.spriteMatAdditive = () => ({}); ctx.tex = () => ({}); ctx.keyedTex = () => ({});
 for (const n of ['drawPlayer','drawSmall','drawTurret','drawInterceptor','drawBoss','drawMid','drawOrb','drawNeedle','drawBullet','drawPickup']) ctx[n] = () => {};
 // state vars mirroring src/render.js line 57
 ctx.state='title'; ctx.paused=false; ctx.stageT=0; ctx.time=0; ctx.score=0; ctx.chain=0; ctx.chainTimer=0;
 ctx.maxChain=0; ctx.mult=1; ctx.graze=0; ctx.kills=0; ctx.deaths=0; ctx.lives=3; ctx.bombs=2; ctx.maxBombs=3;
 ctx.shotT=0; ctx.shake=0; ctx.finishT=0; ctx.warningT=0; ctx.bossPhase=0; ctx.bossPhaseT=0; ctx.bossTrans=0;
 ctx.bossActive=false; ctx.midActive=false; ctx.midT=0; ctx.sectionStart=0; ctx.debugInv=false; ctx.warned=false;
-ctx.bombCd=0; ctx.breakthrough=false; ctx.bgmTimer=null;
+ctx.bombCd=0; ctx.breakthrough=false; ctx.bgmTimer=null; ctx.hitStopT=0; ctx.midBonusActive=false; ctx.midBonusNext=0;
 ctx.player = { x:240, y:-40, alive:true, inv:0, respawn:0, focus:false, mesh:null, hitRing:null, hitCore:null };
 ctx.W = 480; ctx.H = 640;
 vm.createContext(ctx);
@@ -82,6 +88,33 @@ ctx.resetGame();
 check('resetGame clears entities', ctx.bullets.length === 0 && ctx.ebullets.length === 0 && ctx.enemies.length === 0 && ctx.pickups.length === 0);
 check('resetGame restores lives=3 bombs=2 stageT=0 score=0', ctx.lives === 3 && ctx.bombs === 2 && ctx.stageT === 0 && ctx.score === 0);
 check('resetGame re-arms timeline', ctx.timeline.every(e => e.done === false));
+
+// 7. Phase A: timeline idempotent after firing all events; resetGame x10 stable
+ctx.resetGame();
+const len0 = ctx.timeline.length;
+let firedErrors = 0;
+ctx.timeline.forEach(e => { if (!e.done) { e.done = true; try { e.fn(); } catch(err) { firedErrors++; } } });
+check('timeline length stable after firing all events', ctx.timeline.length === len0);
+check('timeline sorted ascending', ctx.timeline.every((e, i) => i === 0 || ctx.timeline[i - 1].t <= e.t));
+check('all timeline events fire without error', firedErrors === 0);
+let stable = true;
+for (let i = 0; i < 10; i++) { ctx.resetGame(); if (ctx.timeline.length !== len0) stable = false; }
+check('resetGame x10 gives identical timeline.length', stable);
+check('resetGame clears hitStopT', ctx.hitStopT === 0);
+const eFlash = ctx.spawnEnemy('small', 100, 300, 10, 100, {});
+check('spawned enemy has flashT 0', eFlash.flashT === 0);
+ctx.hitStopT = 0.05; ctx.resetGame();
+check('resetGame resets hitStopT to 0', ctx.hitStopT === 0);
+
+// 8. sprite pool idempotency (mirrors src/render.js _pooled guard)
+const renderSrc = fs.readFileSync(root + 'src/render.js', 'utf8');
+check('render.js releaseSprite has _pooled guard', renderSrc.includes('m.userData._pooled') && renderSrc.includes('if(!m||m.userData._pooled)return'));
+ctx.spritePool.length = 0;
+const pm = ctx.acquireSprite({}, 10, 10, 1, 1);
+ctx.releaseSprite(pm); ctx.releaseSprite(pm);
+check('double release does not duplicate pool push', ctx.spritePool.length === 1 && ctx.spritePool[0] === pm);
+const pm2 = ctx.acquireSprite({}, 10, 10, 1, 1);
+check('re-acquire clears _pooled and pops pool', pm2 === pm && pm2.userData._pooled === false && ctx.spritePool.length === 0);
 
 console.log(fails === 0 ? 'RESULT: ALL PASS' : `RESULT: ${fails} FAILURES`);
 process.exit(fails ? 1 : 0);
