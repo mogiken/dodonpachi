@@ -45,7 +45,7 @@ function setEnemyVariant(e,name){if(e.variant===name||!cache[name])return;e.vari
 // background sea: scrolling dark plane + shore strips
 var seaTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#102532';g.fillRect(0,0,128,128);g.fillStyle='#1a3a4a';for(let i=0;i<20;i++)g.fillRect(Math.random()*128,Math.random()*128,20,2);const t=srgbTex(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);return t;})();
 var sea=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:seaTex}));sea.position.z=-3;scene.add(sea);
-new THREE.TextureLoader().load('assets/stage1/sea.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);sea.material=new THREE.MeshBasicMaterial({map:t});sea.userData.tex=t;},undefined,()=>{});
+new THREE.TextureLoader().load('assets/stage1/sea.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);sea.material=new THREE.MeshBasicMaterial({map:t});sea.userData.tex=t;},undefined,()=>{});
 // §7 background modules: centre strip swaps by section (pipe 15-32, bridge 32-48, pier 48-66, shutter 66-86), hidden in boss (sea only)
 var bgModuleTex={};let bgModuleName='';
 var bgModule=new THREE.Mesh(new THREE.PlaneGeometry(220,H),new THREE.MeshBasicMaterial({color:0x384956,transparent:true,opacity:1.0}));bgModule.position.set(0,0,-2.5);scene.add(bgModule);

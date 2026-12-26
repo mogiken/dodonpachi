@@ -985,9 +985,9 @@ def build_sea():
     sea = mat("sea", "#000000", 0.55, 0.0, emissive=SEA, e_strength=1.0)
     wave = mat("wave", "#000000", 0.4, 0.0, emissive="#2E7A8A", e_strength=1.2)
     waveLt = mat("waveLt", "#000000", 0.35, 0.0, emissive="#3A8CA0", e_strength=1.2)
-    neonPink = mat("neonPink", "#000000", 0.35, 0.0, emissive="#FF4FA8", e_strength=2.2)
-    neonYellow = mat("neonYellow", "#000000", 0.35, 0.0, emissive="#FFD84D", e_strength=2.2)
-    neonCyan = mat("neonCyan", "#000000", 0.35, 0.0, emissive="#22D8FF", e_strength=2.2)
+    neonPink = mat("neonPink", "#000000", 0.35, 0.0, emissive="#FF4FA8", e_strength=0.7)
+    neonYellow = mat("neonYellow", "#000000", 0.35, 0.0, emissive="#FFD84D", e_strength=0.7)
+    neonCyan = mat("neonCyan", "#000000", 0.35, 0.0, emissive="#22D8FF", e_strength=0.7)
     box("sea", (0, 0, 0), (2.4, 3.2, 0.05), sea)
     for i, y in enumerate((-2.2, -1.4, -0.5, 0.4, 1.3, 2.1)):
         box(f"wave{i}", ((-1 if i % 2 else 1) * 0.7, y, 0.07), (0.9, 0.05 + (i % 3) * 0.02, 0.02),
