@@ -184,7 +184,22 @@ tools/blender/
 
 ### Phase 5: 最終 QA & レポート
 - 全スプライト一括再ビルド → 全確認シート再生成 → `npm run check` / `tests/verify.mjs` / `tests/visual.mjs` 実行。
-- 変更ファイル一覧、実行コマンド、`MARGIN_WARN` 件数（目標 0）、manifest エントリ数、前後比較ポイント、未確認事項・残課題を報告。コミット・プッシュはユーザー指示があるまでしない。
+- 変更ファイル一覧、実行コマンド、`MARGIN_WARN` 件数（目標 0）、manifest エントリ数、前後比較ポイント、未確認事項・残課題を報告し、最終コミット＆プッシュを完了する。
+
+### コミット & プッシュ運用（各 Phase 完了時に必須）
+ユーザーが途中で進捗・画像を確認できるよう、**全作業を最後にまとめず Phase ごとにこまめに commit & push** する（ブランチ: `main` / リモート: `origin`）。
+
+- コミット前に対象 Phase の検証（Blender 再レンダー、`contact_sheet.py`、margin チェック、ゲーム側変更時は `npm run check` / `tests/verify.mjs` / `tests/visual.mjs`）を通す。
+- 確認用画像（`assets/stage1/contact_sheet*.png`, `assets/stage1/tiles_preview.png`, `tests/shot_*.png` 等）も必要に応じて同じコミットに含め、GitHub 上で見た目を確認できるようにする。
+- 既存の未関係な未コミット変更は混ぜず、自分の変更ファイルだけを明示して `git add` する（`git add -A` 禁止、`--force` プッシュ禁止）。
+- コミットメッセージ例:
+  - Phase 0: `blender: overhaul pipeline, PBR materials, lighting, and QA sheets`
+  - Phase 1: `sprites(p1): redesign player, small, turret, and sea`
+  - Phase 2: `sprites(p2): redesign supply, interceptor, and background tiles`
+  - Phase 3: `sprites(p3): redesign midboss and boss phases`
+  - Phase 4: `render: fix boss triple-draw, bullet/HUD clarity, and manifest wiring`
+  - Phase 5: `qa: final full rebuild, visual verification, and docs update`
+- 各 push 後に **コミットハッシュ（短縮 SHA）・コミットメッセージ・確認すべき画像パス・検証結果** を短く報告する。
 
 ---
 
