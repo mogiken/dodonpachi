@@ -112,13 +112,13 @@ def build_player():
 # ---------------------------------------------------------------------------
 def build_small():
     setup_scene(ortho=1.8)
-    rust = mat("rust", RUST, 0.4, 0.25, emissive=RUST, e_strength=0.6)
-    steel = mat("ssteel", "#6E8A9A", 0.3, 0.55)
-    dark = mat("dark2", "#050A0E", 0.35, 0.4)
-    glass = mat("glassS", "#1E4E63", 0.12, 0.2, emissive="#4FD8FF", e_strength=2.0)
-    glow = mat("glowS", GLOW, 0.3, 0.1, emissive=GLOW, e_strength=1.8)
-    neon = mat("neonS", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=3.0)
-    neonPink = mat("neonPinkS", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=3.0)
+    rust = materials.rust("rust")
+    steel = materials.steel("ssteel", color="#6E8A9A")
+    dark = materials.dark("dark2")
+    glass = materials.glass("glassS")
+    glow = materials.emissive_small("glowS", strength=0.9)
+    neon = materials.marking("stripeS")
+    neonPink = materials.marking("stripeS2", color=RUST)
     cone("nose", (0, -0.45, 0), 0.13, 0.6, steel, rot=(math.radians(-90), 0, 0), radius2=0.06)
     hull("body", (0, 0, 0), 0.18, 0.4, 0.1, rust)
     prism("wingL", (-0.32, 0.08, 0), 0.26, 0.08, 0.68, 0.04, rust, side=-1, sweep=0.12)
@@ -231,13 +231,13 @@ def build_debris():
 # ---------------------------------------------------------------------------
 def build_turret():
     setup_scene(ortho=1.85)
-    steel = mat("steel", "#7E97A8", 0.3, 0.6)
-    rust = mat("rust2", RUST, 0.4, 0.3, emissive=RUST, e_strength=0.35)
-    dark = mat("dark3", "#050A0E", 0.35, 0.4)
-    warn = mat("warn", "#FF2E3A", 0.3, 0.1, emissive="#FF2E3A", e_strength=1.4)
+    steel = materials.steel("steel")
+    rust = materials.rust("rust2")
+    dark = materials.dark("dark3")
+    warn = materials.emissive_small("warn", color=AMBER, strength=0.9)
     warnOff = mat("warnOff", "#5A1E22", 0.4, 0.1)
-    neon = mat("neonT", "#000000", 0.3, 0.1, emissive="#22D8FF", e_strength=2.2)
-    neonPink = mat("neonPinkT", "#000000", 0.3, 0.1, emissive="#FF4FA8", e_strength=2.2)
+    neon = materials.marking("stripeT")  # muted yellow panel line, not neon
+    neonPink = materials.marking("stripeT2", color=RUST)
     # fixed octagonal emplacement
     cyl("base", (0, 0, 0), 0.5, 0.25, steel, verts=8)
     cyl("quayShadow", (0, 0, -0.18), 0.64, 0.04, dark, verts=24)
@@ -307,14 +307,14 @@ def build_turret():
         if o.type == "MESH" and is_barrel(o):
             o.location -= Vector((0, 0.08, 0))
     # opening warning glow (0.55s before firing)
-    glow = mat("muzzleGlow", "#FFB44A", 0.3, 0.1, emissive="#FF9A2E", e_strength=2.4)
+    glow = materials.emissive_small("muzzleGlow", color=AMBER, strength=1.0)
     cyl("muzzleGlow", (0, -0.78, 0.15), 0.14, 0.06, glow, rot=(math.radians(90), 0, 0))
     bpy.data.objects["warnLight"].data.materials[0] = warn
     render("turret_open", 90, 4, anchors={"muzzle": anchor(*muzzle_w), "hit": [0.5, 0.5]},
            extra={"barrel": "open", "role": "turret", "state": "warn"})
     bpy.data.objects.remove(bpy.data.objects["muzzleGlow"], do_unlink=True)
     # firing flash frame
-    flash = mat("muzzleFlash", "#FFF1C4", 0.2, 0.1, emissive="#FFC24A", e_strength=3.5)
+    flash = materials.emissive_small("muzzleFlash", color="#FFC24A", strength=1.6)
     cyl("muzzleFlashCore", (0, -0.84, 0.16), 0.17, 0.05, flash, rot=(math.radians(90), 0, 0), verts=12)
     cone("muzzleFlashSpike", (0, -0.96, 0.16), 0.11, 0.22, flash, rot=(math.radians(90), 0, 0), verts=12)
     render("turret_fire", 90, 4, anchors={"muzzle": anchor(*muzzle_w), "hit": [0.5, 0.5]},
