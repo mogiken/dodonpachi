@@ -9,8 +9,9 @@ function killEnemy(e){if(e.dead)return;
   if(e.owner==='supply'){if(bombs<maxBombs)bombs++;else addScore(1000);banner('補給');}
   if(e.kind==='turret'||e.kind==='interceptor'){const m=makeSprite(drawPickup,20);m.position.copy(V(e.x,e.y));m.position.z=2;scene.add(m);pickups.push({mesh:m,x:e.x,y:e.y});}
   if(e.part==='core'&&bossActive){bossActive=false;finishSequence();}
-  if(e.kind==='midboss'){setEnemyVariant(e,e.part==='left'?'midboss_left_destroyed':e.part==='right'?'midboss_right_destroyed':'midboss_core_open');e.wreckT=1.2;return;}
-  scene.remove(e.mesh);}
+  if(e.kind==='midboss'){if(e.part==='left'||e.part==='right'){const core=enemies.find(x=>x.part==='core'&&x.kind==='midboss');if(core)setEnemyVariant(core,e.part==='left'?'midboss_left_destroyed':'midboss_right_destroyed');}else setEnemyVariant(e,'midboss_core_open');e.wreckT=1.2;return;}
+  if(e.kind==='boss'&&(e.part==='left'||e.part==='right')){const core=enemies.find(x=>x.part==='core'&&x.kind==='boss');if(core)setEnemyVariant(core,'boss_damaged');}
+  if(e.mesh)scene.remove(e.mesh);}
 function finishSequence(){state='finish';finishT=0;clearEntities();stopBGM();se('warn');}
 function startBoss(){if(bossActive||state==='boss')return;state='boss';bossActive=true;bossPhase=0;bossPhaseT=0;banner('潮壁','TIDEWALL');se('warn');if(bgmTimer)clearInterval(bgmTimer);bgmTimer=setInterval(bgmTick,220);spawnEnemy('boss',240,680,3200,20000,{part:'core'});const L=spawnEnemy('boss',120,680,900,0,{part:'left'});const R=spawnEnemy('boss',360,680,900,0,{part:'right'});L.lastFire=-2.6;R.lastFire=-1.2;}
 function doBomb(){if(!player.alive||bombs<=0||bombCd>0||bossTrans>0||(state!=='stage'&&state!=='boss'))return;bombCd=0.6;bombs--;se('bomb');shake=18;chain=0;chainTimer=0;mult=1;for(const b of [...ebullets]){scene.remove(b.mesh);}ebullets.length=0;for(const e of [...enemies])if(!e.dead){if(e.kind==='small')e.hp-=600;else if(e.part==='core')e.hp-=700;if(e.hp<=0)killEnemy(e);}player.inv=Math.max(player.inv,1.5);banner('BOMB');}

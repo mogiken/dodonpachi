@@ -1,45 +1,36 @@
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#020208;overflow:hidden;font-family:system-ui,"Hiragino Kaku Gothic ProN",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#101a3a,#020208 70%)}
-canvas{display:block;width:min(100vw,calc(100vh*0.75));height:auto;aspect-ratio:3/4;box-shadow:0 0 60px #4af}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d1a22;overflow:hidden;font-family:system-ui,"Hiragino Kaku Gothic ProN",sans-serif;color:#e7f0ed;-webkit-user-select:none;user-select:none;touch-action:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#1c2f3d,#0d1a22 70%)}
+canvas{display:block;width:min(100vw,calc(100vh*0.75));height:auto;aspect-ratio:3/4;box-shadow:0 0 24px rgba(0,0,0,.6)}
 #hud,#gpWrap{opacity:0;transition:opacity .3s}
 body.playing #hud,body.playing #gpWrap{opacity:1}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:800;text-shadow:0 0 8px #0ff,0 2px 2px #000;z-index:5;font-size:clamp(10px,1.9vw,13px)}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:800;text-shadow:0 1px 2px #000;z-index:5;font-size:clamp(10px,1.9vw,13px)}
 #hud .hud-left,#hud .hud-right{flex:1 1 0;min-width:0;white-space:nowrap}
 #hud .hud-left{text-align:left}
 #hud .hud-right{text-align:right;font-size:.92em;line-height:1.25;padding-right:2px}
-#banner{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(34px,9vw,84px);font-weight:900;letter-spacing:.12em;color:#ffdf00;text-shadow:0 0 6px #ff8800,0 0 22px #f00,0 0 44px #f0f;opacity:0;pointer-events:none;z-index:6;white-space:nowrap;animation:bannerPop .35s ease-out}
-#banner::after{content:attr(data-en);display:block;font-family:system-ui,sans-serif;font-size:.32em;letter-spacing:.5em;color:#fff;text-align:center;text-shadow:0 0 10px #0ff}
+#banner{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(34px,9vw,84px);font-weight:900;letter-spacing:.12em;color:#e7f0ed;text-shadow:0 2px 4px #000;opacity:0;pointer-events:none;z-index:6;white-space:nowrap;animation:bannerPop .35s ease-out}
+#banner::after{content:attr(data-en);display:block;font-family:system-ui,sans-serif;font-size:.32em;letter-spacing:.5em;color:#c99a2e;text-align:center}
 #bossBarWrap{position:fixed;top:86px;left:50%;transform:translateX(-50%);width:min(420px,80vw);z-index:5;display:none;text-align:center}
-#bossName{font-family:"Hiragino Mincho ProN",serif;font-weight:900;color:#ffdf00;text-shadow:0 0 10px #f00;letter-spacing:.2em}
-#bossBar{height:10px;border:1px solid #ffdf00;background:rgba(255,0,0,.25);border-radius:6px;overflow:hidden}
-#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ffdf00,#ff8800,#f00);animation:bossPulse .8s ease-in-out infinite}
-@keyframes bossPulse{50%{filter:brightness(1.6) saturate(1.4)}}
-@keyframes bannerPop{from{transform:translate(-50%,-50%) scale(.4);filter:brightness(3)}to{transform:translate(-50%,-50%) scale(1)}}
-#overlay h1{background:linear-gradient(90deg,#ffdf00,#f0f,#0ff,#ffdf00);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hueSlide 3s linear infinite}
-@keyframes hueSlide{to{background-position:200% 0}}
-#wrap::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
-#hiScore{color:#ffdf00;font-weight:800;text-shadow:0 0 10px #f90;margin:0}
-#startBtn{animation:pulseBtn 1.2s ease-in-out infinite}
-@keyframes pulseBtn{50%{box-shadow:0 0 40px #f0f,0 0 60px #0ff;transform:scale(1.04)}}
-#hud{animation:hudGlow 2s ease-in-out infinite}
-@keyframes hudGlow{50%{text-shadow:0 0 14px #0ff,0 0 28px #f0f}}
-#overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(2,2,12,.55);backdrop-filter:blur(2px);z-index:10;text-align:center;padding:20px}
-#overlay h1{margin:0;font-size:clamp(42px,10vw,84px);line-height:.95;font-weight:900;letter-spacing:.04em;text-shadow:0 0 20px #f0f,0 0 50px #0ff}
-#overlay h1 span{color:#ffdf00;text-shadow:0 0 20px #ff0}
-.tag{color:#9df;margin:0}
-.how{background:rgba(255,255,255,.08);border:1px solid #48f;border-radius:12px;padding:12px 16px;text-align:left;font-size:14px;line-height:1.7}
-#startBtn{font-size:20px;font-weight:900;padding:14px 34px;border:0;border-radius:999px;background:linear-gradient(90deg,#f0f,#0ff,#ffdf00);color:#111;cursor:pointer;box-shadow:0 0 24px #f0f}
+#bossName{font-family:"Hiragino Mincho ProN",serif;font-weight:900;color:#e7f0ed;text-shadow:0 1px 2px #000;letter-spacing:.2em}
+#bossBar{height:10px;border:1px solid #c99a2e;background:rgba(0,0,0,.4);border-radius:6px;overflow:hidden}
+#bossFill{height:100%;width:100%;background:#a34e35}
+@keyframes bannerPop{from{transform:translate(-50%,-50%) scale(.4)}to{transform:translate(-50%,-50%) scale(1)}}
+#hiScore{color:#c99a2e;font-weight:800;margin:0}
+#overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(13,26,34,.72);z-index:10;text-align:center;padding:20px}
+#overlay h1{margin:0;font-size:clamp(42px,10vw,84px);line-height:.95;font-weight:900;letter-spacing:.04em;color:#e7f0ed;text-shadow:0 2px 4px #000}
+#overlay h1 span{color:#c99a2e}
+.tag{color:#9db8c4;margin:0}
+.how{background:rgba(255,255,255,.06);border:1px solid #384956;border-radius:12px;padding:12px 16px;text-align:left;font-size:14px;line-height:1.7}
+#startBtn{font-size:20px;font-weight:900;padding:14px 34px;border:0;border-radius:999px;background:#c99a2e;color:#111;cursor:pointer}
 .small{opacity:.8;font-size:13px}
 #touch{position:fixed;bottom:14px;left:0;right:0;display:none;justify-content:center;gap:12px;z-index:8}
-#touch button{width:86px;height:86px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.15);color:#fff;font-weight:900;font-size:14px}
-#btnShot{background:rgba(255,0,180,.35)}#btnBomb{background:rgba(255,180,0,.35)}#btnFocus{background:rgba(0,200,255,.35)}
+#touch button{width:86px;height:86px;border-radius:50%;border:2px solid #e7f0ed;background:rgba(255,255,255,.12);color:#e7f0ed;font-weight:900;font-size:14px}
+#btnShot{background:rgba(163,78,53,.35)}#btnBomb{background:rgba(201,154,46,.35)}#btnFocus{background:rgba(56,73,86,.5)}
 #pauseHint{position:fixed;bottom:8px;right:10px;opacity:.6;font-size:12px;z-index:5}
-#gpWrap{position:fixed;top:52px;left:12px;display:flex;align-items:center;gap:6px;z-index:5;font-weight:800;text-shadow:0 0 6px #0ff}
-#gpBar{width:150px;height:10px;border:1px solid #0ff;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden}
-#gpFill{height:100%;width:0;background:linear-gradient(90deg,#0ff,#ffdf00,#f0f)}
-#stageProgWrap{position:fixed;top:70px;left:12px;display:flex;align-items:center;gap:6px;z-index:5;font-weight:800;font-size:11px;text-shadow:0 0 6px #ffdf00;opacity:0;transition:opacity .3s}
+#gpWrap{position:fixed;top:52px;left:12px;display:flex;align-items:center;gap:6px;z-index:5;font-weight:800;text-shadow:0 1px 2px #000}
+#gpBar{width:150px;height:10px;border:1px solid #384956;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+#gpFill{height:100%;width:0;background:#c99a2e}
+#stageProgWrap{position:fixed;top:70px;left:12px;display:flex;align-items:center;gap:6px;z-index:5;font-weight:800;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .3s}
 body.playing #stageProgWrap{opacity:1}
-#stageProgBar{width:150px;height:8px;border:1px solid #ffdf00;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden}
-#stageProg{height:100%;width:0;background:linear-gradient(90deg,#ffdf00,#ff8800,#f0f)}
-
+#stageProgBar{width:150px;height:8px;border:1px solid #384956;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+#stageProg{height:100%;width:0;background:#a34e35}
 @media(pointer:coarse){#touch{display:flex}#pauseHint{display:none}}
