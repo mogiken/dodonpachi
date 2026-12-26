@@ -14,9 +14,16 @@
 
 ## 検証
 ```powershell
-npm run check          # game.js の構文チェック
+npm run check          # 構文チェック
+node tests/logic.mjs   # ロジック単体テスト
 node tests/verify.mjs 18091   # ヘッドレスE2E（自動開始→ステージ進行→ボス撃破）
+node tests/visual.mjs  # スクリーンショット（ステージ/中ボス/ボス3段階）
 ```
+
+## スプライト刷新（Phase 0-5 完了）
+- 仕様パレット＋PBR（AO/摩耗/パネル線/汚れ/濡れ）＋朝の斜光3点照明。ネオン・虹背景・白飛び・発光敵を撤廃。
+- 全36種を再設計。非タイル `MARGIN_WARN=0`（余白>=8%）、背景は1x3継ぎ目ゼロ。
+- パイプラインは `tools/blender/core.py` / `materials.py`（`build_stage1.py` が入口）。確認用: `contact_sheet.png` / `contact_sheet_zoom.png` / `contact_sheet_gray.png` / `tiles_preview.png`。
 
 ## スプライト再生成（Blender 5.3.1）
 `tools/blender/build_stage1.py` が `assets/stage1/` に PNG と `manifest.json` を出力します（EEVEE 正投影 / 透過 RGBA / 余白 8% 以上を自動チェック）。
