@@ -7,13 +7,13 @@ body.playing #hud,body.playing #gpWrap{opacity:1}
 #hud .hud-left,#hud .hud-right{flex:1 1 0;min-width:0;white-space:nowrap}
 #hud .hud-left{text-align:left}
 #hud .hud-right{text-align:right;font-size:.92em;line-height:1.25;padding-right:2px}
-#banner{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(34px,9vw,84px);font-weight:900;letter-spacing:.12em;color:#e7f0ed;text-shadow:0 2px 4px #000;opacity:0;pointer-events:none;z-index:6;white-space:nowrap;animation:bannerPop .35s ease-out}
-#banner::after{content:attr(data-en);display:block;font-family:system-ui,sans-serif;font-size:.32em;letter-spacing:.5em;color:#c99a2e;text-align:center}
+#banner{position:fixed;top:92px;left:12px;padding:5px 10px;border:1px solid #c99a2e;border-radius:6px;background:rgba(13,26,34,.72);box-shadow:0 0 12px rgba(201,154,46,.55),0 0 3px rgba(201,154,46,.8);font-size:13px;font-weight:900;letter-spacing:.08em;color:#ffe9a8;text-shadow:0 0 6px rgba(201,154,46,.9);opacity:0;pointer-events:none;z-index:6;white-space:nowrap;transition:opacity .25s}
+#banner::after{content:attr(data-en);display:block;font-size:9px;letter-spacing:.3em;color:#c99a2e}
 #bossBarWrap{position:fixed;top:86px;left:50%;transform:translateX(-50%);width:min(420px,80vw);z-index:5;display:none;text-align:center}
 #bossName{font-family:"Hiragino Mincho ProN",serif;font-weight:900;color:#e7f0ed;text-shadow:0 1px 2px #000;letter-spacing:.2em}
 #bossBar{height:10px;border:1px solid #c99a2e;background:rgba(0,0,0,.4);border-radius:6px;overflow:hidden}
 #bossFill{height:100%;width:100%;background:#a34e35}
-@keyframes bannerPop{from{transform:translate(-50%,-50%) scale(.4)}to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes bannerPop{from{opacity:0}to{opacity:1}}
 #hiScore{color:#c99a2e;font-weight:800;margin:0}
 #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(13,26,34,.72);z-index:10;text-align:center;padding:20px}
 #overlay h1{margin:0;font-size:clamp(42px,10vw,84px);line-height:.95;font-weight:900;letter-spacing:.04em;color:#e7f0ed;text-shadow:0 2px 4px #000}
