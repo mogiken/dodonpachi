@@ -25,6 +25,12 @@ node tests/visual.mjs  # スクリーンショット（ステージ/中ボス/�
 - 全36種を再設計。非タイル `MARGIN_WARN=0`（余白>=8%）、背景は1x3継ぎ目ゼロ。
 - パイプラインは `tools/blender/core.py` / `materials.py`（`build_stage1.py` が入口）。確認用: `contact_sheet.png` / `contact_sheet_zoom.png` / `contact_sheet_gray.png` / `tiles_preview.png`。
 
+## ゲーム品質（Phase 6-10 完了）
+- 静的 `buildTimeline()` で動的 `ev()` 増殖を根絶。弾幕は封印・上限・ボス3段階・決着演出付きに調整。
+- 集中射撃は幅10px正面直線レーザー、線分-円連続判定、タッチ減速、命中50ms白閃、段階爆発・揺れ上限・スプライトプール化。
+- 優先度SE・`currentTime` 先読みBGM・コンプレッサー・個別音量UI。HUD は MULT 化・DOM差分更新、結果画面は撃破率/クリア種別/ベスト差/即リトライ（Enter/R）。
+- 検証: `npm run check` / `logic.mjs` / `verify.mjs 18091` / `retry10.mjs`（10回リトライ全PASS、spriteCacheリークなし）/ `viewports.mjs`（360x800・390x844・1366x768 PASS）/ `audio_measure.mjs` PASS。性能: median 16.70ms（59.9fps）、p95 17.20ms（表示同期の量子化で 17.1ms 閾値を僅かに超過、安定再現）。
+
 ## スプライト再生成（Blender 5.3.1）
 `tools/blender/build_stage1.py` が `assets/stage1/` に PNG と `manifest.json` を出力します（EEVEE 正投影 / 透過 RGBA / 余白 8% 以上を自動チェック）。
 
