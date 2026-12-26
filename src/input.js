@@ -10,11 +10,12 @@ wrapEl.addEventListener('pointercancel',e=>{if(e.pointerId===touchId){touchActiv
 function bindBtn(id,down,up){const el=$(id);if(!el)return;el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();down();});el.addEventListener('pointerup',()=>up&&up());el.addEventListener('pointerleave',()=>up&&up());}
 bindBtn('btnBomb',()=>doBomb());
 bindBtn('btnFocus',()=>{if(!player.focus){player.focus=true;se('focus');}},()=>{if(player.focus){player.focus=false;se('focusOff');}});
-function clearInput(){for(const k in keys)keys[k]=false;touchActive=false;touchId=null;bombHeld=false;if(player.focus){player.focus=false;}}
+function clearInput(){for(const k in keys)keys[k]=false;touchActive=false;touchId=null;bombHeld=false;if(player.focus){player.focus=false;}if(typeof stopAudioTimers==='function')stopAudioTimers();}
 function togglePause(){if(state!=='stage'&&state!=='boss')return;paused=!paused;if(paused)clearInput();banner(paused?'PAUSE':'GO!');if(paused)stopBGM();else startBGM();}
 addEventListener('blur',clearInput);
 addEventListener('pointercancel',()=>{touchActive=false;touchId=null;});
 $('startBtn').addEventListener('click',startGame);
+try{const bv=$('bgmVol'),sv=$('seVol'),mv=$('masterVol'),mc=$('muteChk');if(bv){bv.value=bgmVol;sv.value=seVol;mv.value=vol;mc.checked=muted;bv.addEventListener('input',()=>setBgmVol(parseFloat(bv.value)));sv.addEventListener('input',()=>setSeVol(parseFloat(sv.value)));mv.addEventListener('input',()=>setMasterVol(parseFloat(mv.value)));mc.addEventListener('change',()=>setMuted(mc.checked));}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)togglePause();});
 try{const hi=+localStorage.getItem('tb_hi')||0;if(hi)$('hiScore').textContent='自己ベスト '+hi.toLocaleString();}catch(e){}
 if(new URLSearchParams(location.search).has('auto'))setTimeout(()=>{if(state==='title')startGame();},300);

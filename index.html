@@ -31,6 +31,12 @@
     <p class="small">残機3・ボム初期2（最大3）。ハイスコアはブラウザに保存されます。</p>
     <p id="hiScore"></p>
     <button id="startBtn">ゲームスタート</button>
+    <div id="settings">
+      <label>BGM <input type="range" id="bgmVol" min="0" max="1" step="0.05"></label>
+      <label>SE <input type="range" id="seVol" min="0" max="1" step="0.05"></label>
+      <label>マスター <input type="range" id="masterVol" min="0" max="1" step="0.05"></label>
+      <label><input type="checkbox" id="muteChk"> ミュート</label>
+    </div>
     <p class="small">音が出ます。M: ミュート切替（保存されます）。</p>
   </div>
   <div id="touch">
