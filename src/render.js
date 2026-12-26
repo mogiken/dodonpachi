@@ -56,7 +56,7 @@ var shoreL=quayPlane('quayL',-W/2+55), shoreR=quayPlane('quayR',W/2-55);
 var bgSpeed=()=>state==='boss'?32:(stageT<32?32:(stageT<66?65:95));
 // scrolling light streaks (parallax spectacle layer)
 var streaks=[];
-function initStreaks(){for(let i=0;i<36;i++){const hue=i%3;const col=hue===0?'rgba(140,220,255,0.75)':hue===1?'rgba(255,120,200,0.65)':'rgba(255,220,120,0.65)';const m=makeKeyedSprite('streak:'+hue,(g,S)=>{g.translate(S/2,S/2);g.fillStyle=col;g.fillRect(-32,-S/2,64,S);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(-10,-S/2,20,S);},14);m.position.set(-W/2+Math.random()*W,-H/2+Math.random()*H,-1);if(i%4===3)m.material.rotation=0.22;m.scale.set(6+Math.random()*3,70+Math.random()*70,1);scene.add(m);streaks.push({mesh:m,spd:300+Math.random()*220});}}
+function initStreaks(){for(let i=0;i<20;i++){const hue=i%3;const col=hue===0?'rgba(140,220,255,0.75)':hue===1?'rgba(255,120,200,0.65)':'rgba(255,220,120,0.65)';const m=makeKeyedSprite('streak:'+hue,(g,S)=>{g.translate(S/2,S/2);g.fillStyle=col;g.fillRect(-32,-S/2,64,S);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(-10,-S/2,20,S);},14);m.position.set(-W/2+Math.random()*W,-H/2+Math.random()*H,-1);if(i%4===3)m.material.rotation=0.22;m.scale.set(6+Math.random()*3,70+Math.random()*70,1);scene.add(m);streaks.push({mesh:m,spd:300+Math.random()*220});}}
 initStreaks();
 function updateStreaks(dt){for(const s of streaks){s.mesh.position.y+=s.spd*dt;if(s.mesh.position.y>H/2+50){s.mesh.position.y=-H/2-50;s.mesh.position.x=-W/2+Math.random()*W;}}}
 

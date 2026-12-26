@@ -858,12 +858,12 @@ def _bg_materials(prefix):
         "steelLt": mat(prefix + "SteelLt", "#4C5F6E", 0.45, 0.35),
         "dark": mat(prefix + "Dark", DARK, 0.55, 0.3),
         "rust": mat(prefix + "Rust", RUST, 0.55, 0.2),
-        "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1, emissive=YELLOW, e_strength=0.25),
-        "wet": mat(prefix + "Wet", "#6C8796", 0.18, 0.25),
-        "neon": mat(prefix + "Neon", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=1.4),
-        "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=2.2),
-        "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=2.2),
-        "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=2.2),
+        "yellow": mat(prefix + "Yellow", YELLOW, 0.5, 0.1, emissive=YELLOW, e_strength=0.15),
+        "wet": mat(prefix + "Wet", "#3A4A55", 0.18, 0.25),
+        "neon": mat(prefix + "Neon", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.6),
+        "neonPink": mat(prefix + "NeonPink", "#000000", 0.3, 0.0, emissive="#FF4FA8", e_strength=0.7),
+        "neonYellow": mat(prefix + "NeonYellow", "#000000", 0.3, 0.0, emissive="#FFD84D", e_strength=0.7),
+        "neonCyan": mat(prefix + "NeonCyan", "#000000", 0.3, 0.0, emissive="#22D8FF", e_strength=0.7),
     }
 
 
