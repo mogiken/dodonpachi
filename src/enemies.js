@@ -18,7 +18,7 @@ function ring(e,spd,count,offset=0,turn=0){if(!canFire(e))return;e.lastFire=time
 function aimedFan(e,spd,count,spreadDeg){fan(e,spd,count,spreadDeg);}
 function spiral(e,spd,count,offset,turn){ring(e,spd,count,offset,turn);}
 function enemyUpdate(e,dt){
-  if(e.flashT>0){e.flashT-=dt;if(e.flashT>0)hitFlash(e.x,e.y,'#ffffff',e.r);}
+  if(e.flashT>0)e.flashT-=dt; // hitFlash spawned once at hit time in run.js; do not respawn per frame
   const px=e.x;
   if(e.path){e.pathT+=dt/e.path.dur;const t=clamp(e.pathT,0,1);const p=bezier(e.path.p0,e.path.p1,e.path.p2,t);e.x=p.x;e.y=p.y;if(t>=1)e.dead=true;}
   if(e.kind==='small'&&e.shootAt!==null&&stageT>=e.shootAt&&canFire(e)&&tryFire(e)){e.shootAt=null;aimed(e,105);}
@@ -30,7 +30,7 @@ function enemyUpdate(e,dt){
     else if(e.part==='core'){if(e.attackT>3&&e.attackT-e.lastFire>=3){e.lastFire=e.attackT;e.burstN=0;e.burstNext=e.attackT;}if(e.burstNext!==undefined&&e.attackT>=e.burstNext){aimed(e,105);e.burstN=(e.burstN||0)+1;if(e.burstN>=3){e.burstNext=undefined;}else e.burstNext+=0.18;}}}
   else if(e.kind==='boss'){if(!e.entered){e.y-=120*dt;if(e.y<=470){e.y=470;e.entered=true;}if(e.mesh)e.mesh.position.copy(V(e.x,e.y));return;}if(e.part==='core')bossPhaseT+=dt;const core=enemies.find(x=>x.part==='core');
     if(bossPhase===0){e.y=470;if(e.part==='left'||e.part==='right'){const off=e.part==='left'?0:2.0;const cyc=Math.floor((bossPhaseT-off)/4);if(bossPhaseT>=off&&e['p0_'+cyc]!==true){e['p0_'+cyc]=true;fan(e,100,5,45);}}else if(e.part==='core'){const cyc=Math.floor(bossPhaseT/3);if(bossPhaseT>=2.0&&e['coreAim_'+cyc]!==true){e['coreAim_'+cyc]=true;aimed(e,105);}}}
-    else if(bossPhase===1){if(e.part==='core'){e.y=470;const row=Math.floor(bossPhaseT/1.5);if(bossPhaseT>=row*1.5+0.8&&e.p1WarnRow!==row){e.p1WarnRow=row;se('warn');}if(bossPhaseT-e.lastFire>=1.5){e.lastFire=bossPhaseT;const centers=[150,210,270,330,270,210];const c=centers[row%centers.length];for(let x=30;x<=450;x+=30){if(Math.abs(x-c)<36)continue;spawnEBullet(x,470,0,-115,'needle',e);}}}}
+    else if(bossPhase===1){if(e.part==='core'){e.y=470;const row=Math.floor(bossPhaseT/1.5);const centers=[150,210,270,330,270,210];if(bossPhaseT>=row*1.5+0.8&&e.p1WarnRow!==row){e.p1WarnRow=row;p1GuideC=centers[(row+1)%centers.length];p1GuideT=0.7;se('warn');}if(bossPhaseT-e.lastFire>=1.5){e.lastFire=bossPhaseT;const fireRow=Math.round(bossPhaseT/1.5);const c=centers[fireRow%centers.length];for(let x=30;x<=450;x+=30){if(Math.abs(x-c)<36)continue;spawnEBullet(x,470,0,-115,'needle',e);}}}}
     else if(bossPhase===2){if(e.part==='core'){e.y=470;e.x=240+Math.sin(bossPhaseT*Math.PI*2/6)*72;const cyc=Math.floor(bossPhaseT/5),ct=bossPhaseT%5;for(const off of [0,0.9,1.8]){if(ct>=off&&e['fan'+cyc+'_'+off]!==true){e['fan'+cyc+'_'+off]=true;fan(e,100,5,30,-Math.PI/2+[-6,0,6][cyc%3]*Math.PI/180);}}if(ct>=2.4&&e.aimWarnCyc!==cyc){e.aimWarnCyc=cyc;se('warn');}if(ct>=3.0&&e.aimNext===undefined&&e.aimDoneCyc!==cyc)e.aimNext=bossPhaseT;if(e.aimNext!==undefined&&bossPhaseT>=e.aimNext){aimed(e,105);e.aimCount=(e.aimCount||0)+1;if(e.aimCount>=3){e.aimNext=undefined;e.aimCount=0;e.aimDoneCyc=cyc;}else e.aimNext+=0.18;}}}
     if(e.part==='core'&&bossPhaseT>30){if(bossPhase<2)advanceBossPhase();else{bossActive=false;breakthrough=true;finishSequence();}}}
   if(e.kind==='small'&&e.owner!=='supply'){const dx=(e.x-px)/Math.max(dt,0.001);setEnemyVariant(e,dx<-25?'small_-12':dx>25?'small_12':'small');}

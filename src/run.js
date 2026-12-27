@@ -2,7 +2,7 @@ var last=performance.now(),acc=0,pendingPlayerDie=false;
 var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performance.now();const rawDt=Math.min(0.1,(now-last)/1000);last=now;
   // fixed timestep 60Hz with accumulator, max 5 catch-up steps (no double-speed at 120Hz+ displays)
   acc+=rawDt;let steps=Math.min(5,Math.floor(acc*60));acc-=steps/60;if(steps>=5)acc=0;const dt=1/60;
-  for(let s=0;s<steps;s++){if(hitStopT>0){hitStopT-=dt;continue;}time+=dt;updateStreaks(dt);seaTex.offset.y+=dt*bgSpeed()/H*3;for(const s of [shoreL,shoreR])if(s.userData.tex)s.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(sea.userData.tex)sea.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(bgModule.userData.tex)bgModule.userData.tex.offset.y+=dt*bgSpeed()/H*3;updateBgModule();if(state==='intro'){player.y+=300*dt;if(player.y>=90){player.y=90;state='stage';}if(player.mesh)player.mesh.position.set(player.x-W/2,player.y-H/2,0);}
+  for(let s=0;s<steps;s++){if(hitStopT>0){hitStopT-=dt;continue;}let wdt=dt;if(state==='finish'&&finishSlowT>0){finishSlowT-=dt;if(finishSlowT<0)finishSlowT=0;wdt=dt*0.35;}time+=dt;updateStreaks(dt);seaTex.offset.y+=dt*bgSpeed()/H*3;for(const s of [shoreL,shoreR])if(s.userData.tex)s.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(sea.userData.tex)sea.userData.tex.offset.y+=dt*bgSpeed()/H*3;if(bgModule.userData.tex)bgModule.userData.tex.offset.y+=dt*bgSpeed()/H*3;updateBgModule();if(state==='intro'){player.y+=300*dt;if(player.y>=90){player.y=90;state='stage';}if(player.mesh)player.mesh.position.set(player.x-W/2,player.y-H/2,0);}
     if((state==='stage'||state==='boss')&&!paused){
       stageT+=dt;
       for(const e of timeline)if(!e.done&&stageT>=e.t){e.done=true;e.fn();}
@@ -23,7 +23,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
       if(chainTimer>0){chainTimer-=dt;if(chainTimer<=0){chain=0;mult=1;}}
       // enemies
       if(bossTrans>0)bossTrans-=dt;
-      for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.wreckT>0){e.wreckT-=dt;if(e.wreckT<=0){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);}continue;}if(e.dead){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);continue;}if(!(bossTrans>0&&e.kind==='boss'))enemyUpdate(e,dt);if(e.dead&&!e.wreckT){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);continue;}if(e.mesh)e.mesh.position.set(e.x-W/2,e.y-H/2,0);}
+      for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.wreckT>0){e.wreckT-=dt;if(e.wreckT<=0){if(e.mesh)scene.remove(e.mesh);enemies.splice(i,1);}continue;}if(e.dead){if(e.mesh&&e.mesh!==finishBossMesh)scene.remove(e.mesh);if(!e.mesh||e.mesh!==finishBossMesh)enemies.splice(i,1);continue;}if(!(bossTrans>0&&e.kind==='boss'))enemyUpdate(e,dt);if(e.dead&&!e.wreckT){if(e.mesh&&e.mesh!==finishBossMesh)scene.remove(e.mesh);if(!e.mesh||e.mesh!==finishBossMesh)enemies.splice(i,1);continue;}if(e.mesh)e.mesh.position.set(e.x-W/2,e.y-H/2,0);}
       // Phase 1 advances only on core destruction or 30s timeout (plan §6: both sides destroyed leaves core shooting)
       // player bullets: segment vs enemy circle, no bullet cancellation
       const segHit=(x1,y1,x2,y2,cx,cy,r)=>{const dx=x2-x1,dy=y2-y1;const len2=dx*dx+dy*dy||1;let t=((cx-x1)*dx+(cy-y1)*dy)/len2;t=Math.max(0,Math.min(1,t));const px=x1+t*dx,py=y1+t*dy;return (px-cx)*(px-cx)+(py-cy)*(py-cy)<r*r;};
@@ -38,14 +38,20 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
       if(pendingPlayerDie){pendingPlayerDie=false;playerDie();}
       // pickups: gold fragments, auto-collect 20pt
       for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.y-=60*dt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.y<-20){releaseSprite(p.mesh);pickups.splice(i,1);continue;}if(player.alive&&Math.hypot(p.x-player.x,p.y-player.y)<20){collectPickup(p);releaseSprite(p.mesh);pickups.splice(i,1);}}
-      // particles
-      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.life<=0){releaseSprite(p.mesh);particles.splice(i,1);continue;}p.x+=p.dx*dt;p.y+=p.dy*dt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.grow){const k=1+(1-p.life/p.max)*(p.grow-1);const bs=p.baseScale||30;p.mesh.scale.set(k*bs,k*bs,1);}}
       updateHUD();
     }
+    if(!paused&&(state==='stage'||state==='boss'||state==='finish')){
+      updateStars(wdt);
+      // particles (slow-motion dt during finish)
+      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=wdt;if(p.life<=0){releaseSprite(p.mesh);particles.splice(i,1);continue;}p.x+=p.dx*wdt;p.y+=p.dy*wdt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.grow){const k=1+(1-p.life/p.max)*(p.grow-1);const bs=p.baseScale||30;p.mesh.scale.set(k*bs,k*bs,1);}}
+    }
+    if(state==='finish'&&!paused){for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.y-=60*wdt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.y<-20){releaseSprite(p.mesh);pickups.splice(i,1);}}updateHUD();}
+    if(!paused)updateFx(state==='finish'&&finishSlowT>0?wdt:dt);
     updateOptions();updateLaserVisual();
-    if(state==='finish'){finishT+=dt;if(finishT>2.8){if(!breakthrough){score+=lives*5000+bombs*1000;}saveHi();showResult(!breakthrough);}}
+    if(state==='finish')updateFinish(dt);
   }
   if(shake>0){shake=Math.max(0,shake-rawDt*30);camera.position.x=(Math.random()-0.5)*shake;camera.position.y=(Math.random()-0.5)*shake;}else{camera.position.x=0;camera.position.y=0;}
+  drawFx();
   renderer.render(scene,camera);
   frameMs.push(performance.now()-t0);if(frameMs.length>3600)frameMs.splice(0,frameMs.length-3600);
 }
