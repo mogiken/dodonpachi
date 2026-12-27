@@ -24,7 +24,7 @@ const dummySprite = () => ({ position: { x:0, y:0, z:0, copy(){}, set(a,b,c){thi
 ctx.acquireSprite = (mat, sx, sy, z, ro) => { const m = ctx.spritePool.length ? ctx.spritePool.pop() : dummySprite(); m.material = mat; m.renderOrder = ro; m.visible = true; m.userData._pooled = false; return m; };
 ctx.releaseSprite = (m) => { if (!m || m.userData._pooled) return; m.userData._pooled = true; m.visible = false; if (ctx.spritePool.length < 600) ctx.spritePool.push(m); };
 ctx.spriteMat = () => ({}); ctx.spriteMatAdditive = () => ({}); ctx.tex = () => ({}); ctx.keyedTex = () => ({});
-for (const n of ['drawPlayer','drawSmall','drawTurret','drawInterceptor','drawBoss','drawMid','drawOrb','drawNeedle','drawBullet','drawPickup']) ctx[n] = () => {};
+for (const n of ['drawPlayer','drawSmall','drawTurret','drawInterceptor','drawBoss','drawMid','drawOrb','drawNeedle','drawBullet','drawPickup','drawOrbBlue','drawRing','drawBig','drawBee']) ctx[n] = () => {};
 // state vars mirroring src/render.js line 57
 ctx.state='title'; ctx.paused=false; ctx.stageT=0; ctx.time=0; ctx.score=0; ctx.chain=0; ctx.chainTimer=0;
 ctx.maxChain=0; ctx.mult=1; ctx.graze=0; ctx.kills=0; ctx.deaths=0; ctx.lives=3; ctx.bombs=2; ctx.maxBombs=3;
@@ -272,6 +272,38 @@ ctx.se=origSe;
 ctx.finishSlowT=0.5; ctx.finishExplodeN=5; ctx.finishFlashDone=true; ctx.p1GuideT=0.7; ctx.p1GuideC=210; ctx.finishBossMesh={}; ctx.stars.push({mesh:null,x:1,y:1,dx:0,dy:0}); ctx.fxPopups[0].active=true;
 ctx.resetGame();
 check('resetGame clears Phase C state (finish/guide/stars/popups/boss mesh)', ctx.finishSlowT===0 && ctx.finishT===0 && ctx.finishExplodeN===0 && ctx.finishFlashDone===false && ctx.p1GuideT===0 && ctx.finishBossMesh===null && ctx.stars.length===0 && ctx.fxPopups.every(p=>!p.active));
+
+// Phase D: bullet types / hidden bee
+ctx.resetGame(); ctx.state='stage'; ctx.ebullets.length=0; ctx.pickups.length=0;
+ctx.spawnEBullet(100,400,0,-100,'orb',null); ctx.spawnEBullet(100,400,0,-100,'orb_blue',null); ctx.spawnEBullet(100,400,0,-100,'needle',null); ctx.spawnEBullet(100,400,0,-100,'ring',null); ctx.spawnEBullet(100,400,0,-100,'big',null);
+check('PhaseD 5 bullet types spawn with distinct hit radii', ctx.ebullets.length===5 && ctx.ebullets[0].hitR===4 && ctx.ebullets[1].hitR===4 && ctx.ebullets[2].hitR===3 && ctx.ebullets[3].hitR===4.5 && ctx.ebullets[4].hitR===6);
+const s0=ctx.score, c0=ctx.chain; ctx.collectPickup({kind:'bee',x:240,y:200});
+check('PhaseD bee collect gives +10000*mult and chain+15', ctx.score===s0+10000*ctx.mult && ctx.chain===c0+15);
+ctx.resetGame(); ctx.state='stage'; ctx.player.alive=true; ctx.player.focus=true; ctx.player.x=135; ctx.player.y=200; ctx.beeTriggers.push({x:135,hitT:0,done:false}); ctx.pickups.length=0;
+for(let i=0;i<5;i++)ctx.laserTick();
+check('PhaseD laser held 0.25s at trigger x spawns bee pickup', ctx.beeTriggers[0].done===true && ctx.pickups.some(p=>p.kind==='bee'));
+ctx.ebullets.length=0; ctx.spawnEBullet(100,400,0,-100,'orb',null); ctx.spawnEBullet(100,400,0,-100,'needle',null); ctx.spawnEBullet(100,400,0,-100,'ring',null); ctx.spawnEBullet(100,400,0,-100,'big',null);
+check('PhaseD visual sizes match spec (orb 22, needle 34h, ring 26, big 34)', ctx.EBULLET_SIZE.orb===64 && ctx.EBULLET_SIZE.needle===46 && ctx.EBULLET_SIZE.ring===64 && ctx.EBULLET_SIZE.big===98 && ctx.ebullets[0].size===64 && ctx.ebullets[1].size===46 && ctx.ebullets[2].size===64 && ctx.ebullets[3].size===98);
+ctx.player.x=240; ctx.player.y=200;
+check('PhaseD seal rule: canFire false within 80px / below player', ctx.canFire({x:240,y:250})===false && ctx.canFire({x:240,y:100})===false && ctx.canFire({x:240,y:400})===true);
+ctx.ebullets.length=0; ctx.ring({x:240,y:400},78,12,0,1.0,'ring');
+check('PhaseD ring() spawns ring bullets with turn', ctx.ebullets.length===12 && ctx.ebullets.every(b=>b.type==='ring' && b.turn===1.0));
+ctx.mult=2; const s1=ctx.score; ctx.collectPickup({kind:'bee',x:240,y:200});
+check('PhaseD bee collect with mult=2 gives +20000', ctx.score===s1+20000);
+ctx.resetGame();
+check('PhaseD resetGame clears beeTriggers', ctx.beeTriggers.length===0);
+ctx.time=10; ctx.enemies.length=0; ctx.enemies.push({kind:'small',capT:10},{kind:'small',capT:10},{kind:'small',capT:10});
+check('PhaseD tryFire cap: 3 shooters in 0.4s blocks 4th', ctx.tryFire({kind:'small'})===false);
+ctx.enemies[2].capT=9; check('PhaseD tryFire cap: expires after 0.4s', ctx.tryFire({kind:'small'})===true);
+ctx.noFire=true; ctx.player.y=200; ctx.ebullets.length=0; ctx.spawnEnemy('boss',240,470,3600,0,{part:'core'}); const gc2=ctx.enemies[ctx.enemies.length-1]; gc2.entered=true; gc2.y=470; gc2.lastFire=0; ctx.bossPhase=1; ctx.bossPhaseT=1.6; ctx.enemyUpdate(gc2,1/60);
+check('PhaseD needle columns blocked by noFire', ctx.ebullets.length===0);
+ctx.noFire=false; ctx.resetGame();
+ctx.noFire=true; ctx.bossActive=false; ctx.state='stage'; ctx.startBoss();
+check('PhaseD startBoss clears noFire', ctx.noFire===false && ctx.state==='boss');
+ctx.resetGame(); ctx.state='stage'; ctx.player.alive=true; ctx.player.x=240; ctx.player.y=200; ctx.time=20; ctx.ebullets.length=0;
+const se1=ctx.spawnEnemy('small',240,400,100,100); se1.entered=true; se1.capT=0; ctx.aimed(se1,100,'orb');
+check('PhaseD aimed() records capT for non-boss shooters', se1.capT===20 && ctx.ebullets.length===1);
+ctx.resetGame();
 
 console.log(fails === 0 ? 'RESULT: ALL PASS' : `RESULT: ${fails} FAILURES`);
 process.exit(fails ? 1 : 0);

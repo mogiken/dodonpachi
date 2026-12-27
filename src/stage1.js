@@ -29,6 +29,9 @@ function buildTimeline(){
   for(let i=0;i<4;i++){const t=86+i*2,dir=i%2?1:-1;ev(t,()=>{for(let j=0;j<8;j++)spawnEnemy('small',dir>0?60:420,680,10,100,{path:{p0:{x:dir>0?60:420,y:680},p1:{x:dir>0?180:300,y:420},p2:{x:240,y:-40},dur:3.2},shootAt:t+1.2});});}
   ev(94,()=>{noFire=true;enemies.forEach(e=>e.shootAt=null);});
   for(const t of [15,32,48,66,86])ev(t,()=>scoreSectionReset());
+  ev(18,()=>beeTriggers.push({x:135,hitT:0,done:false}));
+  ev(55,()=>beeTriggers.push({x:345,hitT:0,done:false}));
+  ev(80,()=>beeTriggers.push({x:240,hitT:0,done:false}));
   ev(96,()=>{clearEntities();scoreSectionReset();banner('防潮門','GATE');});
   ev(100,()=>{startBoss();});
   timeline.sort((a,b)=>a.t-b.t);

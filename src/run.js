@@ -18,7 +18,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
       setPlayerBank(mx);
       if(player.mesh){player.mesh.position.set(player.x-W/2,player.y-H/2,0);player.mesh.visible=player.alive&&(player.inv<=0||Math.floor(time*12)%2===0);}
       if(player.hitRing){player.hitRing.visible=player.alive;player.hitRing.position.set(player.x-W/2,player.y-H/2,0);player.hitCore.visible=player.alive;player.hitCore.position.set(player.x-W/2,player.y-H/2,0);}
-      if(player.alive){shotT-=dt;if(shotT<=0){shotT=player.focus?0.05:0.08;if(player.focus)laserTick();else fire();}}
+      if(player.alive){shotT-=dt;if(shotT<=0){shotT=player.focus?0.05:0.08;if(player.focus)laserTick();else{for(const t of beeTriggers)t.hitT=0;fire();}}}
       if(bombCd>0)bombCd-=dt;
       if(chainTimer>0){chainTimer-=dt;if(chainTimer<=0){chain=0;mult=1;}}
       // enemies
@@ -33,7 +33,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
         if(b.laser){const front=targets.filter(e=>e.y>player.y).sort((a,c)=>a.y-c.y)[0];targets=front?[front]:[];}
         for(const e of targets){if(segHit(ox,oy,b.x,b.y,e.x,e.y,e.r+6)){e.hp-=b.dmg;e.flashT=0.05;hitFlash(b.x,b.y,'#ffffff',e.r);se('hit');if(player.focus&&['interceptor','turret','midboss','boss'].includes(e.kind))chainTimer=Math.max(chainTimer,0.6);if(e.hp<=0)killEnemy(e);if(bullets[i]===b){releaseSprite(b.mesh);bullets.splice(i,1);}break;}}}
       // enemy bullets
-      for(let i=ebullets.length-1;i>=0;i--){const b=ebullets[i];if(!b)continue;b.age=(b.age||0)+dt;const ox=b.x,oy=b.y;if(b.turn){const c=Math.cos(b.turn*dt),s=Math.sin(b.turn*dt);const ndx=b.dx*c-b.dy*s,ndy=b.dx*s+b.dy*c;b.dx=ndx;b.dy=ndy;}b.x+=b.dx*dt;b.y+=b.dy*dt;b.mesh.position.set(b.x-W/2,b.y-H/2,b.mesh.position.z);const pulse=1+0.12*Math.sin(b.age*10);b.mesh.scale.set((b.size||36)*pulse,(b.size||36)*pulse,1);if(b.type==='needle')b.mesh.rotation.z=Math.atan2(b.dy,b.dx)+Math.PI/2;if(b.y<-20||b.y>H+20||b.x<-20||b.x>W+20){releaseSprite(b.mesh);ebullets.splice(i,1);continue;}
+      for(let i=ebullets.length-1;i>=0;i--){const b=ebullets[i];if(!b)continue;b.age=(b.age||0)+dt;const ox=b.x,oy=b.y;if(b.turn){const c=Math.cos(b.turn*dt),s=Math.sin(b.turn*dt);const ndx=b.dx*c-b.dy*s,ndy=b.dx*s+b.dy*c;b.dx=ndx;b.dy=ndy;}b.x+=b.dx*dt;b.y+=b.dy*dt;b.mesh.position.set(b.x-W/2,b.y-H/2,b.mesh.position.z);const pulse=1+0.12*Math.sin(b.age*10);b.mesh.scale.set((b.size||36)*pulse,(b.size||36)*pulse,1);if(b.y<-20||b.y>H+20||b.x<-20||b.x>W+20){releaseSprite(b.mesh);ebullets.splice(i,1);continue;}
         if(player.alive&&player.inv<=0&&!debugInv){if(segHit(ox,oy,b.x,b.y,player.x,player.y,4+b.hitR)){releaseSprite(b.mesh);ebullets.splice(i,1);pendingPlayerDie=true;continue;}const d=Math.hypot(b.x-player.x,b.y-player.y);if(!b.grazed&&d<4+b.hitR+14){b.grazed=true;graze++;addScore(50);hitFlash(b.x,b.y,'#33ccff');se('graze');}}}
       if(pendingPlayerDie){pendingPlayerDie=false;playerDie();}
       // pickups: gold fragments, auto-collect 20pt
