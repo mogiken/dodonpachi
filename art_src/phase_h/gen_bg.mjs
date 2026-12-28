@@ -62,8 +62,9 @@ function midLayer(name, seed, base) {
 midLayer('mid_a', 11, '#1d2a4a');
 midLayer('mid_b', 23, '#24384e');
 // fg: dark silhouette piers + fog streaks, tileable vertically (top==bottom)
+// transparent base so it overlays (not covers) the layers below
 { const p = new Pix(480, 640); const r = rng(99);
-  for (let y = 0; y < 640; y++) for (let x = 0; x < 480; x++) p.set(x, y, '#0a1226');
+  for (let i = 3; i < p.data.length; i += 4) p.data[i] = 0; // transparent
   // pier silhouettes from bottom, varied heights
   let x = 0; while (x < 480) { const w = 40 + Math.floor(r() * 60), h = 60 + Math.floor(r() * 120); p.rect(x, 640 - h, w, h, '#10182e'); p.rect(x, 640 - h, w, 2, '#1d2a4a'); x += w + 10 + Math.floor(r() * 30); }
   // fog streaks (wrap vertically: draw at y and y-640/y+640)

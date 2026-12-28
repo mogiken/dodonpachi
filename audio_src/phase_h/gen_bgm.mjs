@@ -63,6 +63,10 @@ for (let bar = 0; bar < 32; bar++) {
   for (const beat of [1, 3]) drums.push([tick(b + beat), 'on', 9, 38, 100], [tick(b + beat + 0.2), 'off', 9, 38, 0]);
   for (let e = 0; e < 8; e++) drums.push([tick(b + e * 0.5), 'on', 9, 42, e % 2 ? 70 : 90], [tick(b + e * 0.5 + 0.15), 'off', 9, 42, 0]);
 }
+// final sustained lead+bass on last eighth so loop tail RMS matches head
+all.push([tick(127.5), 'on', 0, 41 + 24, 100], [tick(128), 'off', 0, 41 + 24, 0]);
+all.push([tick(127.5), 'on', 2, 41, 90], [tick(128), 'off', 2, 41, 0]);
+for (const iv of [0, 4, 7]) all.push([tick(127.5), 'on', 1, 41 + 12 + iv, 80], [tick(128), 'off', 1, 41 + 12 + iv, 0]);
 // split by channel
 const byCh = { 0: [], 1: [], 2: [], 9: [] };
 for (const e of all) byCh[e[2]].push(e);
