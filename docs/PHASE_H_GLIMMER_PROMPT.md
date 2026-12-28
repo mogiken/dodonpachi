@@ -10,7 +10,7 @@
 2. `node tests/phase_h.mjs <port>` が **ALL PASS**（生ログを保存）
 3. スクリーンショット `tests/phase_h_stage.png`（480×640）、`tests/phase_h_stage_2x.png`（960×1280）、BGMスペクトログラム `tests/phase_h_bgm_spec.png` を保存
 4. `docs/PHASE_H_REPORT.md` に制作手順・使用ツール・ソースパス・音源ライセンス・テスト生ログ・未検証点を記入
-5. 監査提出用に変更ファイルをコミット（既存履歴の形式に合わせ、Phase H の変更だけをコミットする）
+5. 監査提出用に変更ファイルをコミットし、**`origin/main` へ push 済み**（既存履歴の形式に合わせ、Phase H の変更だけをコミットする。push は下記「定期的な push」に従い作業中も随時行う）
 
 ## 必読（作業前に読む）
 - `docs/PHASE_H_PLAN.md` — **仕様書・合格ライン・即REJECT条件**（最優先）
@@ -27,6 +27,23 @@
   2. 監査から REJECT された後の再提出待ち
 - それ以外（テスト失敗、音が出ない、書き出しが上手くいかない等）は**自分で原因を調べて直し、再実行するところまでが1セット**。途中で投げ出さない
 - あなたは音を聴けない。**聴感の最終判断はユーザー試聴**。REPORT では「機械計測で確認したこと」と「未確認（人の耳が必要）」を明確に分けて書く。数値の捏造は禁止
+
+## 定期的な push（必須）
+作業がローカルに溜まったままにならないよう、**コミットしたら随時 push する**。
+
+- ブランチ: `main` を `origin`（`https://github.com/mogiken/dodonpachi.git`）へ push。**`--force` / `--force-with-lease` は禁止**
+- push のタイミング（最低でもこれ全部）:
+  1. **各 Step（1〜6）の完了時**（テストが通った状態でコミット→push）
+  2. Step の途中でも **30分以上連続で作業したら区切り**（動作する状態に戻して）コミット→push
+  3. ユーザーへ中間スクショを共有する**前**
+  4. 監査（deepseek1214）へ提出する**前**
+  5. 完了報告の**前**（未 push コミットを残さない）
+- push 手順: `git status` で混入物がないか確認 → `git add <Phase H のファイルのみ>` → `git commit -m "feat(phase-h): ..."` → `git push origin main`
+  - コミットメッセージ例: `feat(phase-h): Step 1 player/small/explosion pixel sprites` / `feat(phase-h): Step 2 parallax harbor background` / `feat(phase-h): Step 3 BGM and SE` / `test(phase-h): automated verification and report`
+- push が拒否された場合: `git pull --rebase origin main` → コンフリクトを解決 → `git push origin main`。解決できない・履歴が予想外なら勝手に上書きせず、状況を報告する
+- push 後は `git log --oneline origin/main -1`（または `git status -sb` が `## main...origin/main` で ahead なし）を確認する
+- 1ファイル 100MB 超は push しない（GitHub 制限）。参考画像・一時ファイル・`AppData\Local\Temp` の中身はコミットしない
+- push に失敗しても作業は止めず、原因（認証・ネットワーク等）を記録し、復旧したら即 push する
 
 ## 使用ツール（管理者権限なし・`C:\Users\mogi\Apps\`）
 - ピクセルアート: `C:\Users\mogi\Apps\LibreSprite\libresprite.exe`（ソース `.aseprite` を `art_src/phase_h/` に残す）
@@ -91,7 +108,7 @@ PHASE H COMPLETE
 - テスト: node tests/phase_h.mjs <port> → ALL PASS（ログ: docs/PHASE_H_REPORT.md に転記）
 - 主要計測値: p95=…ms / LUFS=… / TP=…dBTP / ループ境界=…
 - ソース: art_src/phase_h/, audio_src/phase_h/
-- コミット: <hash> <message>
+- コミット: <hash> <message>（origin/main へ push 済み）
 - 未検証（人の耳で確認が必要）: …
 - 自己評価: グラフィック〇/5、サウンド〇/5、残課題: …
 監査（deepseek1214）へ: docs/PHASE_H_PLAN.md §5 の基準で判定してください。
