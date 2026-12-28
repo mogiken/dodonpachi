@@ -12,5 +12,10 @@ console.log('state',res);
 // Probe AudioContext by creating one and checking state (game AC is internal)
 const probe=await page.evaluate(async()=>{const ac=new AudioContext(); await ac.resume(); return ac.state;});
 console.log('probe AudioContext state:',probe);
+let peak=0,sawNull=false,sawLevel=false; for(let i=0;i<12;i++){ await new Promise(r=>setTimeout(r,250)); const lv=await page.evaluate(()=>window.__tb.get().audioLevel); if(!lv)sawNull=true; else{sawLevel=true;peak=Math.max(peak,lv.peak);} }
+console.log('peak',peak,'sawNull',sawNull,'sawLevel',sawLevel);
+const ok=!sawNull&&sawLevel&&peak>0&&peak<0.98;
+console.log(ok?'AUDIO PASS':'AUDIO FAIL');
 await page.screenshot({path:'tests/shot_stage2.png'});
 await browser.close(); srv.kill();
+process.exit(ok?0:1);

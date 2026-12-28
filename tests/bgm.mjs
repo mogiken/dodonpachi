@@ -10,12 +10,15 @@ const seen=new Map();
 for(let i=0;i<150;i++){ await new Promise(r=>setTimeout(r,500)); const g=await page.evaluate(()=>window.__tb.get()); if(!seen.has(g.bgmDensity)) seen.set(g.bgmDensity,{stageT:g.stageT,bgmStep:g.bgmStep}); if(seen.has('thick')) break; }
 console.log('densities seen:',[...seen.entries()]);
 const before=await page.evaluate(()=>window.__tb.get().bgmGain);
-await page.evaluate(()=>window.__tb.duck());
+await page.evaluate(()=>window.__tb.warn());
 await new Promise(r=>setTimeout(r,150));
 const ducked=await page.evaluate(()=>window.__tb.get().bgmGain);
 await new Promise(r=>setTimeout(r,900));
 const restored=await page.evaluate(()=>window.__tb.get().bgmGain);
-console.log({before,ducked,restored});
-const ok=seen.has('full')&&seen.has('thin')&&seen.has('thick')&&ducked<before*0.8&&restored>ducked*1.2;
+const expectedDuck=before*Math.pow(10,-4/20);
+console.log({before,ducked,expectedDuck,restored});
+const duckOk=Math.abs(ducked-expectedDuck)<=expectedDuck*0.05;
+const ok=seen.has('full')&&seen.has('thin')&&seen.has('thick')&&duckOk&&restored>ducked*1.2;
 console.log(ok?'BGM PASS':'BGM FAIL');
 await browser.close(); srv.kill();
+process.exit(ok?0:1);

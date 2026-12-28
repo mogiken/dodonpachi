@@ -266,7 +266,7 @@ check('finishSlowT=0.8 set on finish entry', ctx.finishSlowT===0.8);
 check('boss core mesh retained for sink animation', !!ctx.finishBossMesh);
 const baseScale=ctx.finishBossMesh.scale.x;
 for(let i=0;i<Math.round(1.7*60);i++)ctx.updateFinish(1/60);
-check('12 chain explosions with dieHeavy and shake=4 by 1.7s', ctx.finishExplodeN===12 && dieHeavy===12 && ctx.shake>=4);
+check('12 chain explosions with dieHeavy and shake=4 by 1.7s', ctx.finishExplodeN===12 && dieHeavy===13 && ctx.shake>=4); // +1: final core kill now also plays dieHeavy (M1)
 for(let i=0;i<Math.round((2.1-1.7)*60)+2;i++)ctx.updateFinish(1/60);
 check('2.0s flash triggers big shockwave once', ctx.finishFlashDone===true && ctx.particles.some(p=>p.baseScale===90));
 for(let i=0;i<Math.round((2.85-2.1)*60)+6;i++)ctx.updateFinish(1/60);
