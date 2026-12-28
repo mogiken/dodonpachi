@@ -1,4 +1,4 @@
-import bpy, math, os, json, sys
+﻿import bpy, math, os, json, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core
 from core import *
@@ -26,6 +26,30 @@ def _bg_materials(prefix):
     }
 
 
+def _phase_e_detail(m, prefix, cx=0.0):
+    """Phase E 3x detail: crane arm, helipad H, tanks, pipe bundle, deck lights, joints, diagonal shadows."""
+    # crane: mast + jib + cable
+    box(f"{prefix}CraneMast", (cx - 0.7, -1.2, 0.25), (0.08, 0.08, 0.35), m["dark"], bevel=0.008)
+    box(f"{prefix}CraneJib", (cx - 0.45, -1.2, 0.42), (0.5, 0.05, 0.05), m["steelLt"], rot=(0, 0, math.radians(8)))
+    box(f"{prefix}CraneCable", (cx - 0.2, -1.05, 0.30), (0.02, 0.02, 0.22), m["dark"])
+    # helipad H (two bars + crossbar)
+    box(f"{prefix}HelipadL", (cx - 0.12, 0.9, 0.14), (0.05, 0.28, 0.02), m["neonYellow"], bevel=0.006)
+    box(f"{prefix}HelipadR", (cx + 0.12, 0.9, 0.14), (0.05, 0.28, 0.02), m["neonYellow"], bevel=0.006)
+    box(f"{prefix}HelipadBar", (cx, 0.9, 0.14), (0.28, 0.05, 0.02), m["neonYellow"], bevel=0.006)
+    # tanks + pipe bundle
+    cyl(f"{prefix}Tank", (cx + 0.65, 1.1, 0.12), 0.16, 0.22, m["rust"], rot=(math.radians(90), 0, 0))
+    cyl(f"{prefix}PipeBundle", (cx + 0.65, 0.2, 0.12), 0.05, 1.2, m["steelLt"], rot=(math.radians(90), 0, 0))
+    cyl(f"{prefix}PipeBundle2", (cx + 0.78, 0.2, 0.12), 0.04, 1.2, m["dark"], rot=(math.radians(90), 0, 0))
+    # deck lights + joints + diagonal shadow
+    for i, y in enumerate((-0.6, 0.6)):
+        box(f"{prefix}DeckLight{i}", (cx - 0.35, y, 0.16), (0.06, 0.06, 0.03), m["neonCyan"], bevel=0.006)
+        box(f"{prefix}Joint{i}", (cx + 0.35, y, 0.12), (0.07, 0.07, 0.04), m["dark"], bevel=0.008)
+    box(f"{prefix}DiagShadow", (cx, 0.0, 0.12), (0.5, 0.5, 0.03), m["dark"], rot=(0, 0, math.radians(30)), bevel=0.01)
+    # hazard hatching: diagonal stripes
+    for i in range(3):
+        box(f"{prefix}Hatch{i}", (cx - 0.3 + i * 0.3, -0.45, 0.15), (0.08, 0.22, 0.015), m["neonPink"], rot=(0, 0, math.radians(35)), bevel=0.004)
+
+
 def build_quay(side=1):
     setup_scene(ortho=3.0, ambient=0.12, light_scale=0.22)
     m = _bg_materials("q")
@@ -49,6 +73,7 @@ def build_quay(side=1):
         box(f"quayPlate{i}", (side * 0.55, y, 0.11), (0.2, 0.2, 0.012), m["steelLt"], bevel=0.006)
         box(f"quayNeon2_{i}", (side * 0.55, y, 0.125), (0.18, 0.012, 0.01),
             (m["neonCyan"], m["neonGreen"], m["neonOrange"], m["neonPink"])[i % 4], bevel=0.004)
+    _phase_e_detail(m, "quayDetail", side * 0.55)
     name = "quayL" if side < 0 else "quayR"
     render(name, 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "quay", "side": side},
            tile=True)
@@ -77,6 +102,7 @@ def build_quay_mid():
         box(f"midPlate{i}", (0, y, 0.13), (0.12, 0.12, 0.012), m["steelLt"], bevel=0.006)
         box(f"midNeon2_{i}", (0, y, 0.145), (0.1, 0.012, 0.01),
             (m["neonGreen"], m["neonOrange"], m["neonPink"], m["neonCyan"])[i % 4], bevel=0.004)
+    _phase_e_detail(m, "qmDetail")
     render("quayMid", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "quay"}, tile=True)
 
 
@@ -101,6 +127,7 @@ def build_bridge():
         box(f"deckPlate{i}", (x, 0, 0.14), (0.12, 0.12, 0.012), m["steelLt"], bevel=0.006)
         box(f"deckNeon2_{i}", (x, 0, 0.155), (0.1, 0.012, 0.01),
             (m["neonGreen"], m["neonOrange"], m["neonPink"], m["neonCyan"], m["neonYellow"])[i % 5], bevel=0.004)
+    _phase_e_detail(m, "brDetail")
     render("bridge", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "bridge"}, tile=True)
 
 
@@ -123,6 +150,7 @@ def build_pipe():
             (m["neonGreen"], m["neonOrange"], m["neonPink"], m["neonCyan"])[i % 4], bevel=0.004)
     for i in range(4):
         box(f"pipeNeon{i}", (0, -1.0 + i * 0.66, 0.38), (0.22, 0.02, 0.012), (m["neonPink"], m["neonYellow"], m["neonCyan"], m["neonGreen"], m["neonOrange"])[i % 5], bevel=0.006)
+    _phase_e_detail(m, "pDetail")
     render("pipe", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "pipe"}, tile=True)
 
 
@@ -144,6 +172,7 @@ def build_pier():
         box(f"pierPlate{i}", (0, y, 0.12), (0.14, 0.14, 0.012), m["steelLt"], bevel=0.006)
         box(f"pierNeon2_{i}", (0, y, 0.135), (0.12, 0.012, 0.01),
             (m["neonGreen"], m["neonOrange"], m["neonPink"])[i % 3], bevel=0.004)
+    _phase_e_detail(m, "piDetail")
     render("pier", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "pier"}, tile=True)
 
 
@@ -165,5 +194,7 @@ def build_shutter():
         box(f"shutterPlate{i}", (x, 0.55, 0.16), (0.14, 0.14, 0.012), m["steelLt"], bevel=0.006)
         box(f"shutterNeon2_{i}", (x, 0.55, 0.175), (0.12, 0.012, 0.01),
             (m["neonGreen"], m["neonOrange"], m["neonPink"])[i % 3], bevel=0.004)
+    _phase_e_detail(m, "shDetail")
     render("shutter", 140, 2, anchors={"hit": [0.5, 0.5]}, extra={"role": "bg", "module": "shutter"}, tile=True)
+
 

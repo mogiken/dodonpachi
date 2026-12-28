@@ -28,7 +28,7 @@ function makeSprite(draw,scale){const m=new THREE.Sprite(spriteMat(tex(draw)));m
 var texKeyCache=new Map();
 function makeKeyedSprite(key,draw,scale){if(!texKeyCache.has(key)){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);texKeyCache.set(key,srgbTex(new THREE.CanvasTexture(c)));}const m=new THREE.Sprite(spriteMat(texKeyCache.get(key)));m.scale.set(scale,scale,1);return m;}
 function keyedTex(key,draw){if(!texKeyCache.has(key)){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);texKeyCache.set(key,srgbTex(new THREE.CanvasTexture(c)));}return texKeyCache.get(key);}
-var drawPlayer=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#e7f0ed';g.beginPath();g.moveTo(0,-34);g.lineTo(9,-8);g.lineTo(20,18);g.lineTo(8,26);g.lineTo(-8,26);g.lineTo(-20,18);g.lineTo(-9,-8);g.closePath();g.fill();g.fillStyle='#384956';g.fillRect(-4,24,8,6);g.fillStyle='#102532';g.beginPath();g.arc(0,-2,5,0,7);g.fill();};
+var drawPlayer=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#8fa8a0';g.beginPath();g.moveTo(0,-34);g.lineTo(9,-8);g.lineTo(20,18);g.lineTo(8,26);g.lineTo(-8,26);g.lineTo(-20,18);g.lineTo(-9,-8);g.closePath();g.fill();g.fillStyle='#5a6f66';g.beginPath();g.moveTo(0,-34);g.lineTo(9,-8);g.lineTo(0,10);g.lineTo(-9,-8);g.closePath();g.fill();g.fillStyle='#384956';g.fillRect(-4,24,8,6);g.fillStyle='#102532';g.beginPath();g.arc(0,-2,5,0,7);g.fill();};
 var drawSmall=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#a34e35';g.beginPath();g.moveTo(0,34);g.lineTo(12,4);g.lineTo(26,-18);g.lineTo(8,-10);g.lineTo(-8,-10);g.lineTo(-26,-18);g.lineTo(-12,4);g.closePath();g.fill();g.fillStyle='#111';g.beginPath();g.arc(0,-4,6,0,7);g.fill();};
 var drawTurret=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#384956';g.fillRect(-30,-16,60,32);g.fillStyle='#a34e35';g.fillRect(-24,-10,48,10);g.fillStyle='#222';g.fillRect(-6,-26,12,12);};
 var drawInterceptor=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#a34e35';g.beginPath();g.moveTo(0,34);g.lineTo(12,4);g.lineTo(26,-18);g.lineTo(8,-10);g.lineTo(-8,-10);g.lineTo(-26,-18);g.lineTo(-12,4);g.closePath();g.fill();g.fillStyle='#111';g.beginPath();g.arc(0,0,8,0,7);g.fill();};
@@ -59,16 +59,36 @@ function preloadSprite(name){if(!cache[name])new THREE.TextureLoader().load('ass
 var playerBank=0;
 function setPlayerBank(mx){const target=mx>0?24:(mx<0?-24:0);if(target===playerBank)return;playerBank=target;const child=player.mesh&&player.mesh.children[0];if(child&&cache['player'+(target?'_'+target:'')])child.material=cache['player'+(target?'_'+target:'')];}
 function setEnemyVariant(e,name){if(e.variant===name||!cache[name])return;e.variant=name;if(e.mesh)e.mesh.material=cache[name];}
-// background sea: scrolling dark plane + shore strips
-var seaTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#102532';g.fillRect(0,0,128,128);g.fillStyle='#1a3a4a';for(let i=0;i<20;i++)g.fillRect(Math.random()*128,Math.random()*128,20,2);const t=srgbTex(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);return t;})();
-var sea=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:seaTex}));sea.position.z=-3;sea.renderOrder=0;scene.add(sea);
-new THREE.TextureLoader().load('assets/stage1/sea.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);sea.material=new THREE.MeshBasicMaterial({map:t});sea.userData.tex=t;},undefined,()=>{});
+// background sea: fully periodic heightmap (wrap-aware ripples => no seam)
+function periodicSeaTex(){const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#0c1e2b';g.fillRect(0,0,128,128);g.fillStyle='#183a4e';for(let i=0;i<24;i++){const x=Math.random()*128,y=Math.random()*128;for(const dx of [-128,0,128])for(const dy of [-128,0,128])g.fillRect(x+dx,y+dy,20,2);}g.fillStyle='rgba(180,220,235,0.35)';for(let i=0;i<14;i++){const x=Math.random()*128,y=Math.random()*128;for(const dx of [-128,0,128])for(const dy of [-128,0,128])g.fillRect(x+dx,y+dy,8,1);}const t=srgbTex(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);return t;}
+var seaTex=periodicSeaTex();
+function parallaxTex(base,alpha){const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.clearRect(0,0,128,128);g.fillStyle=base;for(let i=0;i<10;i++){const x=Math.random()*128,y=Math.random()*128;for(const dx of [-128,0,128])for(const dy of [-128,0,128]){g.globalAlpha=alpha;g.beginPath();g.ellipse(x+dx,y+dy,18,6,0,0,7);g.fill();}}g.globalAlpha=1;const t=srgbTex(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);return t;}
+var sprayTex=parallaxTex('rgba(140,190,210,1)',1),fogTex=parallaxTex('rgba(200,220,230,1)',1);
+var spray=new THREE.Sprite(new THREE.SpriteMaterial({map:sprayTex,transparent:true,opacity:0.25,depthWrite:false}));spray.scale.set(W,H/2,1);spray.position.set(0,-H/4,-1.8);spray.renderOrder=2;scene.add(spray);
+var fog=new THREE.Sprite(new THREE.SpriteMaterial({map:fogTex,transparent:true,opacity:0.14,depthWrite:false}));fog.scale.set(W,H,1);fog.position.set(0,0,-1.4);fog.renderOrder=2;scene.add(fog);
+var shadowMat=null;function dropShadow(scale){if(!shadowMat)shadowMat=new THREE.SpriteMaterial({map:keyedTex('dropShadow',(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#000000';g.beginPath();g.ellipse(0,0,S*0.42,S*0.3,0,0,7);g.fill();}),transparent:true,opacity:0.38,depthWrite:false});const m=new THREE.Sprite(shadowMat);m.scale.set(scale,scale*0.7,1);m.position.set(14,-18,-1.2);m.renderOrder=2;return m;}
+// Scene-level (world-coordinate) shadow for scaled enemy Sprites: child sprites inherit parent scale, so enemies use this instead.
+function makeWorldShadow(scale){const m=dropShadow(scale);m.position.set(0,0,-1.2);scene.add(m);return m;}
+function updateWorldShadow(sh,x,y){if(sh)sh.position.set(x-W/2+14,y-H/2-18,-1.2);}
+function removeWorldShadow(sh){if(sh&&sh.parent)sh.parent.remove(sh);}
+var sea=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:seaTex}));sea.position.z=-3;sea.renderOrder=0;sea.userData.tex=seaTex;scene.add(sea);
 // §7 background modules: centre strip swaps by section (pipe 15-32, bridge 32-48, pier 48-66, shutter 66-86), hidden in boss (sea only)
 var bgModuleTex={};let bgModuleName='';
 var bgModule=new THREE.Mesh(new THREE.PlaneGeometry(220,H),new THREE.MeshBasicMaterial({color:0x384956,transparent:true,opacity:1.0}));bgModule.position.set(0,0,-2.5);bgModule.renderOrder=1;scene.add(bgModule);
-var bgModuleMats={};
+var bgModuleMats={};var bgFadeT=0,bgActive='A',bgCurrent='',bgFading=false,bgFadeOut=false;
+var bgModuleB=new THREE.Mesh(new THREE.PlaneGeometry(220,H),new THREE.MeshBasicMaterial({color:0x384956,transparent:true,opacity:0}));bgModuleB.position.set(0,0,-2.5);bgModuleB.renderOrder=1;bgModuleB.visible=false;scene.add(bgModuleB);
+function bgMesh(which){return which==='A'?bgModule:bgModuleB;}
 function bgModuleFor(){if(state==='boss'||state==='finish'||state==='result')return null;return stageT<15?'quayMid':stageT<32?'pipe':stageT<48?'bridge':stageT<66?'pier':stageT<86?'shutter':'quayMid';}
-function updateBgModule(){const want=bgModuleFor();if(want===bgModuleName)return;bgModuleName=want||'';bgModule.visible=!!want;if(!want)return;if(bgModuleMats[want]){bgModule.material=bgModuleMats[want];bgModule.userData.tex=bgModuleMats[want].map;}else{new THREE.TextureLoader().load('assets/stage1/'+want+'.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);const mat=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:1.0});bgModuleMats[want]=mat;if(bgModuleName===want){bgModule.material=mat;bgModule.userData.tex=t;}},undefined,()=>{});}}
+var bgPending='';
+function startBgFade(want,mat){const incoming=bgActive==='A'?'B':'A';const inMesh=bgMesh(incoming);inMesh.visible=true;const cloned=mat?mat.clone():null;if(cloned)cloned.opacity=0;inMesh.material=cloned;inMesh.userData.tex=mat?mat.map:null;bgFadeOut=false;bgActive=incoming;bgFadeT=0.8;}
+function updateBgModule(){const want=bgModuleFor();
+  if(bgFadeT>0)return; // fade in progress: never restart startBgFade
+  if(want===bgModuleName)return; // already showing / no change
+  if(want&&bgPending===want)return; // texture still loading; fade starts only on load
+  if(!want){if(bgFadeT>0)return;if(bgModuleName==='')return;bgModuleName='';bgPending='';bgFadeOut=true;bgFadeT=0.8;return;}
+  bgModuleName=want;bgPending=want;
+  if(bgModuleMats[want]){bgPending='';startBgFade(want,bgModuleMats[want]);}
+  else new THREE.TextureLoader().load('assets/stage1/'+want+'.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);const mat=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0});bgModuleMats[want]=mat;if(bgModuleName===want&&bgPending===want){bgPending='';startBgFade(want,mat);}},undefined,()=>{bgPending='';});}
 function quayPlane(name,x){const m=new THREE.Mesh(new THREE.PlaneGeometry(110,H),new THREE.MeshBasicMaterial({color:0x384956}));m.position.set(x,0,-2);m.renderOrder=1;scene.add(m);new THREE.TextureLoader().load('assets/stage1/'+name+'.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,6);m.material=new THREE.MeshBasicMaterial({map:t});m.userData.tex=t;},undefined,()=>{});return m;}
 var shoreL=quayPlane('quayL',-W/2+55), shoreR=quayPlane('quayR',W/2-55);
 var bgSpeed=()=>state==='boss'?32:(stageT<32?32:(stageT<66?65:95));
@@ -80,7 +100,7 @@ var finishSlowT=0,finishExplodeN=0,finishNextExp=0,finishFlashDone=false,p1Guide
 var optionMeshes=[],optionOffsets=[{dx:-34,dy:-6},{dx:34,dy:-6}];
 var laserOuter=null,laserInner=null,laserFlare=null;
 var player={x:W/2,y:-40,alive:true,inv:0,respawn:0,focus:false,mesh:null,hitRing:null,hitCore:null};
-function makePlayer(){const g=new THREE.Group();g.add(blenderSprite('player',drawPlayer,130));g.position.copy(V(player.x,player.y));scene.add(g);player.mesh=g;
+function makePlayer(){const g=new THREE.Group();g.add(blenderSprite('player',drawPlayer,130));const sh=dropShadow(70);sh.position.set(14,-18,-1.2);g.add(sh);player.shadow=sh;g.position.copy(V(player.x,player.y));scene.add(g);player.mesh=g;
   const ring=makeKeyedSprite('hitRing',(gg,S)=>{gg.translate(S/2,S/2);gg.strokeStyle='#fff';gg.lineWidth=4;gg.beginPath();gg.arc(0,0,18,0,7);gg.stroke();gg.fillStyle='#fff';gg.beginPath();gg.arc(0,0,4,0,7);gg.fill();},60);ring.position.z=5;ring.renderOrder=10;scene.add(ring);player.hitRing=ring;
   const core=makeKeyedSprite('hitCore',(gg,S)=>{gg.translate(S/2,S/2);gg.fillStyle='#fff';gg.beginPath();gg.arc(0,0,6,0,7);gg.fill();},20);core.position.z=6;core.renderOrder=11;scene.add(core);player.hitCore=core;
   const optDraw=(gg,S)=>{gg.translate(S/2,S/2);gg.fillStyle='#8a9aa8';gg.beginPath();gg.moveTo(0,56);gg.lineTo(56,-20);gg.lineTo(20,-56);gg.lineTo(-20,-56);gg.lineTo(-56,-20);gg.closePath();gg.fill();gg.fillStyle='#00e5ff';gg.beginPath();gg.arc(0,0,28,0,7);gg.fill();gg.fillStyle='#fff';gg.beginPath();gg.arc(0,0,16,0,7);gg.fill();};

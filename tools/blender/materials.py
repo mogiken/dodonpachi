@@ -57,7 +57,7 @@ def _pbr(name, color, rough=0.45, metallic=0.0, emissive=None, e_strength=0.0,
         pass
     return m
 
-def armor(name, color=IVORY, rough=0.42):
+def armor(name, color=IVORY, rough=0.52):  # Phase E: rougher armor keeps panel grooves readable
     return _pbr(name, color, rough=rough, metallic=0.05, noise_scale=5.0, bump_strength=0.18)
 
 def steel(name, color=GUNMETAL, rough=0.32):

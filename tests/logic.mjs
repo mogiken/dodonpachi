@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 const root = new URL('..', import.meta.url).pathname.replace(/^\//,'').replace(/%20/g,' ');
 const files = ['src/score.js','src/stage1.js','src/combat.js','src/enemies.js','src/boss.js'];
 const dummyEl = () => ({ textContent:'', dataset:{}, style:{}, _t:null, querySelector:()=>({innerHTML:'',textContent:''}), classList:{remove(){}} });
@@ -113,6 +114,9 @@ check('resetGame resets hitStopT to 0', ctx.hitStopT === 0);
 const renderSrc = fs.readFileSync(root + 'src/render.js', 'utf8');
 check('render.js releaseSprite has _pooled guard', renderSrc.includes('m.userData._pooled') && renderSrc.includes('if(!m||m.userData._pooled)return'));
 const runSrc = fs.readFileSync(root + 'src/run.js', 'utf8');
+const enemiesSrc = fs.readFileSync(root + 'src/enemies.js', 'utf8');
+const combatSrc = fs.readFileSync(root + 'src/combat.js', 'utf8');
+const bossSrc = fs.readFileSync(root + 'src/boss.js', 'utf8');
 check('run.js dead-enemy splice handles mesh===null (both branches)', (runSrc.match(/!e\.mesh\|\|e\.mesh!==finishBossMesh/g)||[]).length===2);
 ctx.spritePool.length = 0;
 const pm = ctx.acquireSprite({}, 10, 10, 1, 1);
@@ -304,6 +308,85 @@ ctx.resetGame(); ctx.state='stage'; ctx.player.alive=true; ctx.player.x=240; ctx
 const se1=ctx.spawnEnemy('small',240,400,100,100); se1.entered=true; se1.capT=0; ctx.aimed(se1,100,'orb');
 check('PhaseD aimed() records capT for non-boss shooters', se1.capT===20 && ctx.ebullets.length===1);
 ctx.resetGame();
+
+// Phase E: 4-layer explosion, burner flame, damage smoke, periodic sea / parallax / drop shadow
+ctx.resetGame(); ctx.particles.length=0;
+ctx.burst(240,300,'#ffcc00',10,140,0.4);
+check('PhaseE burst creates 4 layers (flash+fireball+sparks+smoke)', ctx.particles.length>=10 && ctx.particles.some(p=>p.life===0.08) && ctx.particles.some(p=>p.life===0.25) && ctx.particles.some(p=>p.life===0.45));
+const sparkCount=ctx.particles.filter(p=>p.life!==0.08&&p.life!==0.25&&p.life!==0.45).length;
+check('PhaseE burst sparks 6-12', sparkCount>=6 && sparkCount<=12);
+ctx.particles.length=0; ctx.burnerFlame(240,100);
+check('PhaseE burnerFlame life 0.18', ctx.particles.length===1 && ctx.particles[0].life===0.18);
+ctx.particles.length=0; ctx.damageSmoke(240,300);
+check('PhaseE damageSmoke life 0.6 grow 1.8', ctx.particles.length===1 && ctx.particles[0].life===0.6 && ctx.particles[0].grow===1.8);
+check('PhaseE periodicSeaTex deep navy + wrap-aware ripples', renderSrc.includes('periodicSeaTex') && renderSrc.includes('#0c1e2b') && renderSrc.includes('#183a4e') && renderSrc.includes('for(const dx of [-128,0,128])'));
+check('PhaseE parallax spray z=-1.8 fog z=-1.4 fog opacity 0.14', renderSrc.includes('spray.position.set(0,-H/4,-1.8)') && renderSrc.includes('fog.position.set(0,0,-1.4)') && renderSrc.includes('opacity:0.14'));
+check('PhaseE dropShadow offset +14,-18 z=-1.2 opacity 0.38', renderSrc.includes('m.position.set(14,-18,-1.2)') && renderSrc.includes('opacity:0.38'));
+check('PhaseE run.js scrolls spray/fog at 1.6x and bgFade crossfade', runSrc.includes('sprayTex.offset.y+=dt*bgSpeed()/H*3*1.6') && runSrc.includes('fogTex.offset.y+=dt*bgSpeed()/H*3*1.6') && runSrc.includes('bgFade'));
+check('PhaseE run.js burnerFlame on alive player; damage via damageTick (not hit-only)', runSrc.includes('burnerFlame(player.x,player.y-28)') && !runSrc.includes('damageSmoke(e.x,e.y)') && enemiesSrc.includes('damageTick(e,dt)') && combatSrc.includes('function damageTick'));
+
+// Phase E behavioral: damageTick emits smoke/sparks when HP<50%, bg fade-out on boss, shadow removal, runtime sea texture
+ctx.resetGame(); ctx.state='boss'; ctx.bossActive=true; ctx.bossPhase=0;
+const dmgBoss=ctx.spawnEnemy('boss',240,500,100,100,{part:'core'}); dmgBoss.hp=40; dmgBoss.maxHp=100; dmgBoss.entered=true; dmgBoss.dmgT=0;
+ctx.particles.length=0; ctx.enemyUpdate(dmgBoss,1/60);
+check('PhaseE damageTick emits damageSmoke+sparks at HP<50%', ctx.particles.length>=2 && ctx.particles.some(p=>p.life===0.6));
+// continuous: second call after interval emits again without any hit
+const before2=ctx.particles.length; ctx.enemyUpdate(dmgBoss,0.2);
+check('PhaseE damageTick continuous (2nd call, no hit)', ctx.particles.length>before2 && ctx.particles.some(p=>p.life===0.6));
+ctx.resetGame();
+check('PhaseE bg fade-out: !want sets bgFadeOut and fades active mesh to 0', renderSrc.includes('bgFadeOut=true') && runSrc.includes('if(bgFadeOut)') && runSrc.includes('m.material.opacity=1-p'));
+check('PhaseE bg crossfade clones material per A/B mesh', renderSrc.includes('const cloned=mat?mat.clone():null') && renderSrc.includes('inMesh.material=cloned'));
+check('PhaseE updateBgModule guards fade restart + early-return', renderSrc.includes('if(bgFadeT>0)return') && renderSrc.includes('if(want===bgModuleName)return') && renderSrc.includes('if(want&&bgPending===want)return'));
+check('PhaseE shadows removed on all run.js removal paths', (runSrc.match(/removeWorldShadow\(e\.shadow\)/g)||[]).length>=3);
+check('PhaseE no duplicate seaTex scroll (sea.userData.tex removed)', !runSrc.includes('if(sea.userData.tex)sea.userData.tex.offset'));
+check('PhaseE bg scroll both A/B meshes via userData.tex', runSrc.includes("for(const _bm of [bgMesh('A'),bgMesh('B')])") && runSrc.includes('const _bgTex=_bm.userData.tex') && runSrc.includes('if(_bgTex)_bgTex.offset.y+=dt*bgSpeed()/H*3'));
+check('PhaseE shadow scale proportional to display size', enemiesSrc.includes('disp*0.55') && enemiesSrc.includes('midboss:340'));
+check('PhaseE finishSequence removes shadows for dead enemies too', bossSrc.includes('for(const e of enemies){if(e===core)continue;e.dead=true;') && bossSrc.includes('removeWorldShadow(e.shadow);e.shadow=null'));
+check('PhaseE spray/fog renderOrder 2', renderSrc.includes('spray.renderOrder=2') && renderSrc.includes('fog.renderOrder=2'));
+check('PhaseE bg scroll during fade covers both meshes', runSrc.includes('if(bgFadeT>0||_bm===bgMesh(bgActive))'));
+check('PhaseE part destruction sets partBroken for continuous damageTick', bossSrc.includes('core.partBroken=true') && combatSrc.includes('!e.partBroken'));
+check('PhaseE explosion sparks are streak ellipses rotated to velocity', combatSrc.includes("keyedTex('burstSpark'") && combatSrc.includes('g.ellipse(0,0,14,3,0,0,7)') && combatSrc.includes('m.rotation.z=a'));
+check('PhaseE resetGame resets bg fade/mesh state', bossSrc.includes('bgFadeT=0;bgFadeOut=false;bgModuleName') && bossSrc.includes('bgModuleB.visible=false'));
+check('PhaseE finishSequence nulls core.shadow', bossSrc.includes('removeWorldShadow(core.shadow);core.shadow=null'));
+// shadow world position independent of parent scale: evaluate updateWorldShadow formula
+const mShadow={position:{set(x,y,z){this.x=x;this.y=y;this.z=z;}}};
+const W=480,H=640; const updBody=renderSrc.match(/function updateWorldShadow\(sh,x,y\)\{([^}]+)\}/)[1];
+new Function('sh','x','y','W','H', updBody)(mShadow,240,320,W,H);
+check('PhaseE updateWorldShadow world coords (240,320)->(14,-18,-1.2)', mShadow.position.x===14 && mShadow.position.y===-18 && mShadow.position.z===-1.2);
+check('PhaseE crossfade completion hides outgoing at bgFadeT<=0', runSrc.includes('if(bgFadeT<=0)outM.visible=false') && runSrc.includes('if(bgFadeT<=0){m.visible=false'));
+check('PhaseE runtime sea uses periodicSeaTex (not sea.png)', renderSrc.includes('var seaTex=periodicSeaTex()') && renderSrc.includes('for(const dx of [-128,0,128])for(const dy of [-128,0,128])'));
+
+// Phase E sea seam: decode assets/stage1/sea.png, edge luminance diff <4
+try {
+  const buf = fs.readFileSync(root + 'assets/stage1/sea.png');
+  let pos = 8, w = 0, h = 0, bitDepth = 0, colorType = 0; const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos); const type = buf.toString('ascii', pos + 4, pos + 8);
+    if (type === 'IHDR') { w = buf.readUInt32BE(pos + 8); h = buf.readUInt32BE(pos + 12); bitDepth = buf[pos + 16]; colorType = buf[pos + 17]; }
+    if (type === 'IDAT') idat.push(buf.subarray(pos + 8, pos + 8 + len));
+    pos += 12 + len;
+  }
+  const bpp = colorType === 6 ? 4 : colorType === 2 ? 3 : 1;
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const stride = w * bpp; const px = new Uint8Array(w * h * bpp);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)]; const row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const prev = y ? px.subarray((y - 1) * stride, y * stride) : null;
+    const out = px.subarray(y * stride, (y + 1) * stride);
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? out[i - bpp] : 0, b = prev ? prev[i] : 0, c = (i >= bpp && prev) ? prev[i - bpp] : 0;
+      let p = row[i];
+      if (f === 1) p = (p + a) & 255; else if (f === 2) p = (p + b) & 255; else if (f === 3) p = (p + ((a + b) >> 1)) & 255;
+      else if (f === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); p = (p + (pa <= pb && pa <= pc ? a : pb < pc ? b : c)) & 255; }
+      out[i] = p;
+    }
+  }
+  const lum = (x, y) => { const i = (y * w + x) * bpp; return 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; };
+  let maxLR = 0, maxTB = 0;
+  for (let y = 0; y < h; y++) maxLR = Math.max(maxLR, Math.abs(lum(0, y) - lum(w - 1, y)));
+  for (let x = 0; x < w; x++) maxTB = Math.max(maxTB, Math.abs(lum(x, 0) - lum(x, h - 1)));
+  check(`PhaseE sea seam edge luminance diff <4 (LR=${maxLR.toFixed(2)} TB=${maxTB.toFixed(2)})`, maxLR < 4 && maxTB < 4);
+} catch (e) { check('PhaseE sea seam decode', false); console.log('sea seam error:', e.message); }
 
 console.log(fails === 0 ? 'RESULT: ALL PASS' : `RESULT: ${fails} FAILURES`);
 process.exit(fails ? 1 : 0);

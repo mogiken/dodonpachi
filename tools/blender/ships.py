@@ -50,6 +50,17 @@ def build_player():
         cyl(f"nozzle{tag}", (side*0.12, -0.72, 0), 0.09, 0.14, dark, rot=(math.radians(90), 0, 0))
         cyl(f"engine{tag}", (side*0.12, -0.74, 0), 0.07, 0.10, orange, rot=(math.radians(90), 0, 0))
         cyl(f"gun{tag}", (side*0.08, 0.78, 0.05), 0.028, 0.30, steel, rot=(math.radians(90), 0, 0))
+    # Phase E canard foreplanes (small forward-swept surfaces ahead of main wings)
+    for side, tag in ((-1, "L"), (1, "R")):
+        extrude(f"canard{tag}", [(side*0.10, 0.62), (side*0.42, 0.70), (side*0.42, 0.58), (side*0.10, 0.52)], 0.04, steel, z=0.0)
+    # Phase E: panel grooves (thin dark seams) + red-gold markings
+    red = materials.marking("pred", color="#8A2A1E")
+    gold = materials.marking("pgold", color="#C99A2E")
+    for side, tag in ((-1, "L"), (1, "R")):
+        extrude(f"groove{tag}", [(side*0.14, 0.28), (side*0.80, 0.38), (side*0.80, 0.32), (side*0.14, 0.22)], 0.015, dark, z=0.045)
+        extrude(f"redMark{tag}", [(side*0.30, 0.10), (side*0.55, 0.12), (side*0.55, 0.04), (side*0.30, 0.02)], 0.015, red, z=0.045)
+        box(f"goldMark{tag}", (side*0.45, -0.30, 0.045), (0.10, 0.03, 0.012), gold, bevel=0.004)
+    extrude("fuseGroove", [(0.05, 0.45), (0.05, -0.55), (-0.05, -0.55), (-0.05, 0.45)], 0.015, dark, z=0.055)
     # Framed smoke canopy: extruded teardrop glass on top of fuselage
     extrude("canopy", [(0, 0.52), (0.09, 0.30), (0.07, 0.05), (0, -0.08), (-0.07, 0.05), (-0.09, 0.30)], 0.05, glass, z=0.07)
     extrude("canopyFrame", [(0, 0.56), (0.11, 0.30), (0.09, 0.02), (0, -0.12), (-0.09, 0.02), (-0.11, 0.30)], 0.02, dark, z=0.055)
@@ -88,6 +99,9 @@ def build_small():
     box("panelL", (-0.14, 0, 0.06), (0.035, 0.28, 0.018), dark, bevel=0.008)
     box("panelR", (0.14, 0, 0.06), (0.035, 0.28, 0.018), dark, bevel=0.008)
     box("gun", (0, -0.74, 0.05), (0.03, 0.18, 0.03), steel)
+    # Phase E: red sensor dot on nose + muzzle brake (wider collar at gun tip)
+    cyl("sensorDot", (0, -0.52, 0.06), 0.035, 0.03, materials.emissive_small("sensorRed", color="#FF2A1E", strength=1.6), rot=(math.radians(90), 0, 0), verts=12)
+    cyl("muzzleBrake", (0, -0.84, 0.05), 0.055, 0.07, dark, rot=(math.radians(90), 0, 0), verts=12)
     cyl("engine", (0, 0.44, 0), 0.08, 0.12, glow, rot=(math.radians(90), 0, 0))
     cyl("engineRing", (0, 0.42, 0), 0.1, 0.05, steel, rot=(math.radians(90), 0, 0))
     cyl("glow", (0, 0.52, 0), 0.04, 0.06, glow, rot=(math.radians(90), 0, 0))
@@ -372,6 +386,12 @@ def _build_midboss_scene(broken=None, core_open=False):
     # side fins as extruded swept plates (not rust prisms)
     for side, tag in ((-1, "L"), (1, "R")):
         extrude(f"fin{tag}", [(side*0.55, 0.30), (side*0.85, 0.30), (side*0.85, 0.05), (side*0.55, 0.05)], 0.05, steel, z=0.0)
+    # Phase E: radar mast + duct intakes + diagonal shadow plates
+    cyl("radarMast", (0, 0.28, 0.18), 0.04, 0.22, dark, rot=(math.radians(90), 0, 0))
+    box("radarDish", (0, 0.42, 0.18), (0.22, 0.04, 0.06), steelLt, rot=(0, 0, math.radians(12)))
+    for side, tag in ((-1, "L"), (1, "R")):
+        cyl(f"duct{tag}", (side*0.62, 0.18, 0.10), 0.09, 0.30, dark, rot=(math.radians(90), 0, 0))
+        box(f"shadowPlate{tag}", (side*0.72, -0.18, -0.06), (0.30, 0.22, 0.03), dark, rot=(0, 0, math.radians(18 if side < 0 else -18)))
 
 def build_midboss():
     _build_midboss_scene()
@@ -443,6 +463,22 @@ def _boss_scene(mode="base"):
         for i in range(3):
             bpy.data.objects[f"shutter{i}"].location.y += 0.18 * (i - 1)
         cyl("coreHot", (0, core_dy, 0.36), 0.10, 0.04, coreGlow, verts=24)
+        # Phase E: exposed reactor energy ring (8 emissive nodes around core)
+        for i in range(8):
+            a = math.radians(i * 45)
+            cyl(f"energyRing{i}", (math.cos(a)*0.30, core_dy + math.sin(a)*0.30, 0.34), 0.045, 0.05, coreGlow, verts=12)
+    # Phase E: radar mast, side fins, duct intakes (all modes)
+    cyl("radarMast", (0, 0.38, 0.22), 0.05, 0.26, dark, rot=(math.radians(90), 0, 0))
+    box("radarDish", (0, 0.54, 0.22), (0.28, 0.05, 0.07), steelLt, rot=(0, 0, math.radians(-10)))
+    for side, tag in ((-1, "L"), (1, "R")):
+        extrude(f"fin{tag}", [(side*1.45, 0.30), (side*1.75, 0.30), (side*1.75, 0.02), (side*1.45, 0.02)], 0.06, steel, z=0.0)
+        cyl(f"duct{tag}", (side*1.05, 0.22, 0.12), 0.10, 0.34, dark, rot=(math.radians(90), 0, 0))
+    if mode == "phase2":
+        # Phase E: water nozzles (cyan emissive) flanking the core
+        water = materials.emissive_small("waterNozzle", color="#4AD8FF", strength=1.4)
+        for side, tag in ((-1, "L"), (1, "R")):
+            cyl(f"waterNozzle{tag}", (side*0.55, -0.28, 0.28), 0.07, 0.18, water, rot=(math.radians(90), 0, 0), verts=12)
+            cyl(f"waterPipe{tag}", (side*0.55, -0.10, 0.24), 0.05, 0.22, steelLt, rot=(math.radians(90), 0, 0))
     box("chin", (0, -0.42, 0.18), (0.72, 0.10, 0.12), steelLt, bevel=0.02)
     box("chinMark", (0, -0.42, 0.25), (0.30, 0.04, 0.02), yellow, bevel=0.008)
     if damaged or mode == "phase3":

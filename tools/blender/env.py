@@ -47,6 +47,10 @@ def _sea_material():
     nt.links.new(final.outputs[2], bs.inputs["Base Color"])
     # Roughness variation from wave_b
     nt.links.new(w2.outputs["Color"], bs.inputs["Roughness"])
+    # Unlit emission: point-light falloff would break tile seam (edge luminance diff).
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs[1].default_value = 1.0
+    nt.links.new(final.outputs[2], em.inputs[0])
+    nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs[0])
     return m
 
 def build_sea():
@@ -69,7 +73,7 @@ def build_sea():
             faces.append((a, b, d, c))
     me = bpy.data.meshes.new("sea"); me.from_pydata(verts, [], faces); me.update()
     o = bpy.data.objects.new("sea", me); bpy.context.scene.collection.objects.link(o)
-    o.data.materials.append(mat("sea", SEA, 0.55, 0.25))
+    o.data.materials.append(_sea_material())
     bpy.context.view_layer.objects.active = o; o.select_set(True)
     bpy.ops.object.shade_smooth()
     pass  # foam: displacement shading only; no straight-line geometry

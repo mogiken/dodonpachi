@@ -7,7 +7,7 @@ os.makedirs(OUT, exist_ok=True)
 MANIFEST_PATH = os.path.join(OUT, "manifest.json")
 
 # Spec palette (STAGE1_PLAN.md sec.7) - no neon, no pure white blowout
-IVORY = "#E7F0ED"
+IVORY = "#A9BDB4"  # Phase E: darkened from #E7F0ED to prevent white blowout
 RUST = "#A34E35"
 RUST_DARK = "#6E3323"
 QUAY = "#384956"
@@ -127,7 +127,7 @@ def cyl(name, loc, radius, depth, material, rot=(0, 0, 0), verts=32):
     o = bpy.context.active_object; o.name = name
     return _finish(o, material, 0.015)
 
-def setup_scene(ortho=2.4, ambient=0.16, light_scale=1.0):
+def setup_scene(ortho=2.4, ambient=0.11, light_scale=1.0):
     reset()
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
@@ -160,7 +160,7 @@ def setup_scene(ortho=2.4, ambient=0.16, light_scale=1.0):
             l.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
         return l
     # Morning 3-point: warm key upper-left 35-45deg, cool rim lower-right, weak fill
-    light("key", (-3, 3, 6), 900 * light_scale, (1.0, 0.89, 0.73), 5.0)
+    light("key", (-3, 3, 6), 620 * light_scale, (1.0, 0.89, 0.73), 5.0)  # Phase E: 40deg hard key, reduced to avoid blowout
     light("rim", (3, -3, 5), 300 * light_scale, (0.55, 0.77, 0.91), 4.0)
     light("fill", (0, 0, 8), 80 * light_scale, (1, 1, 1), 7.0)
     return sc
