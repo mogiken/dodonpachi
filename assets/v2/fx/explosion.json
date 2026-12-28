@@ -1,0 +1,18 @@
+{
+  "frames": [
+    "explosion_0.png",
+    "explosion_1.png",
+    "explosion_2.png",
+    "explosion_3.png",
+    "explosion_4.png",
+    "explosion_5.png",
+    "explosion_6.png",
+    "explosion_7.png",
+    "explosion_8.png",
+    "explosion_9.png",
+    "explosion_10.png",
+    "explosion_11.png"
+  ],
+  "size": 64,
+  "fps": 24
+}

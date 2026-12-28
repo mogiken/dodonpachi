@@ -1,0 +1,39 @@
+GIMP Palette
+Name: Phase H Harbor Night
+Columns: 8
+# Phase H common palette (32 colors). Outline = dark navy #10182e (not pure black).
+# Light / base / shadow triples per family.
+# --- navy / steel (ship, structures) ---
+#10182e
+#1d2a4a
+#2e4470
+#4a6a9e
+#7fa3d0
+#cfe3f5
+#ffffff
+#8a94a6
+#3a4256
+#5c6a80
+#9aa8bd
+#d8e2ee
+#ff9a3c
+#ffd23c
+#fff3c4
+#ff5a3c
+#ff2e6e
+#ff7ab8
+#ff9ecb
+#3ce8ff
+#7ff3ff
+#e8ffff
+#2e8a6e
+#3cb87a
+#8ae8b0
+#ffd23c
+#ff9a3c
+#ff5a3c
+#6e3cb8
+#9e6eff
+#e8d8ff
+#1a2a3a
+#24384e
