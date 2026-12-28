@@ -14,31 +14,47 @@
   <canvas id="game"></canvas>
   <canvas id="fxCanvas" width="480" height="640"></canvas>
   <div id="hud">
-    <div class="hud-left"><div>SCORE <span id="score">0</span></div><div>CHAIN <span id="chain">0</span></div></div>
-    <div class="hud-right"><div id="lives">●●●</div><div>MULT <span id="powerVal">1</span></div><div>BOMB <span id="bombs">2/3</span></div><div id="stageLabel">STAGE 1</div><div id="bossHits"></div></div>
+    <div class="hud-left">
+      <div class="hud-label">SCORE <span id="score">0</span></div>
+      <div class="hud-label dim">HI-SCORE <span id="hiScoreHud">0</span></div>
+      <div id="hitDisplay"><span id="hitVal">0</span> HIT!</div>
+      <div class="hud-label dim">CHAIN <span id="chain">0</span></div>
+    </div>
+    <div class="hud-right">
+      <div id="lives" title="残機">●●●</div>
+      <div class="hud-label">BOMB <span id="bombIcons">◆◆◇</span> <span id="bombs">2/3</span></div>
+      <div id="powerBadge">POWER Lv1</div>
+      <div class="hud-label">MULT <span id="powerVal">×1</span></div>
+      <div id="stageLabel">STAGE 1</div>
+      <div id="bossHits"></div>
+    </div>
   </div>
   <div id="gpWrap"><div id="gpLabel">CHAIN</div><div id="gpBar"><div id="gpFill"></div></div></div>
   <div id="stageProgWrap"><div id="stageProgLabel">STAGE</div><div id="stageProgBar"><div id="stageProg"></div></div></div>
   <div id="banner"></div>
-  <div id="bossBarWrap"><div id="bossName">潮壁 TIDEWALL</div><div id="bossBar"><div id="bossFill"></div></div></div>
+  <div id="warningBand"><span>WARNING — APPROACHING HUGE BATTLESHIP &quot;TIDEWALL&quot;</span></div>
+  <div id="bossBarWrap"><div id="bossName">潮壁 TIDEWALL <span id="bossPhases">◆ ◆ ◆</span></div><div id="bossBar"><div id="bossFill"></div></div></div>
   <div id="overlay">
-    <h1>TIDEBREAK<br><span>潮断線</span></h1>
+    <div class="emblem">◆</div>
+    <h1>TIDEBREAK <span class="slash">//</span> 潮断線</h1>
     <p class="tag">Stage 1 — 防潮区 / 潮壁</p>
-    <div class="how">
-      <p><b>矢印 / WASD</b> 移動　<b>Shift</b> フォーカス（精密射撃・低速）　<b>X / スペース</b> ボム　<b>P</b> 一時停止</p>
-      <p><b>ドラッグ</b>で移動　<b>FOCUS</b> / <b>BOMB</b>ボタンで操作</p>
-      <p>射撃は自動。敵を撃って<b>CHAIN</b>を伸ばし、弾をかすって<b>GRAZE</b>で得点UP。</p>
-    </div>
-    <p class="small">残機3・ボム初期2（最大3）。ハイスコアはブラウザに保存されます。</p>
+    <button id="startBtn">INSERT COIN / GAME START</button>
+    <details class="panel" open>
+      <summary>操作・設定</summary>
+      <div class="how">
+        <p><b>矢印 / WASD</b> 移動　<b>Shift</b> フォーカス（精密射撃・低速）　<b>X / スペース</b> ボム　<b>P</b> 一時停止</p>
+        <p><b>ドラッグ</b>で移動　<b>FOCUS</b> / <b>BOMB</b>ボタンで操作</p>
+        <p>射撃は自動。敵を撃って<b>CHAIN</b>を伸ばし、弾をかすって<b>GRAZE</b>で得点UP。</p>
+      </div>
+      <div id="settings">
+        <label>BGM <input type="range" id="bgmVol" min="0" max="1" step="0.05"></label>
+        <label>SE <input type="range" id="seVol" min="0" max="1" step="0.05"></label>
+        <label>マスター <input type="range" id="masterVol" min="0" max="1" step="0.05"></label>
+        <label><input type="checkbox" id="muteChk"> ミュート</label>
+      </div>
+      <p class="small">残機3・ボム初期2（最大3）。ハイスコアはブラウザに保存されます。音が出ます。M: ミュート切替（保存されます）。</p>
+    </details>
     <p id="hiScore"></p>
-    <button id="startBtn">ゲームスタート</button>
-    <div id="settings">
-      <label>BGM <input type="range" id="bgmVol" min="0" max="1" step="0.05"></label>
-      <label>SE <input type="range" id="seVol" min="0" max="1" step="0.05"></label>
-      <label>マスター <input type="range" id="masterVol" min="0" max="1" step="0.05"></label>
-      <label><input type="checkbox" id="muteChk"> ミュート</label>
-    </div>
-    <p class="small">音が出ます。M: ミュート切替（保存されます）。</p>
   </div>
   <div id="touch">
     <button id="btnFocus">FOCUS</button>

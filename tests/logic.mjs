@@ -3,15 +3,16 @@ import vm from 'node:vm';
 import zlib from 'node:zlib';
 const root = new URL('..', import.meta.url).pathname.replace(/^\//,'').replace(/%20/g,' ');
 const files = ['src/score.js','src/stage1.js','src/combat.js','src/enemies.js','src/boss.js'];
-const dummyEl = () => ({ textContent:'', dataset:{}, style:{}, _t:null, querySelector:()=>({innerHTML:'',textContent:''}), classList:{remove(){}} });
+const _elCache = new Map();
+const dummyEl = (id='') => { if (_elCache.has(id)) return _elCache.get(id); const classes = new Set(); const el = { textContent:'', dataset:{}, style:{}, _t:null, offsetWidth:0, querySelector:()=>({innerHTML:'',textContent:''}), classList:{ toggle:(n,f)=>{ f?classes.add(n):classes.delete(n); }, add:n=>classes.add(n), remove:n=>classes.delete(n), contains:n=>classes.has(n) } }; _elCache.set(id, el); return el; };
 const ctx = {
   console, Math, JSON, setTimeout, clearTimeout, setInterval, clearInterval,
-  document: { getElementById: () => dummyEl(), body: { classList: { remove(){}, add(){} } }, createElement: () => ({ width:0, height:0, getContext: () => ({}) }) },
+  document: { getElementById: (id) => dummyEl(id), body: { classList: { remove(){}, add(){} } }, createElement: () => ({ width:0, height:0, getContext: () => ({}) }) },
   localStorage: { getItem: () => null, setItem: () => {} },
   window: {}, devicePixelRatio: 1,
 };
 ctx.window = ctx; // window === global-ish
-ctx.$ = id => dummyEl();
+ctx.$ = id => dummyEl(id);
 ctx.scene = { add(){}, remove(){} };
 ctx.V = () => ({});
 ctx.clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -387,6 +388,25 @@ try {
   for (let x = 0; x < w; x++) maxTB = Math.max(maxTB, Math.abs(lum(x, 0) - lum(x, h - 1)));
   check(`PhaseE sea seam edge luminance diff <4 (LR=${maxLR.toFixed(2)} TB=${maxTB.toFixed(2)})`, maxLR < 4 && maxTB < 4);
 } catch (e) { check('PhaseE sea seam decode', false); console.log('sea seam error:', e.message); }
+
+// Phase G: HUD thresholds, MULT/bomb icons, boss phases, WARNING single-source
+ctx.resetGame(); ctx._hudCache={};
+const hitEl = ctx.$('hitDisplay');
+ctx.chain=29; ctx.updateHUD(); check('PhaseG HIT! 29: no gold/cyan', !hitEl.classList.contains('gold') && !hitEl.classList.contains('cyan'));
+ctx.chain=30; ctx.updateHUD(); check('PhaseG HIT! 30: gold only', hitEl.classList.contains('gold') && !hitEl.classList.contains('cyan'));
+ctx.chain=59; ctx.updateHUD(); check('PhaseG HIT! 59: gold only', hitEl.classList.contains('gold') && !hitEl.classList.contains('cyan'));
+ctx.chain=60; ctx.updateHUD(); check('PhaseG HIT! 60: cyan only', !hitEl.classList.contains('gold') && hitEl.classList.contains('cyan'));
+ctx.chain=61; ctx.updateHUD(); check('PhaseG HIT! increase adds hit-bounce', hitEl.classList.contains('hit-bounce'));
+ctx.mult=3; ctx._hudCache={}; ctx.updateHUD(); check('PhaseG MULT format ×3', ctx.$('powerVal').textContent==='×3');
+ctx.bombs=2; ctx.maxBombs=3; ctx._hudCache={}; ctx.updateHUD(); check('PhaseG bomb icons ◆◆◇ + count 2/3', ctx.$('bombIcons').textContent==='◆◆◇' && ctx.$('bombs').textContent==='2/3');
+ctx.powerLv=4; ctx._hudCache={}; ctx.updateHUD(); check('PhaseG POWER LvMAX at 4', ctx.$('powerBadge').textContent==='POWER LvMAX');
+ctx.bossActive=true; ctx.enemies.length=0; ctx.enemies.push({part:'core',hp:100,maxHp:100});
+for (const [ph,exp] of [[0,'◆ ◆ ◆'],[1,'◆ ◆ ◇'],[2,'◆ ◇ ◇']]) { ctx.bossPhase=ph; ctx._hudCache={}; ctx.updateHUD(); check(`PhaseG boss phase ${ph} string ${exp}`, ctx.$('bossPhases').textContent===exp); }
+ctx.bossActive=false; ctx._hudCache={}; ctx.updateHUD();
+check('PhaseG showWarning uses 3200ms', fs.readFileSync(root+'src/score.js','utf8').includes('},3200)'));
+check('PhaseG startBoss does not call showWarning', !/function startBoss\(\)\{[^}]*showWarning\(\)/.test(bossSrc));
+check('PhaseG run.js 96s gate calls showWarning once via warned flag', runSrc.includes("stageT>=96&&stageT<100") && runSrc.includes('if(!warned)') && runSrc.includes('showWarning()'));
+ctx.resetGame(); check('PhaseG resetGame hides warning (opacity 0)', ctx.$('warningBand').style.opacity===0);
 
 console.log(fails === 0 ? 'RESULT: ALL PASS' : `RESULT: ${fails} FAILURES`);
 process.exit(fails ? 1 : 0);

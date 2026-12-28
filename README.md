@@ -32,6 +32,7 @@ node tests/visual.mjs  # スクリーンショット（ステージ/中ボス/�
 - 集中射撃は幅10px正面直線レーザー、線分-円連続判定、タッチ減速、命中50ms白閃、段階爆発・揺れ上限・スプライトプール化。
 - 優先度SE・`currentTime` 先読みBGM・コンプレッサー・個別音量UI。HUD は MULT 化・DOM差分更新、結果画面は撃破率/クリア種別/ベスト差/即リトライ（Enter/R）。
 - 検証: `npm run check` / `logic.mjs` / `verify.mjs 18091` / `retry10.mjs`（10回リトライ全PASS、spriteCacheリークなし）/ `viewports.mjs`（360x800・390x844・1366x768 PASS）/ `audio_measure.mjs` PASS。性能: JS フレームコスト p95=0.70ms（目標16.7ms以内）。rAF 間隔は headless Chrome の vsync 量子化で p95=17.20ms（ゲーム未起動の空ページでも同じ値）。
+- Phase A–G 完了（2026-12-28、監査 `VERDICT: APPROVE` 各 Phase）。Phase G: アーケード風シャープ HUD（45° clip-path・金属グラデーション・HI-SCORE/HIT!/POWER/ボスフェーズ `◆◇`・WARNING 帯 96s ゲート 3.2s）。最終実測: `fullplay 18092 240` p95=16.80ms、最大敵弾 84・自弾 56、スコア 75940；`retry10` p95=17.00ms / JS p95=1.20ms；`viewports` 4 ビューポート重なりなし（ratio 0.750）；`audio`/`bgm` PASS。スクリーンショット 9 件（`shot_title.png` 含む）を最新化。
 
 ## スプライト再生成（Blender 5.3.1）
 `tools/blender/build_stage1.py` が `assets/stage1/` に PNG と `manifest.json` を出力します（EEVEE 正投影 / 透過 RGBA / 余白 8% 以上を自動チェック）。

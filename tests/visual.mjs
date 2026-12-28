@@ -6,6 +6,9 @@ const srv=spawn('node',['serve.mjs'],{env:{...process.env,PORT:String(port)},std
 await new Promise(r=>setTimeout(r,800));
 const browser=await puppeteer.launch({executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',headless:true,args:['--no-sandbox','--use-gl=swiftshader']});
 const page=await browser.newPage(); await page.setViewport({width:480,height:640});
+await page.goto(`http://localhost:${port}/`,{waitUntil:'networkidle0',timeout:30000});
+await new Promise(r=>setTimeout(r,1500));
+await page.screenshot({path:'tests/shot_title.png'});
 await page.goto(`http://localhost:${port}/?auto=1&god=1`,{waitUntil:'networkidle0',timeout:30000});
 await new Promise(r=>setTimeout(r,4500));
 await page.screenshot({path:'tests/shot_stage.png'});

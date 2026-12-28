@@ -6,7 +6,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
     if((state==='stage'||state==='boss')&&!paused){
       stageT+=dt;
       for(const e of timeline)if(!e.done&&stageT>=e.t){e.done=true;e.fn();}
-      if(state==='stage'&&stageT>=96&&stageT<100){if(!warned){warned=true;banner('警告','WARNING');se('warn');}}
+      if(state==='stage'&&stageT>=96&&stageT<100){if(!warned){warned=true;banner('警告','WARNING');showWarning();se('warn');}}
       if(state==='stage'&&stageT>=100&&!bossActive){startBoss();}
       if(midBonusActive&&stageT>=midBonusNext&&stageT<46){midBonusNext+=2;const dir=(Math.round(stageT)%4===0)?1:-1;for(let j=0;j<4;j++)spawnEnemy('small',dir>0?60:420,680,10,100,{path:{p0:{x:dir>0?60:420,y:680},p1:{x:dir>0?200:280,y:420},p2:{x:240,y:-40},dur:3.2}});}
       // player movement

@@ -12,6 +12,7 @@ const CHROME = ['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
 const server = spawn(process.execPath, ['serve.mjs', String(PORT), '--no-open'], { stdio: 'ignore' });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const VIEWPORTS = [
+  { w: 480, h: 640, mobile: false },
   { w: 360, h: 800, mobile: true },
   { w: 390, h: 844, mobile: true },
   { w: 1366, h: 768, mobile: false },
@@ -35,8 +36,24 @@ async function main() {
       return { state: window.__tb?.get()?.state, stageT: window.__tb?.get()?.stageT,
         canvasW: r?.width, canvasH: r?.height, ratio: r ? r.width / r.height : null };
     });
-    const ok = info.state === 'stage' && info.ratio && Math.abs(info.ratio - 0.75) < 0.02 && errors.length === 0;
-    console.log(`${vp.w}x${vp.h} state=${info.state} stageT=${info.stageT?.toFixed?.(1)} canvas=${info.canvasW?.toFixed?.(0)}x${info.canvasH?.toFixed?.(0)} ratio=${info.ratio?.toFixed?.(3)} errors=${errors.length} ${ok ? 'PASS' : 'FAIL'} ${errors.join(' | ')}`);
+    // Overlap check at every viewport, forcing #banner and #bossBarWrap visible
+    // (banner is opacity:0 and bossBarWrap display:none by default).
+    const overlapInfo = await page.evaluate(() => {
+      const b = document.getElementById('banner'), w = document.getElementById('bossBarWrap');
+      if (b) b.style.opacity = '1'; if (w) w.style.display = 'block';
+      const els = ['.hud-left', '#hitDisplay', '#gpWrap', '#stageProgWrap', '#banner', '#bossBarWrap'].map(s => document.querySelector(s));
+      const rects = els.map(e => e ? { top: Math.round(e.getBoundingClientRect().top), bottom: Math.round(e.getBoundingClientRect().bottom), left: Math.round(e.getBoundingClientRect().left), right: Math.round(e.getBoundingClientRect().right) } : null);
+      for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+        const a = els[i], bb = els[j]; if (!a || !bb) continue;
+        if (a.contains(bb) || bb.contains(a)) continue;
+        const ra = a.getBoundingClientRect(), rb = bb.getBoundingClientRect();
+        if (ra.left < rb.right && rb.left < ra.right && ra.top < rb.bottom && rb.top < ra.bottom) return { overlap: true, rects };
+      }
+      return { overlap: false, rects };
+    });
+    const overlap = overlapInfo.overlap;
+    const ok = info.state === 'stage' && info.ratio && Math.abs(info.ratio - 0.75) < 0.02 && errors.length === 0 && !overlap;
+    console.log(`${vp.w}x${vp.h} state=${info.state} stageT=${info.stageT?.toFixed?.(1)} canvas=${info.canvasW?.toFixed?.(0)}x${info.canvasH?.toFixed?.(0)} ratio=${info.ratio?.toFixed?.(3)} errors=${errors.length} overlap=${overlap} rects=${JSON.stringify(overlapInfo.rects)} ${ok ? 'PASS' : 'FAIL'} ${errors.join(' | ')}`);
     if (!ok) failed++;
     await page.close();
   }
