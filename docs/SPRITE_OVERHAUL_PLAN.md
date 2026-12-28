@@ -1,7 +1,7 @@
 # TIDEBREAK Stage 1 スプライト＆ビジュアル全面刷新 実装計画書（怒首領蜂クオリティ目標）
 
 作成日: 2026-12-26
-対象: `C:\Users\mogi\code-projects\dodonpachi`（Three.js + Blender 5.3.1）
+対象: `<project-root>`（Three.js + Blender 5.3.1）
 作業担当想定: Glimmer（OpenCode ハーネス + インストール済み Blender Agent Skills）
 
 ---
@@ -108,7 +108,7 @@ tools/blender/
 - Blender 実行環境（システム Python なしのため同梱 Python を使う）:
   - Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
   - Python: `C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe`
-- 活用するインストール済み Blender Agent Skills（`C:\Users\mogi\.config\opencode\skills\`）:
+- 活用するインストール済み Blender Agent Skills（`~/.config/opencode/skills\`）:
   - 必読: `blender-core`
   - 造形: `blender-hardsurface-modeling`
   - 質感: `blender-pbr-materials`

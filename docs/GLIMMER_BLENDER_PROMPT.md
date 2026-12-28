@@ -4,7 +4,7 @@
 
 ---
 
-あなたは `C:\Users\mogi\code-projects\dodonpachi`（TIDEBREAK Stage1 / 縦スクロールシューティング、Three.js）の Blender 素材担当です。
+あなたは `<project-root>`（TIDEBREAK Stage1 / 縦スクロールシューティング、Three.js）の Blender 素材担当です。
 
 ## 最初にやること
 1. `git status` と `git diff --stat` を確認し、既存の未コミット変更（他スレッドの作業を含む）を消さない・上書きしない。
@@ -26,7 +26,7 @@
 4. スキルのスクリプトを実行するときは、この PC にシステム Python がないため **Blender 同梱 Python** を使う:
    - Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`（5.3.1）
    - Python: `C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe`
-   - 例: `& "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" "C:\Users\mogi\.config\opencode\skills\blender-core\scripts\run_in_blender.py" --which`
+   - 例: `& "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" "~/.config/opencode/skills\blender-core\scripts\run_in_blender.py" --which`
    - 既存の `tools/blender/build_stage1.py` は従来どおり `blender.exe --background --python tools\blender\build_stage1.py` で実行できる。
 
 ## プロジェクトの約束（守ること）
