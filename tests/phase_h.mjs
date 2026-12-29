@@ -8,7 +8,7 @@ let pass=0,fail=0; const results=[];
 function check(name,ok,detail=''){ results.push(`${ok?'PASS':'FAIL'} ${name}${detail?' — '+detail:''}`); ok?pass++:fail++; }
 function run(cmd,args){ const r=spawnSync(cmd,args,{encoding:'utf8'}); if(r.status!==0 && !r.stdout && !r.stderr) throw new Error(cmd+' failed'); return (r.stdout||'')+(r.stderr||''); }
 function ffprobeDur(p){ return parseFloat(run('ffprobe',['-show_entries','format=duration','-of','csv=p=0',p]).trim()); }
-function volumedetect(p,extra=[]){ const out=run('ffmpeg',['-hide_banner','-i',p,...extra,'-af','volumedetect','-f','null','-']); const m=out.match(/max_volume:\s*(-?[\d.]+)/); return m?parseFloat(m[1]):NaN; }
+function volumedetect(p,extra=[]){ const pre=extra.includes('-af')?extra[extra.indexOf('-af')+1]:''; const af=pre?pre+',volumedetect':'volumedetect'; const out=run('ffmpeg',['-hide_banner','-i',p,'-af',af,'-f','null','-']); const m=out.match(/max_volume:\s*(-?[\d.]+)/); return m?parseFloat(m[1]):NaN; }
 function loudnorm(p){ const out=run('ffmpeg',['-hide_banner','-i',p,'-af','loudnorm=print_format=json','-f','null','-']); const j=out.slice(out.indexOf('{'),out.lastIndexOf('}')+1); return JSON.parse(j); }
 function decodeRaw(p,extra=[]){ const r=spawnSync('ffmpeg',['-hide_banner','-i',p,...extra,'-f','f32le','-ac','1','-ar','44100','-']); if(!r.stdout||r.stdout.length===0) throw new Error('decodeRaw empty: '+String(r.stderr).slice(-300)); return r.stdout; }
 function decodeRawTail(p){ const r=spawnSync('ffmpeg',['-hide_banner','-sseof','-0.05','-i',p,'-t','0.05','-f','f32le','-ac','1','-ar','44100','-']); if(!r.stdout||r.stdout.length===0) throw new Error('decodeRawTail empty: '+String(r.stderr).slice(-300)); return r.stdout; }
@@ -48,8 +48,20 @@ for(const f of ['far.png','sea_tile.png','mid_a.png','mid_b.png','fg_a.png']){
   check(`bg/${f} vertical seam`, seamOK(d,'v'), `${d.w}x${d.h}`);
   if(f==='sea_tile.png') check('bg/sea_tile horizontal seam', seamOK(d,'h'));
 }
+// Palette: stage-wide opaque colors <=32 and subset of palette.gpl
+{ const pal=new Set(fs.readFileSync('art_src/phase_h/palette.gpl','utf8').split(/\r?\n/).filter(l=>l.startsWith('#')).map(l=>l.slice(0,7).toLowerCase()));
+  check('palette.gpl has 32 colors', pal.size===32, `unique=${pal.size}`);
+  const used=new Set();
+  for(const f of ['far.png','sea_tile.png','mid_a.png','mid_b.png','fg_a.png']){ const d=decodePNG(`assets/v2/bg/${f}`); for(let i=0;i<d.w*d.h;i++){ const a=d.ch===4?d.px[i*4+3]:255; if(a>0) used.add('#'+[0,1,2].map(k=>d.px[i*d.ch+k].toString(16).padStart(2,'0')).join('')); } }
+  check('stage opaque colors <=32', used.size<=32, `used=${used.size}`);
+  const extra=[...used].filter(c=>!pal.has(c)); check('stage colors subset of palette', extra.length===0, extra.slice(0,5).join(' '));
+  check('.aseprite files exist', ['player.aseprite','explosion.aseprite','far.aseprite'].every(f=>fs.existsSync(`art_src/phase_h/${f}`)));
+  check('.mmpz exists and is zip', fs.existsSync('audio_src/phase_h/bgm_stage1.mmpz') && fs.readFileSync('audio_src/phase_h/bgm_stage1.mmpz').subarray(0,2).toString('ascii')==='PK');
+  check('no reference images in assets', !fs.readdirSync('assets').some(f=>/reference/i.test(f)));
+}
 // Audio checks
-const bgmDur=ffprobeDur('assets/audio/bgm_stage1.ogg'); check('bgm duration 45-90s', bgmDur>=45&&bgmDur<=90, `${bgmDur.toFixed(2)}s`);
+const bgmDur=ffprobeDur('assets/audio/bgm_stage1.ogg');
+{ const sr=parseInt(run('ffprobe',['-show_entries','stream=sample_rate','-of','csv=p=0','assets/audio/bgm_stage1.ogg']).trim()); check('bgm sample rate 44100/48000', sr===44100||sr===48000, `${sr} Hz`); } check('bgm duration 45-90s', bgmDur>=45&&bgmDur<=90, `${bgmDur.toFixed(2)}s`);
 const ln=loudnorm('assets/audio/bgm_stage1.ogg'); check('bgm loudness -16..-12 LUFS', parseFloat(ln.input_i)>=-16&&parseFloat(ln.input_i)<=-12, `input_i=${ln.input_i}`);
 check('bgm true peak <=-1 dBTP', parseFloat(ln.input_tp)<=-1, `input_tp=${ln.input_tp}`);
 { // loop boundary: first/last 50ms RMS diff <=6dB, first 20ms not silent
@@ -80,7 +92,11 @@ const page=await browser.newPage(); await page.setViewport({width:480,height:640
 const errors=[]; page.on('pageerror',e=>errors.push(String(e))); page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 await page.goto(`http://localhost:${PORT}/prototype/phase-h.html?auto=1`,{waitUntil:'networkidle0',timeout:30000});
 await new Promise(r=>setTimeout(r,2500));
-const state=await page.evaluate(()=>({frame:window.__phaseH.frame,scroll:window.__phaseH.scroll,enemies:window.__phaseH.enemies.length,bullets:window.__phaseH.bullets.length,bgmLoop:window.__phaseH.bgmLoop,bgmDuration:window.__phaseH.bgmDuration,jsTimes:window.__phaseH.jsTimes}));
+const state=await page.evaluate(()=>({frame:window.__phaseH.frame,scroll:window.__phaseH.scroll,enemies:window.__phaseH.enemies.length,bullets:window.__phaseH.bullets.length,bgmLoop:window.__phaseH.bgmLoop,bgmDuration:window.__phaseH.bgmDuration,jsTimes:window.__phaseH.jsTimes,rafTimes:window.__phaseH.rafTimes}));
+{ const rs=[...state.rafTimes].sort((a,b)=>a-b); const rp95=rs[Math.floor(rs.length*0.95)]||0; check('headless rAF p95 <=17.0ms', rp95<=17.0, `p95=${rp95.toFixed(3)}ms n=${rs.length}`); }
+await page.keyboard.down('ArrowRight'); await new Promise(r=>setTimeout(r,300)); const bankFast=await page.evaluate(()=>window.__phaseH.bankIdx); await page.keyboard.up('ArrowRight'); await new Promise(r=>setTimeout(r,300)); const bankIdle=await page.evaluate(()=>window.__phaseH.bankIdx);
+check('bank selection progresses by speed (idle 0, fast 2)', bankIdle===0 && bankFast===2, `idle=${bankIdle} fast=${bankFast}`);
+check('bank thresholds 0/1/2 in source', /Math\.abs\(player\.vx\)<40\?0:Math\.abs\(player\.vx\)<140\?1:2/.test(fs.readFileSync('prototype/phase-h.js','utf8')));
 check('prototype page errors=0', errors.length===0, errors.join('; '));
 check('prototype state progressing', state.frame>10 && state.scroll.fg>0, `frame=${state.frame} fg=${state.scroll.fg.toFixed(1)}`);
 check('prototype bgm loop flag', state.bgmLoop===true && state.bgmDuration>=45&&state.bgmDuration<=90, `loop=${state.bgmLoop} dur=${state.bgmDuration}`);

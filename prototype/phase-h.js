@@ -40,8 +40,9 @@ let loadPromise=null; function loadOnce(){ if(!loadPromise) loadPromise=loadAll(
 if(new URLSearchParams(location.search).get('auto')==='1') loadOnce().then(()=>startAudio().catch(()=>{})).catch(()=>{});
 const player={x:240,y:520,vx:0,vy:0};
 let enemies=[],bullets=[],explosions=[],spawnT=0,fireT=0,scroll={far:0,sea:0,mid_a:0,mid_b:0,fg:0};
-window.__phaseH={frame:0,scroll,player,enemies,bullets,explosions,jsTimes:[],audioStarted:false,bgmLoop:false,bgmDuration:0,startAudio,playSe,imgs};
+window.__phaseH={frame:0,scroll,player,enemies,bullets,explosions,jsTimes:[],rafTimes:[],audioStarted:false,bgmLoop:false,bgmDuration:0,startAudio,playSe,imgs};
 function drawTiled(img,off){ const h=img.height; let y=-(off%h); while(y<H){ ctx.drawImage(img,0,y); y+=h; } }
+function drawSeaClipped(off){ const h=imgs.sea_tile.height, y0=280; ctx.save(); ctx.beginPath(); ctx.rect(0,y0,W,H-y0); ctx.clip(); let y=y0-(off%h); while(y<H){ ctx.drawImage(imgs.sea_tile,0,y); y+=h; } ctx.restore(); }
 let last=performance.now();
 function frame(now){
   const t0=performance.now(); const dt=Math.min(0.05,(now-last)/1000); last=now;
@@ -61,16 +62,19 @@ function frame(now){
   for(const x of explosions){ x.t+=dt; x.frame=Math.min(11,Math.floor(x.t*24)); }
   explosions=explosions.filter(x=>x.frame<11);
   ctx.imageSmoothingEnabled=false;
-  drawTiled(imgs.far,scroll.far); drawTiled(imgs.sea_tile,scroll.sea);
+  drawTiled(imgs.far,scroll.far); drawSeaClipped(scroll.sea);
   drawTiled(imgs.mid_a,scroll.mid_a); drawTiled(imgs.mid_b,scroll.mid_b);
   for(const b of bullets) ctx.drawImage(imgs.needle,Math.round(b.x-6),Math.round(b.y));
   for(const e of enemies) ctx.drawImage(imgs.enemy[e.frame],Math.round(e.x-20),Math.round(e.y-20));
   for(const x of explosions) ctx.drawImage(imgs.explosion[x.frame],Math.round(x.x-32),Math.round(x.y-32));
   const bank=player.vx<-10?'L':player.vx>10?'R':null;
-  const pimg=bank?imgs.player[`bank${bank}${Math.min(2,Math.floor(Math.abs(player.vx)/80))}`]:imgs.player.idle;
+  const bankIdx=Math.abs(player.vx)<40?0:Math.abs(player.vx)<140?1:2;
+  window.__phaseH.bankIdx=bankIdx; window.__phaseH.bank=bank;
+  const pimg=bank?imgs.player[`bank${bank}${bankIdx}`]:imgs.player.idle;
   ctx.drawImage(pimg,Math.round(player.x-24),Math.round(player.y-32));
   drawTiled(imgs.fg_a,scroll.fg);
   window.__phaseH.jsTimes.push(performance.now()-t0); if(window.__phaseH.jsTimes.length>300) window.__phaseH.jsTimes.shift();
+  window.__phaseH.rafTimes.push(now-(window.__phaseH._lastRaf||now)); window.__phaseH._lastRaf=now; if(window.__phaseH.rafTimes.length>300) window.__phaseH.rafTimes.shift();
   requestAnimationFrame(frame);
 }
 loadOnce().catch(e=>console.error(e));

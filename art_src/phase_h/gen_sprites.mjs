@@ -25,8 +25,8 @@ function drawPlayer(p, shear, flameDir) {
   S(24, 0, C.outline);
   // cockpit (light cyan, 3 tones, larger for readability)
   p.ellipse(X(24, 13), 13, 4, 7, C.cyan); p.ellipse(X(24, 12), 12, 3, 5, C.cyanL); S(X(24, 9), 9, C.cyanXL); S(X(24, 10), 10, C.cyanXL); S(X(24, 11), 11, C.cyanXL);
-  // fuselage highlight (left edge) for depth
-  for (let y = 4; y < 48; y++) { const hw = Math.max(1, Math.round(halfW(y))); S(24 - hw + 1, y, C.steelXL); }
+  // fuselage highlight (left edge) for depth + white rim light
+  for (let y = 4; y < 48; y++) { const hw = Math.max(1, Math.round(halfW(y))); S(24 - hw + 1, y, C.steelXL); S(24 - hw + 2, y, C.white); }
   // nose stripe + panel lines
   for (let y = 2; y < 10; y++) S(24, y, C.white);
   L(18, 20, 30, 20, C.outline); L(18, 34, 30, 34, C.outline);
@@ -76,14 +76,15 @@ for (let f = 0; f < 12; f++) {
   console.log('explosion', f);
   const p = new Pix(64, 64); const r = rng(1234 + f * 77); const t = f / 11;
   const R = 4 + t * 28;
-  // smoke outer (dark, only late frames)
-  if (f >= 5) p.ring(32, 32, R + 4, C.dark);
+  // progression: early fireball core, mid debris, late smoke + fading embers
+  if (f >= 4) { p.ring(32, 32, R + 6, C.dark); p.ring(32, 32, R + 3, C.grayD); }
+  if (f >= 8) { for (let k = 0; k < 14; k++) { const a = r() * Math.PI * 2, d = R + 8 + r() * 10; p.set(Math.round(32 + Math.cos(a) * d), Math.round(32 + Math.sin(a) * d), C.grayD); } }
+  const coreR = f < 4 ? R : Math.max(2, R - f * 1.2);
   p.ring(32, 32, R, C.red); p.ring(32, 32, Math.max(2, R - 3), C.orange); p.ring(32, 32, Math.max(1, R - 6), C.yellow);
-  p.ellipse(32, 32, Math.max(2, R - 8), Math.max(2, R - 8), C.cream);
-  // irregular flame tongues
+  p.ellipse(32, 32, Math.max(2, coreR - 4), Math.max(2, coreR - 4), C.cream);
   for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r() * 0.4; const len = R + 4 + r() * 8; const x1 = Math.round(32 + Math.cos(a) * len), y1 = Math.round(32 + Math.sin(a) * len); p.line(32, 32, x1, y1, k % 2 ? C.orange : C.yellow); }
-  // sparks
-  for (let k = 0; k < 12; k++) { const a = r() * Math.PI * 2, d = R + 6 + r() * 12; p.set(Math.round(32 + Math.cos(a) * d), Math.round(32 + Math.sin(a) * d), C.white); }
+  const sparkN = f >= 10 ? 4 : 12;
+  for (let k = 0; k < sparkN; k++) { const a = r() * Math.PI * 2, d = R + 6 + r() * 12; p.set(Math.round(32 + Math.cos(a) * d), Math.round(32 + Math.sin(a) * d), f >= 10 ? C.orange : C.white); }
   savePNG(`${OUT}/fx/explosion_${f}.png`, p);
 }
 fs.writeFileSync(`${OUT}/fx/explosion.json`, JSON.stringify({ frames: Array.from({ length: 12 }, (_, i) => `explosion_${i}.png`), size: 64, fps: 24 }, null, 2));
