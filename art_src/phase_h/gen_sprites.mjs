@@ -23,8 +23,10 @@ function drawPlayer(p, shear, flameDir) {
   // outline
   for (let y = 0; y < 56; y++) { const hw = Math.max(1, Math.round(halfW(y))); S(24 - hw, y, C.outline); S(24 + hw, y, C.outline); }
   S(24, 0, C.outline);
-  // cockpit (light cyan, 3 tones)
-  p.ellipse(X(24, 12), 12, 3, 6, C.cyan); p.ellipse(X(24, 11), 11, 2, 4, C.cyanL); S(X(24, 9), 9, C.cyanXL); S(X(24, 10), 10, C.cyanXL);
+  // cockpit (light cyan, 3 tones, larger for readability)
+  p.ellipse(X(24, 13), 13, 4, 7, C.cyan); p.ellipse(X(24, 12), 12, 3, 5, C.cyanL); S(X(24, 9), 9, C.cyanXL); S(X(24, 10), 10, C.cyanXL); S(X(24, 11), 11, C.cyanXL);
+  // fuselage highlight (left edge) for depth
+  for (let y = 4; y < 48; y++) { const hw = Math.max(1, Math.round(halfW(y))); S(24 - hw + 1, y, C.steelXL); }
   // nose stripe + panel lines
   for (let y = 2; y < 10; y++) S(24, y, C.white);
   L(18, 20, 30, 20, C.outline); L(18, 34, 30, 34, C.outline);
