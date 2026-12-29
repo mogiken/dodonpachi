@@ -21,8 +21,9 @@
 - FluidSynth 44.1kHz → 54.86秒にトリム → loudnorm `I=-14:TP=-2:LRA=11` → `assets/audio/bgm_stage1.ogg`（input_i=-14.13 LUFS、input_tp=-1.44 dBTP、ループ境界 RMS 差 4.64 dB）。中間 WAV は削除。
 
 ### ソースファイル（C-4）
-- LibreSprite CLI で `art_src/phase_h/{player,explosion,far}.aseprite` を生成。
-- `audio_src/phase_h/bgm_stage1.mmpz`（zip 形式の LMMS プロジェクト）を配置。出典・ライセンス・再生成手順は `audio_src/phase_h/README.md`。
+- `art_src/phase_h/gen_aseprite.mjs`（LibreSprite CLI バッチモード `-b <png> --save-as <aseprite>`）で `player.aseprite`（882 B）、`far.aseprite`（4357 B）、`explosion.aseprite` および `explosion_0..11.aseprite` を再生成。LibreSprite は番号付き PNG シーケンスを1つの多フレームスプライトとして読み込むため、`explosion.aseprite` は12フレーム全てを含む。検証：再エクスポートした PNG が全フレーム ImageMagick RMSE `0 (0)` で元 PNG とピクセル一致（player / far / explosion 12フレーム）。
+- `audio_src/phase_h/gen_mmpz.mjs` で `bgm_stage1.mid` から `bgm_stage1.mmpz` を生成（zip 内 `bgm_stage1.mmp`、LMMS 1.2.2 XML、140 BPM、912ノート：lead 248 / pad 96 / bass 256 / drums 312、4パターン）。LMMS CLI `--import` は GUI を開いてヘッドレスでは終了しないため（30秒タイムアウトでファイル未生成を確認）、MIDI→XML 転写方式とした。楽器は `tripleoscillator` プレースホルダで、再現可能なレンダーは MIDI + FluidSynth。`lmms --dump` は終了したが出力が解析できず、LMMS GUI での開き確認は未検証。出典・ライセンス・再生成手順は `audio_src/phase_h/README.md`。
+- 中間 WAV `audio_src/phase_h/bgm_norm.wav`（45,001,490 B）は git から削除し、`audio_src/phase_h/*.wav` を `.gitignore` に追加。
 
 ### SE（C-5、H-1）
 - `audio_src/phase_h/gen_se.mjs`：多層合成。`die` はサブベース＋ノイズバースト＋スイープ＋アタッククリック（3層以上）、`shot`/`hit` は区別可能な構成。低域テストは `-af "lowpass=f=150,volumedetect"` を使用（die=-6.9 dB、shot=-22.5 dB）。
@@ -35,4 +36,5 @@
 
 ## 未検証点
 - 目視のグラフィック品質は deepseek1214 の目視審査待ち。glimmer は音を聴けないため、BGM/SE の聴感はユーザー試聴待ち。
+- `bgm_stage1.mmpz` の LMMS GUI での開き確認は未検証（`lmms --dump` の出力が解析できなかった）。XML 構造検証のみ実施。
 - 本体統合（Phase H-2）は未着手。
