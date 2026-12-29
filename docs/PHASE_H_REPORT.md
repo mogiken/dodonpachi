@@ -1,7 +1,7 @@
 # Phase H 作業報告（glimmer）
 
 ## 結論
-- `node tests/phase_h.mjs 18083` : **103 passed, 0 failed**（ALL PASS）。生ログは `tests/phase_h_log.txt` に保存し、本報告末尾にも転載した。
+- `node tests/phase_h.mjs 18083` : **103 passed, 0 failed**（ALL PASS）。生ログは `tests/phase_h_log.txt` に保存し、本報告末尾にも転載した。背景改善第2回（水平波線・疎な明窓・細い桟橋）適用後も再検証で 103 passed, 0 failed（コミット `4f42bba`、push 済み）。
 - 提出スクショ: `tests/phase_h_stage.png`（480×640）、`tests/phase_h_stage_2x.png`（960×1280、ImageMagick `-sample`＝Nearest 整数2倍）、`tests/phase_h_bgm_spec.png`（スペクトログラム）。
 - `src/`・`game.js`・`index.html`・`style.css` は未変更。Blender プリミティブレンダ・既存 `assets/stage1`・128px Canvas 手続き描画・オシレータ直結合成は未使用。ドドンパチ素材・曲の流用なし。
 
