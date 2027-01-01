@@ -17,21 +17,33 @@ const check = (name, ok, extra = '') => { results.push([name, ok, extra]); conso
 
 async function main() {
   await wait(1200);
+  // Measure rAF on the real GPU (ANGLE/D3D11), not a software rasteriser.
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
-    args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.stack || String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(`http://localhost:${PORT}/?auto=1&god=1`, { waitUntil: 'networkidle0', timeout: 30000 });
   await wait(1500);
+  const webgl = await page.evaluate(() => {
+    const c = document.createElement('canvas'); const gl = c.getContext('webgl2') || c.getContext('webgl');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown';
+  });
+  console.log('WEBGL', JSON.stringify({ renderer: webgl }));
+  check('hardware WebGL renderer (not SwiftShader)', !!webgl && !/swiftshader|software|llvmpipe/i.test(webgl), webgl);
   // Install rAF frame-time sampler (records deltas + entity counts at sample time)
   await page.evaluate(() => {
     window.__fps = [];
+    window.__peak = [];
     let last = performance.now();
     const loop = (t) => {
       const d = t - last; last = t;
-      if (d > 0 && d < 1000) window.__fps.push(d);
+      if (d > 0 && d < 1000) {
+        window.__fps.push(d);
+        window.__peak.push({ d, js: window.frameMs?.at(-1) ?? 0, e: window.enemies.length, b: window.ebullets.length });
+      }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -65,11 +77,20 @@ async function main() {
   const median = sorted.length ? sorted[Math.floor(sorted.length * 0.5)] : null;
   const fpsMedian = median ? (1000 / median).toFixed(1) : 'n/a';
   console.log(`frames=${fpsData.length} medianDelta=${median?.toFixed?.(2)}ms p95=${p95?.toFixed?.(2)}ms fps(median)=${fpsMedian} maxEnemies=${maxEnemies} maxEbullets=${maxEbullets} maxBullets=${maxBullets}`);
+  // Peak load: the busiest 5% of frames by live enemies + enemy bullets.
+  const peak = await page.evaluate(() => window.__peak || []);
+  const p95of = a => [...a].sort((x, y) => x - y)[Math.floor(a.length * 0.95)] ?? 0;
+  const busy = [...peak].sort((a, b) => (b.e + b.b) - (a.e + a.b)).slice(0, Math.max(1, Math.floor(peak.length * 0.05)));
+  const busyRaf = p95of(busy.map(f => f.d)), busyJs = p95of(busy.map(f => f.js));
+  const allJs = p95of(peak.map(f => f.js));
+  console.log(`PEAK enemies=${Math.max(...peak.map(f => f.e))} ebullets=${Math.max(...peak.map(f => f.b))} busiest5%: rafP95=${busyRaf.toFixed(2)}ms jsP95=${busyJs.toFixed(2)}ms allFramesJsP95=${allJs.toFixed(2)}ms`);
+  check('JS frame cost p95 at peak load <= 16.7ms', busyJs <= 16.7, `jsP95=${busyJs.toFixed(2)}ms`);
+  check('JS frame cost p95 <= 16.7ms', allJs <= 16.7, `jsP95=${allJs.toFixed(2)}ms`);
   check('reached boss naturally (no skipToBoss)', sawBoss, `sawBoss=${sawBoss}`);
   check('midboss appeared', sawMid, `sawMid=${sawMid}`);
   check('finished (finish/result)', !!final, `final=${final ? final.state : 'timeout'} score=${final?.score}`);
   check('no page errors', errors.length === 0, errors.join(' | '));
-  check('p95 frame <= 16.9ms (60fps target, headless swiftshader)', p95 !== null && p95 <= 16.9, `p95=${p95?.toFixed?.(2)}ms`);
+  check('rAF p95 frame <= 17ms (hardware WebGL, 60fps target)', p95 !== null && p95 <= 17, `p95=${p95?.toFixed?.(2)}ms`);
   await browser.close();
   const failed = results.filter(r => !r[1]);
   console.log(failed.length ? `RESULT: ${failed.length} FAILURES` : 'RESULT: ALL PASS');
