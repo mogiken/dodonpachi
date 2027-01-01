@@ -17,7 +17,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
       if(!player.alive){player.respawn-=dt;if(player.respawn<=0&&lives>=0){player.alive=true;player.x=W/2;player.y=90;player.inv=(typeof difficulty!=='undefined'&&difficulty==='easy')?3:2;if(typeof difficulty!=='undefined'&&difficulty==='easy'){bombs=maxBombs;if(typeof updateHUD==='function')updateHUD();}}}
       setPlayerBank(mx);
       if(player.alive&&Math.random()<0.25){if(player.focus)focusFlame(player.x,player.y-28);else burnerFlame(player.x,player.y-28);}if(player.mesh){player.mesh.position.set(player.x-W/2,player.y-H/2,0);player.mesh.visible=player.alive&&(player.inv<=0||Math.floor(time*12)%2===0);}
-      if(player.hitRing){player.hitRing.visible=player.alive;player.hitRing.position.set(player.x-W/2,player.y-H/2,0);player.hitCore.visible=player.alive;player.hitCore.position.set(player.x-W/2,player.y-H/2,0);}
+      if(player.hitRing){player.hitRing.visible=player.alive;player.hitRing.position.set(player.x-W/2,player.y-H/2,0);player.hitCore.visible=player.alive;player.hitCore.position.set(player.x-W/2,player.y-H/2,0);const _pulse=1+0.12*Math.sin(time*6);player.hitCore.scale.set(28*_pulse,28*_pulse,1);player.hitRing.scale.set(36*_pulse,36*_pulse,1);}
       if(player.alive){shotT-=dt;if(shotT<=0){shotT=player.focus?0.05:0.08;if(player.focus)laserTick();else{for(const t of beeTriggers)t.hitT=0;fire();}}}
       if(bombCd>0)bombCd-=dt;
       if(chainTimer>0){chainTimer-=dt;if(chainTimer<=0){chain=0;mult=1;}}

@@ -49,10 +49,11 @@ function popScore(x,y,text,color='#ffe066'){
 }
 function spawnStars(x,y,count,big=false){
   const pngMat=(typeof itemMats!=='undefined'&&itemMats['item_star'])?itemMats['item_star']:null;
-  const sc=pngMat?(big?32:16):(big?30:16);
+  const sc=pngMat?(big?22:12):(big?30:16);
   for(let i=0;i<count;i++){
     const sx=x+(Math.random()*2-1)*42,sy=y+(Math.random()*2-1)*42;
     const m=acquireSprite(pngMat||spriteMatAdditive(keyedTex('star',drawStar)),sc,sc,2.5,5);
+    if(pngMat){m.material=pngMat.clone();m.material.opacity=0.75;}
     m.position.set(sx-W/2,sy-H/2,2.5);
     m.rotation.z=Math.random()*Math.PI*2;
     stars.push({mesh:m,x:sx,y:sy,dx:(Math.random()*2-1)*90,dy:60+Math.random()*80,big:!!big,spin:(Math.random()-0.5)*8});
