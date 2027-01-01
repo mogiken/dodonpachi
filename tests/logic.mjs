@@ -80,6 +80,14 @@ check('playerDie lives 2->1', ctx.lives === 1);
 ctx.player.inv = 0; ctx.player.alive = true; ctx.playerDie();
 check('playerDie lives 1->0 => result screen', ctx.lives === 0 && ctx.state === 'result');
 
+// 4b. easy auto bomb
+const _diff=ctx.difficulty; ctx.resetGame(); ctx.state='stage'; ctx.difficulty='easy'; ctx.lives=3; ctx.bombs=1; ctx.bombCd=0; ctx.player.inv=0; ctx.player.alive=true;
+ctx.playerDie();
+check('easy auto bomb keeps lives and uses one bomb', ctx.lives===3 && ctx.bombs===0 && ctx.player.alive===true);
+ctx.player.inv=0; ctx.player.alive=true; ctx.playerDie();
+check('easy with bombs=0 loses a life', ctx.lives===2);
+ctx.difficulty=_diff; ctx.resetGame();
+
 // 5. simultaneous kills: two smalls killed, kills/chain increment
 ctx.resetGame(); ctx.state = 'stage';
 const e1 = ctx.spawnEnemy('small', 100, 300, 10, 100, {});
