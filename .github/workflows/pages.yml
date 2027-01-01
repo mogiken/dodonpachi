@@ -19,8 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      # Browsers keep scripts for 10 minutes: give each deploy its own URL so old code is not reused.
-      - run: sed -i "s/?v=3/?v=${GITHUB_SHA::8}/g" index.html game.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
