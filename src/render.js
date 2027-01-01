@@ -105,8 +105,8 @@ var optionMeshes=[],optionOffsets=[{dx:-34,dy:-6},{dx:34,dy:-6}];
 var laserOuter=null,laserInner=null,laserFlare=null;
 var player={x:W/2,y:-40,alive:true,inv:0,respawn:0,focus:false,mesh:null,hitRing:null,hitCore:null};
 function makePlayer(){const g=new THREE.Group();g.add(blenderSprite('player',drawPlayer,130));const sh=dropShadow(70);sh.position.set(14,-18,-1.2);g.add(sh);player.shadow=sh;g.position.copy(V(player.x,player.y));scene.add(g);player.mesh=g;
-  const ring=makeKeyedSprite('hitRing',(gg,S)=>{gg.translate(S/2,S/2);gg.strokeStyle='#111';gg.lineWidth=8;gg.beginPath();gg.arc(0,0,22,0,7);gg.stroke();gg.strokeStyle='#00ffcc';gg.lineWidth=5;gg.beginPath();gg.arc(0,0,22,0,7);gg.stroke();},36);ring.position.z=5;ring.renderOrder=30;ring.material=ring.material.clone();ring.material.depthTest=false;scene.add(ring);player.hitRing=ring;
-  const core=makeKeyedSprite('hitCore',(gg,S)=>{gg.translate(S/2,S/2);gg.strokeStyle='#111';gg.lineWidth=10;gg.beginPath();gg.arc(0,0,28,0,7);gg.stroke();gg.strokeStyle='#00ffcc';gg.lineWidth=7;gg.beginPath();gg.arc(0,0,28,0,7);gg.stroke();gg.fillStyle='#fff';gg.beginPath();gg.arc(0,0,18,0,7);gg.fill();},28);core.position.z=6;core.renderOrder=31;core.material=core.material.clone();core.material.depthTest=false;scene.add(core);player.hitCore=core;
+  const ring=makeKeyedSprite('hitRing',(gg,S)=>{gg.translate(S/2,S/2);const dia=(r)=>{gg.beginPath();gg.moveTo(0,-r);gg.lineTo(r,0);gg.lineTo(0,r);gg.lineTo(-r,0);gg.closePath();};gg.strokeStyle='#111';gg.lineWidth=8;dia(22);gg.stroke();gg.strokeStyle='#00ffcc';gg.lineWidth=5;dia(22);gg.stroke();gg.strokeStyle='#111';gg.lineWidth=4;gg.beginPath();gg.moveTo(-14,0);gg.lineTo(14,0);gg.moveTo(0,-14);gg.lineTo(0,14);gg.stroke();gg.strokeStyle='#00ffcc';gg.lineWidth=2;gg.beginPath();gg.moveTo(-14,0);gg.lineTo(14,0);gg.moveTo(0,-14);gg.lineTo(0,14);gg.stroke();},36);ring.position.z=5;ring.renderOrder=30;ring.material=ring.material.clone();ring.material.depthTest=false;scene.add(ring);player.hitRing=ring;
+  const core=makeKeyedSprite('hitCore',(gg,S)=>{gg.translate(S/2,S/2);const dia=(r)=>{gg.beginPath();gg.moveTo(0,-r);gg.lineTo(r,0);gg.lineTo(0,r);gg.lineTo(-r,0);gg.closePath();};gg.fillStyle='#111';dia(28);gg.fill();gg.fillStyle='#00ffcc';dia(22);gg.fill();gg.fillStyle='#fff';dia(12);gg.fill();},28);core.position.z=6;core.renderOrder=31;core.material=core.material.clone();core.material.depthTest=false;scene.add(core);player.hitCore=core;
   const optDraw=(gg,S)=>{gg.translate(S/2,S/2);gg.fillStyle='#8a9aa8';gg.beginPath();gg.moveTo(0,56);gg.lineTo(56,-20);gg.lineTo(20,-56);gg.lineTo(-20,-56);gg.lineTo(-56,-20);gg.closePath();gg.fill();gg.fillStyle='#00e5ff';gg.beginPath();gg.arc(0,0,28,0,7);gg.fill();gg.fillStyle='#fff';gg.beginPath();gg.arc(0,0,16,0,7);gg.fill();};
   optionMeshes=[0,1].map(()=>{const m=makeKeyedSprite('optionBit',optDraw,24);m.material=spriteMatAdditive(texKeyCache.get('optionBit'));m.position.z=4;m.renderOrder=4;m.visible=false;scene.add(m);return m;});
   const laserDraw=(gg,S)=>{gg.translate(S/2,S/2);const gr=gg.createLinearGradient(-S/2,0,S/2,0);gr.addColorStop(0,'rgba(0,229,255,0)');gr.addColorStop(0.5,'rgba(0,229,255,0.9)');gr.addColorStop(1,'rgba(0,229,255,0)');gg.fillStyle=gr;gg.fillRect(-S/2,-S/2,S,S);};
@@ -141,14 +141,14 @@ function drawFx(){
   if(fxPopups&&fxPopups.length){
     fxCtx.save();
     fxCtx.textAlign='center';fxCtx.textBaseline='middle';
-    fxCtx.font='bold 15px "Courier New",Consolas,monospace';
+    fxCtx.font='bold 11px "Courier New",Consolas,monospace';
     fxCtx.lineWidth=3;
     for(const p of fxPopups){
       if(!p.active)continue;
       const k=clamp(p.life/p.max,0,1);
       const yy=H-clamp(p.y+p.age*48,18,H-8);
       const xx=clamp(p.x,34,W-34);
-      fxCtx.globalAlpha=Math.min(1,k*1.4);
+      fxCtx.globalAlpha=Math.min(0.55,k*1.4*0.55);
       fxCtx.strokeStyle='rgba(6,14,20,0.9)';
       fxCtx.strokeText(p.text,xx,yy);
       fxCtx.fillStyle=p.color||'#ffe066';

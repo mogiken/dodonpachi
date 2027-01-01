@@ -220,9 +220,9 @@ ctx.spawnStars(250,100,1); const cs=ctx.stars[0]; cs.x=250; cs.y=100; ctx.update
 check('small star collect within 24px gives 50*mult', ctx.score===100 && ctx.stars.length===0);
 ctx.score=0; ctx.mult=2; ctx.spawnStars(250,100,1,true); const cb=ctx.stars[0]; cb.x=250; cb.y=100; ctx.updateStars(1/60);
 check('big star collect gives 200*mult and popup', ctx.score===400 && ctx.fxPopups.some(p=>p.active && p.text==='+400'));
-check('fx popup pool capped at 30', ctx.fxPopups.length===30);
+check('fx popup pool capped at 6', ctx.fxPopups.length===6);
 for(let i=0;i<40;i++)ctx.popScore(100,100,'+'+i);
-check('popScore recycles pool (never exceeds 30)', ctx.fxPopups.length===30 && ctx.fxPopups.filter(p=>p.active).length===30);
+check('popScore recycles pool (never exceeds 6)', ctx.fxPopups.length===6 && ctx.fxPopups.filter(p=>p.active).length===6);
 ctx.updateFx(1.0);
 check('fx popups expire after life', ctx.fxPopups.every(p=>!p.active));
 // drops per enemy kind
