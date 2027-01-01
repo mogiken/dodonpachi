@@ -340,7 +340,7 @@ check('PhaseE bg crossfade clones material per A/B mesh', renderSrc.includes('co
 check('PhaseE updateBgModule guards fade restart + early-return', renderSrc.includes('if(bgFadeT>0)return') && renderSrc.includes('if(want===bgModuleName)return') && renderSrc.includes('if(want&&bgPending===want)return'));
 check('PhaseE shadows removed on all run.js removal paths', (runSrc.match(/removeWorldShadow\(e\.shadow\)/g)||[]).length>=3);
 check('PhaseE no duplicate seaTex scroll (sea.userData.tex removed)', !runSrc.includes('if(sea.userData.tex)sea.userData.tex.offset'));
-check('PhaseE bg scroll both A/B meshes via userData.tex', runSrc.includes("for(const _bm of [bgMesh('A'),bgMesh('B')])") && runSrc.includes('const _bgTex=_bm.userData.tex') && runSrc.includes('if(_bgTex)_bgTex.offset.y+=dt*bgSpeed()/H*3'));
+check('PhaseE bg scroll both A/B meshes via userData.tex', runSrc.includes("for(const _bm of [bgMesh('A'),bgMesh('B')])") && runSrc.includes('const _bgTex=_bm.userData.tex') && runSrc.includes('if(_bgTex)_bgTex.offset.y+=dt*bgSpeed()/H'));
 check('PhaseE shadow scale proportional to display size', enemiesSrc.includes('disp*0.55') && enemiesSrc.includes('midboss:340'));
 check('PhaseE finishSequence removes shadows for dead enemies too', bossSrc.includes('for(const e of enemies){if(e===core)continue;e.dead=true;') && bossSrc.includes('removeWorldShadow(e.shadow);e.shadow=null'));
 check('PhaseE spray/fog renderOrder 2', renderSrc.includes('spray.renderOrder=2') && renderSrc.includes('fog.renderOrder=2'));

@@ -62,10 +62,12 @@ function setEnemyVariant(e,name){if(e.variant===name||!cache[name])return;e.vari
 // background sea: fully periodic heightmap (wrap-aware ripples => no seam)
 function periodicSeaTex(){const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#0c1e2b';g.fillRect(0,0,128,128);g.fillStyle='#183a4e';for(let i=0;i<24;i++){const x=Math.random()*128,y=Math.random()*128;for(const dx of [-128,0,128])for(const dy of [-128,0,128])g.fillRect(x+dx,y+dy,20,2);}g.fillStyle='rgba(180,220,235,0.35)';for(let i=0;i<14;i++){const x=Math.random()*128,y=Math.random()*128;for(const dx of [-128,0,128])for(const dy of [-128,0,128])g.fillRect(x+dx,y+dy,8,1);}const t=srgbTex(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);return t;}
 var seaTex=periodicSeaTex();
+new THREE.TextureLoader().load('assets/v3/sea.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);seaTex=t;sea.material.map=t;sea.material.needsUpdate=true;sea.userData.tex=t;},undefined,()=>{});
 function parallaxTex(base,alpha){const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.clearRect(0,0,128,128);g.fillStyle=base;for(let i=0;i<10;i++){const x=Math.random()*128,y=Math.random()*128;for(const dx of [-128,0,128])for(const dy of [-128,0,128]){g.globalAlpha=alpha;g.beginPath();g.ellipse(x+dx,y+dy,18,6,0,0,7);g.fill();}}g.globalAlpha=1;const t=srgbTex(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);return t;}
 var sprayTex=parallaxTex('rgba(140,190,210,1)',1),fogTex=parallaxTex('rgba(200,220,230,1)',1);
 var spray=new THREE.Sprite(new THREE.SpriteMaterial({map:sprayTex,transparent:true,opacity:0.25,depthWrite:false}));spray.scale.set(W,H/2,1);spray.position.set(0,-H/4,-1.8);spray.renderOrder=2;scene.add(spray);
 var fog=new THREE.Sprite(new THREE.SpriteMaterial({map:fogTex,transparent:true,opacity:0.14,depthWrite:false}));fog.scale.set(W,H,1);fog.position.set(0,0,-1.4);fog.renderOrder=2;scene.add(fog);
+spray.visible=false;fog.visible=false;
 var shadowMat=null;function dropShadow(scale){if(!shadowMat)shadowMat=new THREE.SpriteMaterial({map:keyedTex('dropShadow',(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#000000';g.beginPath();g.ellipse(0,0,S*0.42,S*0.3,0,0,7);g.fill();}),transparent:true,opacity:0.38,depthWrite:false});const m=new THREE.Sprite(shadowMat);m.scale.set(scale,scale*0.7,1);m.position.set(14,-18,-1.2);m.renderOrder=2;return m;}
 // Scene-level (world-coordinate) shadow for scaled enemy Sprites: child sprites inherit parent scale, so enemies use this instead.
 function makeWorldShadow(scale){const m=dropShadow(scale);m.position.set(0,0,-1.2);scene.add(m);return m;}
@@ -88,8 +90,8 @@ function updateBgModule(){const want=bgModuleFor();
   if(!want){if(bgFadeT>0)return;if(bgModuleName==='')return;bgModuleName='';bgPending='';bgFadeOut=true;bgFadeT=0.8;return;}
   bgModuleName=want;bgPending=want;
   if(bgModuleMats[want]){bgPending='';startBgFade(want,bgModuleMats[want]);}
-  else new THREE.TextureLoader().load('assets/stage1/'+want+'.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);const mat=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0});bgModuleMats[want]=mat;if(bgModuleName===want&&bgPending===want){bgPending='';startBgFade(want,mat);}},undefined,()=>{bgPending='';});}
-function quayPlane(name,x){const m=new THREE.Mesh(new THREE.PlaneGeometry(110,H),new THREE.MeshBasicMaterial({color:0x384956}));m.position.set(x,0,-2);m.renderOrder=1;scene.add(m);new THREE.TextureLoader().load('assets/stage1/'+name+'.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,6);m.material=new THREE.MeshBasicMaterial({map:t});m.userData.tex=t;},undefined,()=>{});return m;}
+  else new THREE.TextureLoader().load('assets/v3/'+want+'.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);const mat=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0});bgModuleMats[want]=mat;if(bgModuleName===want&&bgPending===want){bgPending='';startBgFade(want,mat);}},undefined,()=>{bgPending='';});}
+function quayPlane(name,x){const m=new THREE.Mesh(new THREE.PlaneGeometry(110,H),new THREE.MeshBasicMaterial({color:0x384956}));m.position.set(x,0,-2);m.renderOrder=1;scene.add(m);new THREE.TextureLoader().load('assets/v3/'+name+'.png',t=>{srgbTex(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);m.material=new THREE.MeshBasicMaterial({map:t,transparent:true});m.userData.tex=t;},undefined,()=>{});return m;}
 var shoreL=quayPlane('quayL',-W/2+55), shoreR=quayPlane('quayR',W/2-55);
 var bgSpeed=()=>state==='boss'?32:(stageT<32?32:(stageT<66?65:95));
 function updateStreaks(){}
