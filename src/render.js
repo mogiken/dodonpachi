@@ -3,7 +3,7 @@ window.__tbModuleLoaded=true;
 // TIDEBREAK / 潮断線 - Stage 1. Fixed 60Hz timestep, timeline-driven.
 var W=480,H=640;
 var canvas=document.getElementById('game');
-var renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+var renderer=new THREE.WebGLRenderer({canvas,antialias:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(W,H);
 var fxCanvas=document.getElementById('fxCanvas');
 var fxCtx=fxCanvas?fxCanvas.getContext('2d'):null;
@@ -15,7 +15,7 @@ var V=(x,y)=>new THREE.Vector3(x-W/2,y-H/2,0);
 var clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 var $=id=>document.getElementById(id);
 // --- procedural textures (fallback if Blender assets missing) ---
-function srgbTex(t){t.colorSpace=THREE.SRGBColorSpace;return t;}
+function srgbTex(t){t.colorSpace=THREE.SRGBColorSpace;t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;}
 var texCache=new Map();function tex(draw){if(texCache.has(draw))return texCache.get(draw);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);const t=srgbTex(new THREE.CanvasTexture(c));texCache.set(draw,t);return t;}
 var matCache=new Map();
 function spriteMat(t){if(!matCache.has(t))matCache.set(t,new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));return matCache.get(t);}
@@ -45,16 +45,16 @@ var drawPickup=(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#ffdf00';g.beginPath();
 var drawStar=(g,S)=>{g.translate(S/2,S/2);g.shadowColor='#ffdf00';g.shadowBlur=18;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5;const rr=i%2?S*0.17:S*0.46;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}g.closePath();g.fillStyle='#ffd700';g.fill();g.shadowBlur=0;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5;const rr=i%2?S*0.08:S*0.26;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}g.closePath();g.fillStyle='#fffbe0';g.fill();};
 // Blender asset loader with fallback; manifest display_w/h/anchors wired in
 var cache={};var manifestData={};
-fetch('assets/stage1/manifest.json').then(r=>r.json()).then(m=>{manifestData=m;}).catch(()=>{});
+fetch('assets/v3/manifest.json').then(r=>r.json()).then(m=>{manifestData=m;}).catch(()=>{});
 function manifestScale(name,fallback){const e=manifestData[name];return e&&e.display_w?e.display_w:fallback;}
 function blenderSprite(name,draw,scale){
   const s=manifestScale(name,scale);
   if(cache[name]){const m=new THREE.Sprite(cache[name]);m.scale.set(s,s,1);m.renderOrder=3;return m;}
   const m=makeSprite(draw,s);m.renderOrder=3;
-  new THREE.TextureLoader().load('assets/stage1/'+name+'.png',t=>{const mat=spriteMat(srgbTex(t));cache[name]=mat;m.material=mat;const ms=manifestScale(name,s);m.scale.set(ms,ms,1);},undefined,()=>{});
+  new THREE.TextureLoader().load('assets/v3/'+name+'.png',t=>{const mat=spriteMat(srgbTex(t));cache[name]=mat;m.material=mat;const ms=manifestScale(name,s);m.scale.set(ms,ms,1);},undefined,()=>{});
   return m;
 }
-function preloadSprite(name){if(!cache[name])new THREE.TextureLoader().load('assets/stage1/'+name+'.png',t=>{cache[name]=spriteMat(srgbTex(t));},undefined,()=>{});}
+function preloadSprite(name){if(!cache[name])new THREE.TextureLoader().load('assets/v3/'+name+'.png',t=>{cache[name]=spriteMat(srgbTex(t));},undefined,()=>{});}
 ['player_-24','player_-12','player_12','player_24','small_-12','small_12','supply','debris_small_l','debris_small_r','turret_aimL','turret_aimR','turret_recoil','turret_fire','turret_open','interceptor_open1','interceptor_open','boss_damaged','boss_phase2','boss_phase3','midboss_left_destroyed','midboss_right_destroyed','midboss_core_open'].forEach(preloadSprite);
 var playerBank=0;
 function setPlayerBank(mx){const target=mx>0?24:(mx<0?-24:0);if(target===playerBank)return;playerBank=target;const child=player.mesh&&player.mesh.children[0];if(child&&cache['player'+(target?'_'+target:'')])child.material=cache['player'+(target?'_'+target:'')];}

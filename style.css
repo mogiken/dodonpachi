@@ -1,6 +1,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d1a22;overflow:hidden;font-family:system-ui,"Hiragino Kaku Gothic ProN",sans-serif;color:#e7f0ed;-webkit-user-select:none;user-select:none;touch-action:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#1c2f3d,#0d1a22 70%)}
 canvas{display:block;width:min(100vw,calc(100vh*0.75));height:auto;aspect-ratio:3/4;box-shadow:0 0 24px rgba(0,0,0,.6)}
+#game,#fxCanvas{image-rendering:pixelated}
 #fxCanvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:4;box-shadow:none}
 #hud,#gpWrap{opacity:0;transition:opacity .3s}
 body.playing #hud,body.playing #gpWrap{opacity:1}
