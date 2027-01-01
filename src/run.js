@@ -43,7 +43,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
     if(!paused&&(state==='stage'||state==='boss'||state==='finish')){
       updateStars(wdt);
       // particles (slow-motion dt during finish)
-      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=wdt;if(p.life<=0){releaseSprite(p.mesh);particles.splice(i,1);continue;}p.x+=p.dx*wdt;p.y+=p.dy*wdt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.grow){const k=1+(1-p.life/p.max)*(p.grow-1);const bs=p.baseScale||30;p.mesh.scale.set(k*bs,k*bs,1);}}
+      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=wdt;if(p.life<=0){releaseSprite(p.mesh);particles.splice(i,1);continue;}p.x+=p.dx*wdt;p.y+=p.dy*wdt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.anim){p.mesh.material=p.anim[Math.min(p.anim.length-1,Math.floor((1-p.life/p.max)*p.anim.length))];}if(p.grow){const k=1+(1-p.life/p.max)*(p.grow-1);const bs=p.baseScale||30;p.mesh.scale.set(k*bs,k*bs,1);}}
     }
     if(state==='finish'&&!paused){for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.y-=60*wdt;p.mesh.position.set(p.x-W/2,p.y-H/2,p.mesh.position.z);if(p.y<-20){releaseSprite(p.mesh);pickups.splice(i,1);}}updateHUD();}
     if(!paused)updateFx(state==='finish'&&finishSlowT>0?wdt:dt);
