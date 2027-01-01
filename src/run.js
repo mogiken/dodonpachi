@@ -14,7 +14,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
       if(touchActive){const r=canvas.getBoundingClientRect();const f=player.focus?0.45:1;player.x=clamp(touchBaseX+(curX-touchStartX)/r.width*W*f,20,W-20);player.y=clamp(touchBaseY-(curY-touchStartY)/r.height*H*f,20,H-20);}
       player.x=clamp(player.x,20,W-20);player.y=clamp(player.y,20,H-20);
       if(player.inv>0)player.inv-=dt;
-      if(!player.alive){player.respawn-=dt;if(player.respawn<=0&&lives>=0){player.alive=true;player.x=W/2;player.y=90;player.inv=2;}}
+      if(!player.alive){player.respawn-=dt;if(player.respawn<=0&&lives>=0){player.alive=true;player.x=W/2;player.y=90;player.inv=(typeof difficulty!=='undefined'&&difficulty==='easy')?3:2;if(typeof difficulty!=='undefined'&&difficulty==='easy'){bombs=maxBombs;if(typeof updateHUD==='function')updateHUD();}}}
       setPlayerBank(mx);
       if(player.alive&&Math.random()<0.25){if(player.focus)focusFlame(player.x,player.y-28);else burnerFlame(player.x,player.y-28);}if(player.mesh){player.mesh.position.set(player.x-W/2,player.y-H/2,0);player.mesh.visible=player.alive&&(player.inv<=0||Math.floor(time*12)%2===0);}
       if(player.hitRing){player.hitRing.visible=player.alive;player.hitRing.position.set(player.x-W/2,player.y-H/2,0);player.hitCore.visible=player.alive;player.hitCore.position.set(player.x-W/2,player.y-H/2,0);}

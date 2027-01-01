@@ -98,6 +98,7 @@ function updateStreaks(){}
 
 // --- Game state ---
 var state='title',paused=false,stageT=0,time=0,score=0,chain=0,chainTimer=0,maxChain=0,mult=1,graze=0,kills=0,deaths=0,lives=3,bombs=2,maxBombs=3,shotT=0,shake=0,finishT=0,warningT=0,bossPhase=0,bossPhaseT=0,bossTrans=0,bossActive=false,midActive=false,midT=0,sectionStart=0,debugInv=false,warned=false,bombCd=0,breakthrough=false,spawned=0,hitStopT=0,powerLv=1,laserHitY=640,laserActive=false;
+var difficulty='normal';try{if(localStorage.getItem('tb_diff')==='easy')difficulty='easy';}catch(e){}
 var finishSlowT=0,finishExplodeN=0,finishNextExp=0,finishFlashDone=false,p1GuideT=0,p1GuideC=0;
 var optionMeshes=[],optionOffsets=[{dx:-34,dy:-6},{dx:34,dy:-6}];
 var laserOuter=null,laserInner=null,laserFlare=null;
