@@ -288,7 +288,7 @@ ctx.resetGame(); ctx.state='stage'; ctx.player.alive=true; ctx.player.focus=true
 for(let i=0;i<5;i++)ctx.laserTick();
 check('PhaseD laser held 0.25s at trigger x spawns bee pickup', ctx.beeTriggers[0].done===true && ctx.pickups.some(p=>p.kind==='bee'));
 ctx.ebullets.length=0; ctx.spawnEBullet(100,400,0,-100,'orb',null); ctx.spawnEBullet(100,400,0,-100,'needle',null); ctx.spawnEBullet(100,400,0,-100,'ring',null); ctx.spawnEBullet(100,400,0,-100,'big',null);
-check('PhaseD visual sizes match spec (orb 22, needle 34h, ring 26, big 34)', ctx.EBULLET_SIZE.orb===64 && ctx.EBULLET_SIZE.needle===46 && ctx.EBULLET_SIZE.ring===64 && ctx.EBULLET_SIZE.big===98 && ctx.ebullets[0].size===64 && ctx.ebullets[1].size===46 && ctx.ebullets[2].size===64 && ctx.ebullets[3].size===98);
+check('PhaseD visual sizes match spec (orb 18, orb_blue 18, needle 26, ring 18, big 30)', ctx.EBULLET_SIZE.orb===18 && ctx.EBULLET_SIZE.orb_blue===18 && ctx.EBULLET_SIZE.needle===26 && ctx.EBULLET_SIZE.ring===18 && ctx.EBULLET_SIZE.big===30 && ctx.ebullets[0].size===18 && ctx.ebullets[1].size===26 && ctx.ebullets[2].size===18 && ctx.ebullets[3].size===30);
 ctx.player.x=240; ctx.player.y=200;
 check('PhaseD seal rule: canFire false within 80px / below player', ctx.canFire({x:240,y:250})===false && ctx.canFire({x:240,y:100})===false && ctx.canFire({x:240,y:400})===true);
 ctx.ebullets.length=0; ctx.ring({x:240,y:400},78,12,0,1.0,'ring');
