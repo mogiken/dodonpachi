@@ -11,7 +11,7 @@ function bindBtn(id,down,up){const el=$(id);if(!el)return;el.addEventListener('p
 bindBtn('btnBomb',()=>doBomb());
 bindBtn('btnFocus',()=>{if(!player.focus){player.focus=true;se('focus');}},()=>{if(player.focus){player.focus=false;se('focusOff');}});
 function clearInput(){for(const k in keys)keys[k]=false;touchActive=false;touchId=null;bombHeld=false;if(player.focus){player.focus=false;}if(typeof stopAudioTimers==='function')stopAudioTimers();}
-function togglePause(){if(state!=='stage'&&state!=='boss')return;paused=!paused;if(paused)clearInput();banner(paused?'PAUSE':'GO!');if(paused)stopBGM();else startBGM();}
+function togglePause(){if(state!=='stage'&&state!=='boss')return;paused=!paused;if(paused)clearInput();banner(paused?'PAUSE':'GO!');if(paused)stopBGM();else startBGM(true);}
 addEventListener('blur',clearInput);
 addEventListener('pointercancel',()=>{touchActive=false;touchId=null;});
 $('startBtn').addEventListener('click',startGame);
