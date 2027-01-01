@@ -22,19 +22,20 @@ var EBULLET_HITR={orb:4,orb_blue:4,needle:3,ring:4.5,big:6};
 var needleMatCache=new Map();
 var ebulletMats={};
 var shotMats={};if(typeof THREE!=='undefined'&&THREE.TextureLoader){['player_shot','player_shot_option','option_bit','laser_flare'].forEach(n=>new THREE.TextureLoader().load('assets/v3/'+n+'.png',t=>{shotMats[n]=spriteMat(srgbTex(t));},undefined,()=>{}));}
+var itemMats={};if(typeof THREE!=='undefined'&&THREE.TextureLoader){['item_gold','item_power','item_bee','item_star'].forEach(n=>new THREE.TextureLoader().load('assets/v3/'+n+'.png',t=>{if(n==='item_gold'||n==='item_star'){t.repeat.set(1/4,1);t.offset.set(0,0);}itemMats[n]=spriteMat(srgbTex(t));},undefined,()=>{}));}
 if(typeof THREE!=='undefined'&&THREE.TextureLoader){['orb','orb_blue','needle','ring','big'].forEach(n=>new THREE.TextureLoader().load('assets/v3/'+n+'.png',t=>{ebulletMats[n]=spriteMat(srgbTex(t));if(n==='needle')needleMatCache.clear();},undefined,()=>{}));}
 // Ceilings keep the worst overlap readable and the frame cheap.
 var EBULLET_CAP=420,FX_BUDGET=220;
 function spawnEBullet(x,y,dx,dy,type='orb',owner=null,turn=0){if(ebullets.length>=EBULLET_CAP)return;type=EBULLET_DRAW[type]?type:'orb';const size=EBULLET_SIZE[type];let mat=ebulletMats[type]||spriteMat(tex(EBULLET_DRAW[type]));if(type==='needle'){const ang=Math.atan2(dy,dx)-Math.PI/2,key=Math.round(ang*20);if(!needleMatCache.has(key)){if(typeof mat.clone==='function'){const c=mat.clone();c.rotation=key/20;needleMatCache.set(key,c);}else needleMatCache.set(key,mat);}mat=needleMatCache.get(key);}const m=acquireSprite(mat,size,size,1,11);m.position.set(x-W/2,y-H/2,1);ebullets.push({mesh:m,x,y,dx,dy,type,size,hitR:EBULLET_HITR[type],grazed:false,owner,turn,age:0});}
 var beeTriggers=[];
-function spawnBeePickup(x,y){const m=acquireSprite(spriteMat(tex(drawBee)),64,64,2,5);m.position.set(x-W/2,y-H/2,2);pickups.push({mesh:m,x,y,kind:'bee'});}
+function spawnBeePickup(x,y){const pngMat=(typeof itemMats!=='undefined'&&itemMats['item_bee'])?itemMats['item_bee']:null;const m=acquireSprite(pngMat||spriteMat(tex(drawBee)),pngMat?32:64,pngMat?32:64,2,5);m.position.set(x-W/2,y-H/2,2);pickups.push({mesh:m,x,y,kind:'bee'});}
 function fire(){if(!player.alive||player.focus)return;const y=player.y+14;
   const spd=920;const degs=powerLv>=4?[0,-5,5,-11,11,-18,18]:powerLv===3||powerLv===2?[0,-7,7,-15,15]:[0,-10,10];
   const dmg=powerLv>=4?8:powerLv===3?8:powerLv===2?9:10;
   for(const d of degs){const a=d*Math.PI/180;spawnBullet(player.x,y,-Math.sin(a)*spd,Math.cos(a)*spd,dmg);}
   if(powerLv>=3){for(let i=0;i<2;i++){const bx=player.x+optionOffsets[i].dx,by=player.y+optionOffsets[i].dy+10;spawnBullet(bx,by,0,spd,8);if(powerLv>=4)spawnBullet(bx,by,0,spd,8);}}
   se('shot');}
-function spawnPowerPickup(x,y){const m=acquireSprite(spriteMat(keyedTex('power',(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#ffcc00';g.beginPath();g.arc(0,0,60,0,7);g.fill();g.fillStyle='#c00';g.beginPath();g.arc(0,0,44,0,7);g.fill();g.fillStyle='#fff';g.font='bold 56px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('P',0,2);})),36,36,2,5);m.position.set(x-W/2,y-H/2,2);pickups.push({mesh:m,x,y,kind:'power'});}
+function spawnPowerPickup(x,y){const pngMat=(typeof itemMats!=='undefined'&&itemMats['item_power'])?itemMats['item_power']:null;const m=acquireSprite(pngMat||spriteMat(keyedTex('power',(g,S)=>{g.translate(S/2,S/2);g.fillStyle='#ffcc00';g.beginPath();g.arc(0,0,60,0,7);g.fill();g.fillStyle='#c00';g.beginPath();g.arc(0,0,44,0,7);g.fill();g.fillStyle='#fff';g.font='bold 56px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('P',0,2);})),pngMat?28:36,pngMat?28:36,2,5);m.position.set(x-W/2,y-H/2,2);pickups.push({mesh:m,x,y,kind:'power'});}
 function collectPickup(p){if(p.kind==='bee'){addScore(10000);chain+=15;chainTimer=Math.max(chainTimer,1.6);popScore(p.x,p.y,'+'+Math.round(10000*mult),'#ffd700');banner('BEE BONUS!');se('bee');}else if(p.kind==='power'){if(powerLv<4){powerLv++;popScore(p.x,p.y,'POWER UP','#ffcc00');}else{addScore(2000);popScore(p.x,p.y,'+'+Math.round(2000*mult),'#ffcc00');}banner('POWER UP');se('pickup');}else{addScore(20);se('pickup');}}
 // --- Phase C: star items, magnet, floating score popups, finish-explosion helpers ---
 function popScore(x,y,text,color='#ffe066'){
@@ -43,10 +44,11 @@ function popScore(x,y,text,color='#ffe066'){
   p.active=true;p.x=x;p.y=y;p.text=String(text);p.life=0.8;p.max=0.8;p.age=0;p.color=color;return p;
 }
 function spawnStars(x,y,count,big=false){
-  const sc=big?30:16;
+  const pngMat=(typeof itemMats!=='undefined'&&itemMats['item_star'])?itemMats['item_star']:null;
+  const sc=pngMat?(big?32:16):(big?30:16);
   for(let i=0;i<count;i++){
     const sx=x+(Math.random()*2-1)*42,sy=y+(Math.random()*2-1)*42;
-    const m=acquireSprite(spriteMatAdditive(keyedTex('star',drawStar)),sc,sc,2.5,5);
+    const m=acquireSprite(pngMat||spriteMatAdditive(keyedTex('star',drawStar)),sc,sc,2.5,5);
     m.position.set(sx-W/2,sy-H/2,2.5);
     m.rotation.z=Math.random()*Math.PI*2;
     stars.push({mesh:m,x:sx,y:sy,dx:(Math.random()*2-1)*90,dy:60+Math.random()*80,big:!!big,spin:(Math.random()-0.5)*8});

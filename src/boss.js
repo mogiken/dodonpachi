@@ -14,7 +14,7 @@ function killEnemy(e){if(e.dead)return;
   else if(e.kind==='midboss'&&(e.part==='core'||!e.part)){spawnStars(e.x,e.y,24);spawnStars(e.x,e.y,1,true);}
   if(e.kind==='boss'&&e.part==='core')spawnStars(e.x,e.y,1,true);
   if(e.owner==='supply'){if(bombs<maxBombs)bombs++;else addScore(1000);banner('補給');}
-  if(e.kind==='turret'||e.kind==='interceptor'||e.kind==='gunship'){const m=acquireSprite(spriteMat(tex(drawPickup)),20,20,2,5);m.position.set(e.x-W/2,e.y-H/2,2);pickups.push({mesh:m,x:e.x,y:e.y});}
+  if(e.kind==='turret'||e.kind==='interceptor'||e.kind==='gunship'){const pngMat=(typeof itemMats!=='undefined'&&itemMats['item_gold'])?itemMats['item_gold']:null;const m=acquireSprite(pngMat||spriteMat(tex(drawPickup)),pngMat?18:20,pngMat?18:20,2,5);m.position.set(e.x-W/2,e.y-H/2,2);pickups.push({mesh:m,x:e.x,y:e.y});}
   if(e.part==='core'&&bossActive){bossActive=false;finishSequence();}
   if(e.kind==='midboss'){if(e.part==='left'||e.part==='right'){const core=enemies.find(x=>x.part==='core'&&x.kind==='midboss');if(core){core.partBroken=true;setEnemyVariant(core,e.part==='left'?'midboss_left_destroyed':'midboss_right_destroyed');}}else setEnemyVariant(e,'midboss_core_open');e.wreckT=1.2;return;}
   if(e.kind==='boss'&&(e.part==='left'||e.part==='right')){const core=enemies.find(x=>x.part==='core'&&x.kind==='boss');if(core){core.partBroken=true;setEnemyVariant(core,'boss_damaged');}}
