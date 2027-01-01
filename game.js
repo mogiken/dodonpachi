@@ -5,7 +5,7 @@
   function loadNext(i){
     if(i>=order.length) return;
     var s=document.createElement('script');
-    s.src='src/'+order[i]+'?v=5';
+    s.src='src/'+order[i]+'?v=6';
     s.onload=function(){loadNext(i+1);};
     s.onerror=function(){console.error('failed to load src/'+order[i]);};
     document.body.appendChild(s);
