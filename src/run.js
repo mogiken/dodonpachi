@@ -8,7 +8,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
       for(const e of timeline)if(!e.done&&stageT>=e.t){e.done=true;e.fn();}
       if(state==='stage'&&stageT>=96&&stageT<100){if(!warned){warned=true;banner('警告','WARNING');showWarning();se('warn');}}
       if(state==='stage'&&stageT>=100&&!bossActive){startBoss();}
-      if(midBonusActive&&stageT>=midBonusNext&&stageT<46){midBonusNext+=2;const dir=(Math.round(stageT)%4===0)?1:-1;for(let j=0;j<4;j++)spawnEnemy('small',dir>0?60:420,680,10,100,{path:{p0:{x:dir>0?60:420,y:680},p1:{x:dir>0?200:280,y:420},p2:{x:240,y:-40},dur:3.2}});}
+      if(midBonusActive&&stageT>=midBonusNext&&stageT<46){midBonusNext+=0.9;const dir=(Math.floor(midBonusNext/0.9))%2?1:-1;for(let j=0;j<6;j++)spawnEnemy('small',dir>0?60+j*22:420-j*22,680+j*14,10,100,{gun:'none',path:{p0:{x:dir>0?60+j*22:420-j*22,y:680+j*14},p1:{x:dir>0?200:280,y:420},p2:{x:240,y:-40},dur:3.2}});}
       // player movement
       const spd=player.focus?135:300;let mx=0,my=0;if(keys['arrowleft']||keys['a'])mx-=1;if(keys['arrowright']||keys['d'])mx+=1;if(keys['arrowup']||keys['w'])my+=1;if(keys['arrowdown']||keys['s'])my-=1;if(mx||my){const l=Math.hypot(mx,my);player.x+=mx/l*spd*dt;player.y+=my/l*spd*dt;}
       if(touchActive){const r=canvas.getBoundingClientRect();const f=player.focus?0.45:1;player.x=clamp(touchBaseX+(curX-touchStartX)/r.width*W*f,20,W-20);player.y=clamp(touchBaseY-(curY-touchStartY)/r.height*H*f,20,H-20);}
@@ -31,7 +31,7 @@ var frameMs=[];function loop(now){requestAnimationFrame(loop);const t0=performan
       for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];if(!b)continue;const ox=b.x,oy=b.y;b.x+=b.dx*dt;b.y+=b.dy*dt;b.mesh.position.set(b.x-W/2,b.y-H/2,b.mesh.position.z);if(b.y>H+20){releaseSprite(b.mesh);bullets.splice(i,1);continue;}
         let targets=targetsAll;
         if(b.laser){const front=targets.filter(e=>e.y>player.y).sort((a,c)=>a.y-c.y)[0];targets=front?[front]:[];}
-        for(const e of targets){if(segHit(ox,oy,b.x,b.y,e.x,e.y,e.r+6)){e.hp-=b.dmg;e.flashT=0.05;hitFlash(b.x,b.y,'#ffffff',e.r);se('hit');if(player.focus&&['interceptor','turret','midboss','boss'].includes(e.kind))chainTimer=Math.max(chainTimer,0.6);if(e.hp<=0)killEnemy(e);if(bullets[i]===b){releaseSprite(b.mesh);bullets.splice(i,1);}break;}}}
+        for(const e of targets){if(segHit(ox,oy,b.x,b.y,e.x,e.y,e.r+6)){e.hp-=b.dmg;e.flashT=0.05;hitFlash(b.x,b.y,'#ffffff',e.r);se('hit');if(player.focus&&['interceptor','turret','gunship','midboss','boss'].includes(e.kind))chainTimer=Math.max(chainTimer,0.6);if(e.hp<=0)killEnemy(e);if(bullets[i]===b){releaseSprite(b.mesh);bullets.splice(i,1);}break;}}}
       // enemy bullets
       for(let i=ebullets.length-1;i>=0;i--){const b=ebullets[i];if(!b)continue;b.age=(b.age||0)+dt;const ox=b.x,oy=b.y;if(b.turn){const c=Math.cos(b.turn*dt),s=Math.sin(b.turn*dt);const ndx=b.dx*c-b.dy*s,ndy=b.dx*s+b.dy*c;b.dx=ndx;b.dy=ndy;}b.x+=b.dx*dt;b.y+=b.dy*dt;b.mesh.position.set(b.x-W/2,b.y-H/2,b.mesh.position.z);const pulse=1+0.12*Math.sin(b.age*10);b.mesh.scale.set((b.size||36)*pulse,(b.size||36)*pulse,1);if(b.y<-20||b.y>H+20||b.x<-20||b.x>W+20){releaseSprite(b.mesh);ebullets.splice(i,1);continue;}
         if(player.alive&&player.inv<=0&&!debugInv){if(segHit(ox,oy,b.x,b.y,player.x,player.y,4+b.hitR)){releaseSprite(b.mesh);ebullets.splice(i,1);pendingPlayerDie=true;continue;}const d=Math.hypot(b.x-player.x,b.y-player.y);if(!b.grazed&&d<4+b.hitR+14){b.grazed=true;graze++;addScore(50);hitFlash(b.x,b.y,'#33ccff');se('graze');}}}

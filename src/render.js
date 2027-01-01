@@ -23,7 +23,7 @@ var additiveMatCache=new Map();
 function spriteMatAdditive(t){if(!additiveMatCache.has(t))additiveMatCache.set(t,new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));return additiveMatCache.get(t);}
 var spritePool=[];
 function acquireSprite(mat,scaleX,scaleY,z,renderOrder){var m=spritePool.length?spritePool.pop():new THREE.Sprite(mat);m.material=mat;m.scale.set(scaleX,scaleY??scaleX,1);m.position.z=z;m.renderOrder=renderOrder;m.visible=true;m.rotation.z=0;m.userData._pooled=false;scene.add(m);return m;}
-function releaseSprite(m){if(!m||m.userData._pooled)return;m.userData._pooled=true;m.visible=false;scene.remove(m);if(spritePool.length<600)spritePool.push(m);}
+function releaseSprite(m){if(!m||m.userData._pooled)return;m.userData._pooled=true;m.visible=false;scene.remove(m);if(spritePool.length<900)spritePool.push(m);}
 function makeSprite(draw,scale){const m=new THREE.Sprite(spriteMat(tex(draw)));m.scale.set(scale,scale,1);return m;}
 var texKeyCache=new Map();
 function makeKeyedSprite(key,draw,scale){if(!texKeyCache.has(key)){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g,128);texKeyCache.set(key,srgbTex(new THREE.CanvasTexture(c)));}const m=new THREE.Sprite(spriteMat(texKeyCache.get(key)));m.scale.set(scale,scale,1);return m;}
