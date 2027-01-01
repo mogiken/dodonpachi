@@ -24,7 +24,11 @@ async function main() {
   const errors = [];
   page.on('pageerror', e => errors.push(e.stack || String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`http://localhost:${PORT}/?auto=1&god=1`, { waitUntil: 'networkidle0', timeout: 30000 });
+  // ?auto=1 starts gameplay while the page loads and stage waves lazily fetch their
+  // textures on first spawn, so networkidle0 is not an app-readiness signal. Wait for
+  // document load, then for the game's own auto-start state (still bounded at 30s).
+  await page.goto(`http://localhost:${PORT}/?auto=1&god=1`, { waitUntil: 'load', timeout: 30000 });
+  await page.waitForFunction(() => window.__tb && ['intro', 'stage'].includes(window.__tb.get().state), { timeout: 30000 });
   await wait(1500);
   let s = await page.evaluate(() => window.__tb?.get());
   check('module loaded & auto-start', !!s && s.state !== 'title', JSON.stringify(s));
