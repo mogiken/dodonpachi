@@ -21,10 +21,10 @@ body.playing #hud,body.playing #gpWrap{opacity:1}
 #banner::after{content:attr(data-en);display:block;font-size:9px;letter-spacing:.3em;color:#c99a2e}
 #warningBand{position:fixed;top:50%;left:0;right:0;transform:translateY(-50%);z-index:7;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;font-weight:900;letter-spacing:.12em;font-size:clamp(11px,2.6vw,16px);color:#111;background:repeating-linear-gradient(45deg,rgba(255,215,0,0.55) 0 18px,rgba(17,17,17,0.55) 18px 36px);border-top:2px solid #ffd700;border-bottom:2px solid #ff3b30;padding:10px 0}
 #warningBand span{background:rgba(0,0,0,.55);color:#ffe9a8;padding:4px 10px;display:inline-block}
-#bossBarWrap{position:fixed;top:152px;left:50%;transform:translateX(-50%);width:min(420px,80vw);z-index:5;display:none;text-align:center}
-#bossName{font-family:"Hiragino Mincho ProN",serif;font-weight:900;color:#e7f0ed;text-shadow:0 1px 2px #000;letter-spacing:.2em}
-#bossPhases{color:#ffd700;letter-spacing:.3em}
-#bossBar{height:10px;border:1px solid #c99a2e;background:linear-gradient(180deg,#2a2a2a,#0a0a0a);overflow:hidden;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+#bossBarWrap{position:fixed;top:34px;left:50%;transform:translateX(-50%);width:min(280px,52vw);z-index:5;display:none;text-align:center}
+#bossName{font-family:"Hiragino Mincho ProN",serif;font-weight:900;font-size:11px;line-height:1;color:#e7f0ed;text-shadow:0 1px 2px #000;letter-spacing:.15em}
+#bossPhases{color:#ffd700;letter-spacing:.2em}
+#bossBar{height:7px;margin-top:2px;border:1px solid #c99a2e;background:linear-gradient(180deg,#2a2a2a,#0a0a0a);overflow:hidden;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 #bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff3b30,#ffdf00)}
 @keyframes bannerPop{from{opacity:0}to{opacity:1}}
 #hiScore{color:#c99a2e;font-weight:800;margin:0}
